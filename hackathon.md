@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-22T17:57:36Z
+- **Last updated:** 2026-12-22T20:43:17Z
 
 ## Partner evidence
 
@@ -74,3 +74,10 @@ sews each idea the patient understands, violet the first time and gold after a s
 explanation. The nurse is a puppet whose mouth follows the words, beside three animated
 scenes, and the home page is one looping film. People who ask for less motion get still
 frames (`blender/`, `src/Suture.tsx`, `src/Puppet.tsx`, `src/Scene.tsx`).
+
+### 2026-12-22 - ac05624
+The nurse is now a character of our own: Alma, a wool puppet built by code in Blender,
+with a threaded needle in her bun. She explains, listens, doesn't scold and celebrates,
+and the app says she isn't a real nurse. The studio can use her portrait as the Hedra
+avatar without buying one. No Hedra job has run yet (`blender/nurse.py`,
+`src/Puppet.tsx`, `convex/admin.ts`).
