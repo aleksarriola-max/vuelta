@@ -1,5 +1,5 @@
 # Publishes the site and backend to Convex. Needs one repository secret:
-# CONVEX_DEPLOY_KEY, a production deploy key from the Convex dashboard.
+# CONVEX_DEPLOY_KEY (or CONVEX), a production deploy key from the Convex dashboard.
 name: deploy
 on:
   workflow_run:
@@ -16,7 +16,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
     env:
-      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY }}
+      CONVEX_DEPLOY_KEY: ${{ secrets.CONVEX_DEPLOY_KEY || secrets.CONVEX }}
     steps:
       - if: env.CONVEX_DEPLOY_KEY == ''
         run: echo "CONVEX_DEPLOY_KEY is not set yet, so nothing was deployed." >> "$GITHUB_STEP_SUMMARY"
