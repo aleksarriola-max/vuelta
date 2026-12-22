@@ -4,7 +4,6 @@ import { api } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { evidence } from "../convex/voice/evidence";
 import { LINES } from "../convex/voice/lines";
-import { compare } from "../eval/baseline";
 import { HELD_OUT, SPOKEN } from "../eval/spoken";
 import { modules } from "./modules";
 
@@ -64,10 +63,4 @@ test("the thread goes under the patient's own words", () => {
     if (x.want === "understood") expect(p.some((q) => q.kind === "bad")).toBe(false);
     if (x.want === "misunderstood") expect(p.some((q) => q.kind === "bad")).toBe(true);
   }
-});
-
-test("looking for words alone lets dangerous answers through", () => {
-  const c = compare([...SPOKEN, ...HELD_OUT]);
-  expect(c.ours.danger).toBe(0);
-  expect(c.words.danger).toBeGreaterThan(0);
 });

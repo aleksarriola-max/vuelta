@@ -4,7 +4,13 @@ import { v } from "convex/values";
 export const lang = v.union(v.literal("en"), v.literal("es"));
 export const variant = v.union(v.literal("main"), v.literal("reteach"));
 export const resolution = v.union(v.literal("540p"), v.literal("720p"));
-export const jobKind = v.union(v.literal("portrait"), v.literal("audio"), v.literal("video"));
+export const jobKind = v.union(
+  v.literal("portrait"),
+  v.literal("audio"),
+  v.literal("video"),
+  v.literal("voice"),
+);
+export const nurse = v.object({ name: v.string(), speaks: lang });
 export const topicStatus = v.union(
   v.literal("pending"),
   v.literal("understood"), // right on the first question
@@ -101,6 +107,9 @@ export default defineSchema({
     readyAt: v.optional(v.number()),
     polls: v.number(),
     error: v.optional(v.string()),
+    voiceId: v.optional(v.string()), // what a voice job makes instead of a file
+    nurse: v.optional(nurse),
+    sampleId: v.optional(v.id("_storage")), // the nurse's recording, deleted when the job ends
     storageId: v.optional(v.id("_storage")),
     durationMs: v.optional(v.number()),
     approvedAt: v.optional(v.number()), // a person watched it; only then can patients see it
@@ -156,6 +165,8 @@ export default defineSchema({
     voiceEs: v.optional(v.string()),
     portraitId: v.optional(v.id("_storage")),
     webhookPublicKey: v.optional(v.string()),
+    // A real nurse who agreed to lend her voice. Alma speaks with it, in languages the nurse doesn't.
+    nurse: v.optional(v.object({ ...nurse.fields, voiceId: v.string(), agreedAt: v.number() })),
   }),
 
   // Alma's written lines, spoken once and kept.

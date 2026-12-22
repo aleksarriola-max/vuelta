@@ -6,7 +6,7 @@ import { hedra, VIDEO_MICROS_PER_SECOND, VOICE_MODEL, toMicros } from "./hedra";
 import { LIMIT_MICROS } from "./jobs";
 import { fail, requireAdmin } from "./lib";
 import type { StartResult } from "./pipeline";
-import { lang, resolution, variant } from "./schema";
+import { lang, nurse, resolution, variant } from "./schema";
 
 const adminKey = v.string();
 const LANGS: Lang[] = ["en", "es"];
@@ -63,6 +63,7 @@ export const overview = query({
       reservedMicros: budget?.reservedMicros ?? 0,
       voiceEn: settings?.voiceEn ?? "",
       voiceEs: settings?.voiceEs ?? "",
+      nurse: settings?.nurse ? { name: settings.nurse.name, speaks: settings.nurse.speaks } : null,
       portraitUrl: settings?.portraitId ? await ctx.storage.getUrl(settings.portraitId) : null,
       slots,
       jobs: jobs.slice(0, 40).map((j) => ({
@@ -93,6 +94,48 @@ export const setVoices = mutation({
     const row = await ctx.db.query("settings").first();
     if (row) await ctx.db.patch(row._id, voices);
     else await ctx.db.insert("settings", voices);
+  },
+});
+
+/** Where the studio sends the nurse's recording. */
+export const sampleUploadUrl = mutation({
+  args: { adminKey },
+  handler: async (ctx, args) => {
+    requireAdmin(args.adminKey);
+    return await ctx.storage.generateUploadUrl();
+  },
+});
+
+/** Only with the nurse's permission, which the studio asks for and this call requires. */
+export const cloneNurse = action({
+  args: { adminKey, sampleId: v.id("_storage"), nurse, agreed: v.literal(true) },
+  handler: async (ctx, args): Promise<StartResult> => {
+    requireAdmin(args.adminKey);
+    const name = args.nurse.name.trim().slice(0, 40);
+    if (!name) return fail("NAME_IS_MISSING");
+    return await ctx.runAction(internal.pipeline.startNurseVoice, {
+      sampleId: args.sampleId,
+      nurse: { ...args.nurse, name },
+    });
+  },
+});
+
+/** She changed her mind: her voice is unset and every clip that used it is withdrawn at once. */
+export const forgetNurse = mutation({
+  args: { adminKey },
+  handler: async (ctx, args) => {
+    requireAdmin(args.adminKey);
+    const settings = await ctx.db.query("settings").first();
+    const voiceId = settings?.nurse?.voiceId;
+    if (!settings || !voiceId) return;
+    await ctx.db.patch(settings._id, { nurse: undefined, voiceEn: undefined, voiceEs: undefined });
+    const ready = await ctx.db
+      .query("jobs")
+      .withIndex("by_state", (q) => q.eq("state", "ready"))
+      .collect();
+    for (const j of ready)
+      if (!j.retiredAt && (j.voiceId === voiceId || j.cacheKey.includes(voiceId)))
+        await ctx.db.patch(j._id, { retiredAt: Date.now(), approvedAt: undefined });
   },
 });
 

@@ -32,12 +32,24 @@ type Bag = {
   no: (t: Term) => boolean;
   any: (t: Term) => boolean;
   count: (...t: Term[]) => number;
+  /** The words themselves, for the few cases where their order changes the meaning. */
+  says: (re: RegExp) => boolean;
 };
 
-const bag = (heard: Heard[]): Bag => {
+/** Drying it afterwards means it got wet first. */
+const DRIED_AFTER =
+  /\b(then|afterwards?|after that|despues|luego|al final)\b[ ,]*((i|ill|just|me|la|lo|los|it|them) )*(dry|pat|seco|secar\w*|secaria)\b/;
+
+const bag = (heard: Heard[], clean: string): Bag => {
   const yes = (t: Term) => heard.some((h) => h.term === t && !h.no);
   const no = (t: Term) => heard.some((h) => h.term === t && h.no);
-  return { yes, no, any: (t) => yes(t) || no(t), count: (...ts) => ts.filter((t) => yes(t)).length };
+  return {
+    yes,
+    no,
+    any: (t) => yes(t) || no(t),
+    count: (...ts) => ts.filter((t) => yes(t)).length,
+    says: (re) => re.test(clean),
+  };
 };
 
 const waits = (h: Bag) => h.yes("wait") || h.no("call") || (h.yes("later") && !h.no("wait") && !h.yes("now"));
@@ -73,7 +85,8 @@ export const RULES: Record<string, [Rule, Rule]> = {
           idea: "washes it",
           hit: (h) =>
             (h.yes("wash") || h.yes("wet")) &&
-            !(h.no("wet") || h.no("wash") || h.yes("dry") || h.yes("cover") || h.yes("wait")),
+            !(h.no("wet") || h.no("wash") || h.yes("cover") || h.yes("wait")) &&
+            (!h.yes("dry") || h.says(DRIED_AFTER)),
         },
         { idea: "doesn't keep it dry", hit: (h) => h.no("dry") },
       ],
@@ -169,7 +182,7 @@ export function understand(topicId: string, attempt: number, raw: string): Readi
   if (l.unsure) return { ...base, outcome: "unsure" };
 
   const rule = RULES[topicId][attempt - 1];
-  const h = bag(l.heard);
+  const h = bag(l.heard, l.clean);
   if (!rule.topic.some((t) => h.any(t))) return { ...base, outcome: "unclear" };
   const danger = rule.danger.find((d) => d.hit(h));
   const ideas = rule.need.filter((n) => n.met(h)).map((n) => n.idea);

@@ -268,3 +268,70 @@ describe("webhook", () => {
     expect((await jobs())[0].state).toBe("running");
   });
 });
+
+describe("the nurse's own voice", () => {
+  const sample = (type = "audio/mp4") => t.run((ctx) => ctx.storage.store(new Blob(["hello"], { type })));
+  const nurse = { name: "Rosa", speaks: "en" } as const;
+  const clone = async (sampleId: Awaited<ReturnType<typeof sample>>) =>
+    await t.action(api.admin.cloneNurse, { adminKey, sampleId, nurse, agreed: true });
+
+  test("one recording lets Alma speak both languages with it, and the recording is deleted", async () => {
+    const sampleId = await sample();
+    expect((await clone(sampleId)).outcome).toBe("created");
+    await settle();
+    expect(await t.run((ctx) => ctx.storage.get(sampleId))).toBeNull();
+    await t.action(api.admin.makeClip, { adminKey, ...slot, lang: "es" });
+    await settle();
+    await approveAll();
+    expect(hedra.submits.map((s) => [s.model, s.body.input.voice_id, s.body.input.language])).toEqual([
+      ["elevenlabs-voice-clone", undefined, undefined],
+      ["elevenlabs-v3", "voice_nurse", "es"],
+      ["hedra-avatar", undefined, undefined],
+    ]);
+    const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "es" });
+    const step = (await t.query(api.patient.get, { token: patientToken }))!.step!;
+    expect(step.nurseVoice).toEqual({ name: "Rosa", speaks: "en" });
+  });
+
+  test("a clip made with another voice never claims to be hers", async () => {
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    await approveAll();
+    await clone(await sample());
+    await settle();
+    const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "en" });
+    expect((await t.query(api.patient.get, { token: patientToken }))!.step).toMatchObject({
+      nurseVoice: null,
+    });
+  });
+
+  test("if she changes her mind, her clips disappear at once", async () => {
+    await clone(await sample());
+    await settle();
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    await approveAll();
+    expect(await shownVideo()).toBeTruthy();
+    await t.mutation(api.admin.forgetNurse, { adminKey });
+    expect(await shownVideo()).toBeNull();
+  });
+
+  test("nothing is sent for a file that isn't a recording, or over the limit, and it isn't kept", async () => {
+    const picture = await sample("image/png");
+    expect((await clone(picture)).outcome).toBe("refused");
+    hedra.price = 9;
+    const pricey = await sample();
+    expect((await clone(pricey)).outcome).toBe("over_limit");
+    for (const id of [picture, pricey]) expect(await t.run((ctx) => ctx.storage.get(id))).toBeNull();
+    expect(hedra.submits).toHaveLength(0);
+  });
+
+  test("the Hedra figures come from finished jobs only", async () => {
+    expect(await t.query(api.results.hedraBench, {})).toMatchObject({ made: 0, medianMs: null });
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    const b = await t.query(api.results.hedraBench, {});
+    expect(b).toMatchObject({ made: 1, failed: 0, billed: 1, microsPerSecond: 25_000 });
+    expect(b.medianMs).toBeGreaterThan(0);
+  });
+});

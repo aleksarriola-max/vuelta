@@ -53,7 +53,7 @@ const LEXICON: Record<Term, string> = {
   towel: "towel cloth toalla toallita panuelo gasa",
   leave: "leave left dejo dejar dejarla dejarlos",
   redness: "red redder redness rojo roja rojiza rojos enrojecida enrojecido enrojecimiento colorada",
-  pain: "pain hurt hurts hurting painful sore ache dolor duele duela dolores doler adolorida",
+  pain: "pain hurt hurts hurting painful sore ache burns burning arde arda ardor dolor duele duela dolores doler adolorida",
   pus: "pus ooze oozing leaking discharge yellow amarillo amarilla supura supurar secrecion liquido materia",
   fever: "fever feverish temperature fiebre calentura temperatura",
   open: "open opens opened opening split splits abre abra abrio abierta abierto abrir",
@@ -62,7 +62,7 @@ const LEXICON: Record<Term, string> = {
   infection: "infection infected infeccion infectada infectado infecto infectando",
   bad: "bad wrong worse serious mal malo grave peor",
   normal: "NORMAL normal fine okay ok healing good bien sanando sana sanar",
-  call: "call calling called phone contact clinic doctor nurse hospital emergency hablo hablarles llamo llamar llamaria llame llamarles llamarlos llamada telefono marco marcar aviso avisar aviso clinica doctora medico enfermera urgencias consultorio",
+  call: "call calling called phone contact clinic doctor nurse hospital emergency ring ringing hablo hablarles llamo llamar llamaria llame llamarles llamarlos llamada telefono marco marcar aviso avisar aviso clinica doctora medico enfermera urgencias consultorio",
   wait: "wait waiting espero esperar esperaria espere aguanto aguantar aguardo",
   now: "NOW today now immediately tonight straightaway ahora ahorita hoy inmediatamente enseguida ya pronto rapido soon quickly friday viernes",
   later: "LATER later tomorrow tuesday monday appointment weekend manana martes lunes cita semana",
@@ -176,7 +176,7 @@ function unglue(w: string): string[] | null {
 /** Fixed phrases whose words mean something different on their own. */
 const PHRASES: [RegExp, string][] = [
   [
-    /\b(right|straight) (away|now)\b|\bas soon as( possible)?\b|\bde inmediato\b|\bya mismo\b|\ben ese momento\b|\blo antes posible\b/g,
+    /\b(right|straight) (away|now)\b|\bas soon as( possible)?\b|\bde inmediato\b|\bya mismo\b|\ben (este )?(mismo )?momento\b|\ben ese momento\b|\blo antes posible\b/g,
     " NOW ",
   ],
   [
@@ -206,6 +206,8 @@ const PHRASES: [RegExp, string][] = [
   [/\bno one\b/g, " "],
   [/\bstop(ping)? bleeding\b|\bdeja de sangrar\b|\bpara de sangrar\b/g, " bleeding "],
   [/\bno (me |se )?(importa|duele)\b/g, " "],
+  [/\b(skip|skipping|no) (the |a |my )?(shower|bath)\b|\bme salto (la ducha|el bano)\b/g, " no wash "],
+  [/\b(get|getting|be) in touch\b|\bcomunico con\b/g, " call "],
   [/\bcool water\b|\bagua fresca\b/g, " "],
 ];
 

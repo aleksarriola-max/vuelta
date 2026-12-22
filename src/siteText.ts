@@ -288,13 +288,36 @@ const en = {
   },
   proof: {
     title: "How we know, and what we don't",
-    intro: "Every figure here is computed or read from the database when you open the page.",
+    intro:
+      "Figures are computed or read from the database when you open the page. First tries are kept as they came out.",
     earTitle: "The listening exam",
     earKnown: "sentences understood as intended",
     earBlind: "on sentences it had never seen, first try",
     earDanger: "dangerous answers accepted as right",
     earBody:
       "We wrote these sentences too, the way a microphone would write them: glued together, stuttered, misspelled, in two languages. On the first unseen run, 2 of 21 good answers were judged wrong. We fixed those rules afterwards and kept the first score.",
+    versus: {
+      title: "Would something simpler do?",
+      body: (n: number) =>
+        `We wrote ${n} new answers in English and Spanish, marked them, and saved them before anything read them. Then three methods judged the same answers. This is Vuelta's first try, before we fixed what it got wrong.`,
+      cols: ["", "Judged right", "Dangerous answers accepted", "Good answers held back"],
+      rows: {
+        keywords: "Looking for keywords",
+        embedding: "A text-similarity model picks the closest answer",
+        vuelta: "Vuelta",
+      },
+      found:
+        "The dangerous one it accepted was “me baño como siempre y después la seco”: I bathe as usual and dry it afterwards. It's fixed, and it's why we test with new sentences.",
+      likeTitle: "Why not just ask if a script sounds like the approved one?",
+      like: (a: number, b: number, c: number) =>
+        `Because one lost word barely changes how a sentence sounds. With the best setting we could give it, that same model stopped ${a} of ${b} planted mistakes. The guardrails stopped ${c}.`,
+      caveat:
+        "The AI assistant that wrote these answers had seen Vuelta's rules, and none of them is a recording. It compares methods. It doesn't predict real patients.",
+      all: "Read all the answers",
+      marks: { good: "good", wrong: "dangerous", half: "half", other: "off topic" },
+      let: "let through",
+      held: "held back",
+    },
     examTitle: "The guardrail exam",
     pick: "Each mark is one draft. Pick one to read it.",
     legend: ["planted mistake, stopped", "planted mistake, missed", "safe, let through"],
@@ -579,13 +602,36 @@ export const SITE: Record<"en" | "es", typeof en> = {
     },
     proof: {
       title: "Cómo lo sabemos, y qué no sabemos",
-      intro: "Cada cifra se calcula o se lee de la base de datos al abrir la página.",
+      intro:
+        "Las cifras se calculan o se leen de la base de datos al abrir la página. Los primeros intentos se guardan tal como salieron.",
       earTitle: "El examen de escucha",
       earKnown: "frases entendidas como se querían decir",
       earBlind: "en frases que nunca había visto, al primer intento",
       earDanger: "respuestas peligrosas aceptadas como buenas",
       earBody:
         "También escribimos estas frases nosotros, como las escribiría un micrófono: pegadas, tartamudeadas, mal escritas, en dos idiomas. En la primera corrida con frases nuevas, juzgó mal 2 de 21 respuestas buenas. Después corregimos esas reglas y conservamos la primera nota.",
+      versus: {
+        title: "¿No bastaría algo más simple?",
+        body: (n: number) =>
+          `Escribimos ${n} respuestas nuevas en inglés y español, las calificamos y las guardamos antes de que nada las leyera. Después tres métodos juzgaron las mismas respuestas. Este es el primer intento de Vuelta, antes de corregir lo que falló.`,
+        cols: ["", "Bien juzgadas", "Respuestas peligrosas aceptadas", "Respuestas buenas frenadas"],
+        rows: {
+          keywords: "Buscar palabras clave",
+          embedding: "Un modelo de similitud elige la respuesta más parecida",
+          vuelta: "Vuelta",
+        },
+        found:
+          "La peligrosa que aceptó fue «me baño como siempre y después la seco». Ya está corregida, y por eso probamos con frases nuevas.",
+        likeTitle: "¿Y si solo comparamos el guion con el aprobado?",
+        like: (a: number, b: number, c: number) =>
+          `No alcanza: perder una palabra casi no cambia cómo suena una frase. Con el mejor ajuste posible, ese mismo modelo frenó ${a} de ${b} errores plantados. Las barreras frenaron ${c}.`,
+        caveat:
+          "La IA que escribió estas respuestas ya había visto las reglas de Vuelta, y ninguna es una grabación. Sirve para comparar métodos. No predice pacientes reales.",
+        all: "Leer todas las respuestas",
+        marks: { good: "buena", wrong: "peligrosa", half: "a medias", other: "otro tema" },
+        let: "pasó",
+        held: "frenada",
+      },
       examTitle: "El examen de los guardrails",
       pick: "Cada marca es un borrador. Elige uno para leerlo.",
       legend: ["error plantado, detenido", "error plantado, no detectado", "seguro, aceptado"],

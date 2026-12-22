@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
-import { jobKind, lang, resolution, variant } from "./schema";
+import { jobKind, lang, nurse, resolution, variant } from "./schema";
 
 /** We stop here even though the wallet holds $10. */
 export const LIMIT_MICROS = 8_000_000;
@@ -61,6 +61,8 @@ export const reserve = internalMutation({
     resolution: v.optional(resolution),
     script: v.optional(v.string()),
     chainVideo: v.optional(resolution),
+    nurse: v.optional(nurse),
+    sampleId: v.optional(v.id("_storage")),
     estimateMicros: v.number(),
     requestBody: v.string(),
   },
@@ -128,6 +130,7 @@ export const finish = internalMutation({
   args: {
     id: v.id("jobs"),
     storageId: v.optional(v.id("_storage")),
+    voiceId: v.optional(v.string()),
     durationMs: v.optional(v.number()),
     costMicros: v.optional(v.number()),
     error: v.optional(v.string()),
@@ -135,7 +138,7 @@ export const finish = internalMutation({
   handler: async (ctx, a) => {
     const job = await ctx.db.get(a.id);
     if (!job || job.state === "ready" || job.state === "failed") return false;
-    const ok = a.storageId !== undefined;
+    const ok = a.storageId !== undefined || a.voiceId !== undefined;
     const charged = a.costMicros ?? (ok ? job.estimateMicros : 0);
     const budget = await budgetRow(ctx);
     await ctx.db.patch(budget._id, {
@@ -145,6 +148,8 @@ export const finish = internalMutation({
     await ctx.db.patch(a.id, {
       state: ok ? "ready" : "failed",
       storageId: a.storageId,
+      voiceId: a.voiceId,
+      sampleId: undefined,
       durationMs: a.durationMs,
       costMicros: charged,
       costSource: a.costMicros === undefined ? "estimate" : "hedra",
@@ -152,6 +157,18 @@ export const finish = internalMutation({
       requestBody: undefined,
       error: a.error,
     });
+    // The recording has done its work, or never will. Either way we don't keep it.
+    if (job.sampleId) await ctx.storage.delete(job.sampleId);
+    if (a.voiceId && job.nurse) {
+      const mine = {
+        voiceEn: a.voiceId,
+        voiceEs: a.voiceId,
+        nurse: { ...job.nurse, voiceId: a.voiceId, agreedAt: job._creationTime },
+      };
+      const settings = await ctx.db.query("settings").first();
+      if (settings) await ctx.db.patch(settings._id, mine);
+      else await ctx.db.insert("settings", mine);
+    }
     if (ok && job.kind === "portrait") {
       const settings = await ctx.db.query("settings").first();
       if (settings) await ctx.db.patch(settings._id, { portraitId: a.storageId });

@@ -1905,3 +1905,121 @@ main {
   font-weight: 400;
   font-size: 0.95rem;
 }
+
+/* The comparison with simpler methods */
+.versus h3 {
+  margin-top: 2rem;
+}
+.versus > .scroll table {
+  max-width: 52rem;
+}
+.versus tbody th {
+  text-align: left;
+  font-weight: 500;
+}
+.versus > .scroll td,
+.versus > .scroll thead th {
+  font-variant-numeric: tabular-nums;
+  vertical-align: bottom;
+}
+.versus > .scroll td b {
+  font-size: 1.5rem;
+}
+.versus .ours th,
+.versus .ours b {
+  color: var(--good);
+  font-weight: 700;
+}
+.versus .bar {
+  display: block;
+  height: 0.4rem;
+  margin-bottom: 0.35rem;
+  background: var(--rule);
+}
+.versus .ours .bar {
+  background: var(--thread);
+}
+
+.versus > p.measure {
+  margin-top: 1rem;
+}
+.versus h3 + p.measure {
+  margin-top: 0.4rem;
+}
+@media (max-width: 640px) {
+  .versus > .scroll thead {
+    display: none;
+  }
+  .versus > .scroll tr {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0 0.8rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .versus > .scroll tbody th {
+    grid-column: 1 / -1;
+    border: 0;
+    padding: 0 0 0.3rem;
+  }
+  .versus > .scroll td {
+    border: 0;
+    padding: 0;
+    align-self: end;
+  }
+  .versus > .scroll td::after {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.85rem;
+    line-height: 1.3;
+    min-height: 3.4em;
+  }
+}
+
+/* The patient's side on the visitor's own phone */
+.pane-label:has(.phone-code) {
+  flex-wrap: wrap;
+}
+.phone-code {
+  flex-basis: 100%;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin: 0.75rem 0;
+  padding: 1rem;
+  background: var(--paper);
+  border-radius: 0.9rem;
+  color: var(--ink);
+}
+.phone-code a {
+  flex: none;
+  width: 9.5rem;
+}
+.phone-code svg {
+  display: block;
+  width: 100%;
+}
+.phone-code p {
+  margin: 0;
+}
+@media (max-width: 900px) {
+  .own-phone,
+  .phone-code {
+    display: none;
+  }
+}
+.nurse-voice {
+  margin: 1.5rem 0;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--rule);
+  border-radius: 0.6rem;
+}
+.nurse-voice .check {
+  display: flex;
+  gap: 0.6rem;
+  align-items: start;
+}
+.nurse-voice .check input {
+  width: auto;
+  margin-top: 0.3rem;
+}

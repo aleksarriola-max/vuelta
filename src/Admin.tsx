@@ -1,6 +1,7 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
+import { NurseVoice } from "./NurseVoice";
 import { TOPIC_NAMES } from "../convex/crew/sheet";
 
 const usd = (m: number) => `$${(m / 1e6).toFixed(3)}`;
@@ -205,6 +206,7 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
         >
           Generate a realistic presenter instead (costs money)
         </button>
+        <NurseVoice adminKey={adminKey} nurse={o.nurse} attempt={attempt} busy={busy} />
         {(["voiceEn", "voiceEs"] as const).map((f) => (
           <label key={f}>
             {f === "voiceEn" ? "English voice" : "Spanish voice"}

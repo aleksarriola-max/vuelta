@@ -43,6 +43,7 @@ export const get = query({
     const variant: Variant = s.attempt === 1 ? "main" : "reteach";
     const script = topic.scripts[variant][s.lang];
     const clip = await findClip(ctx, topic.id, variant, s.lang, script);
+    const nurse = clip ? (await ctx.db.query("settings").first())?.nurse : undefined;
     const question = topic.questions[s.attempt - 1];
     return {
       ...base,
@@ -53,6 +54,9 @@ export const get = query({
         phase: s.phase,
         script,
         videoUrl: clip?.storageId ? await ctx.storage.getUrl(clip.storageId) : null,
+        // Set only when the approved clip really speaks with the nurse's own voice.
+        nurseVoice:
+          nurse && clip!.cacheKey.includes(nurse.voiceId) ? { name: nurse.name, speaks: nurse.speaks } : null,
         // Which option is right stays on the server until the patient answers.
         prompt: question.prompt[s.lang],
         openPrompt: OPEN_QUESTIONS[topic.id][s.attempt - 1][s.lang],

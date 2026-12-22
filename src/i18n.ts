@@ -21,6 +21,13 @@ const en = {
     "This is Alma. She's a character, not a real nurse. Your nurse sees how you do. The Hedra video isn't made yet.",
   videoFailed: "The video didn't load. You can read the same words here.",
   aiPresenter: "The presenter is an AI avatar.",
+  nurseVoice: (name: string, foreign: boolean) =>
+    foreign
+      ? `Alma is speaking with ${name}'s voice, with her permission. ${name} doesn't speak English; AI made this in her voice.`
+      : `Alma is speaking with ${name}'s voice, with her permission. AI made this recording.`,
+  ownPhone: "Use your own phone",
+  ownPhoneBody: "Scan it and you are the patient. This board follows you live.",
+  ownPhoneClose: "Close the code",
   right: "That's right.",
   wrongFirst: "Not quite.",
   wrongFirstNext: "Your nurse can see this part needs another look. Here is a different explanation.",
@@ -143,6 +150,13 @@ const en = {
   testAfter: "right after the second explanation",
   testNote:
     "Informal test, not a clinical study. The second question is a different one, so part of the change may come from the question itself.",
+  benchTitle: (n: number) => `Every Hedra video so far: ${n}`,
+  bench: {
+    median: "From sending to saved, median",
+    p90: "Slowest 10%, from",
+    cost: "Billed per second of video",
+    failed: "Failed",
+  },
   jobTitle: "One real Hedra job",
   jobNone:
     "No video has been generated in this deployment yet. When one is, its real price and timing will show here.",
@@ -183,6 +197,13 @@ const es: typeof en = {
     "Ella es Alma. Es un personaje, no una enfermera real. Tu enfermera ve cómo vas. El video de Hedra aún no existe.",
   videoFailed: "El video no cargó. Aquí puedes leer las mismas palabras.",
   aiPresenter: "La presentadora es un avatar de IA.",
+  nurseVoice: (name: string, foreign: boolean) =>
+    foreign
+      ? `Alma habla con la voz de ${name}, con su permiso. ${name} no habla español; la IA hizo esto con su voz.`
+      : `Alma habla con la voz de ${name}, con su permiso. La IA hizo esta grabación.`,
+  ownPhone: "Usa tu propio teléfono",
+  ownPhoneBody: "Escanéalo y eres el paciente. Este tablero te sigue en vivo.",
+  ownPhoneClose: "Cerrar el código",
   right: "Correcto.",
   wrongFirst: "No exactamente.",
   wrongFirstNext: "Tu enfermera ve que esta parte necesita otro repaso. Aquí va una explicación distinta.",
@@ -305,6 +326,13 @@ const es: typeof en = {
   testAfter: "correctas tras la segunda explicación",
   testNote:
     "Prueba informal, no un estudio clínico. La segunda pregunta es distinta, así que parte del cambio puede venir de la pregunta.",
+  benchTitle: (n: number) => `Todos los videos de Hedra hasta ahora: ${n}`,
+  bench: {
+    median: "De enviado a guardado, mediana",
+    p90: "El 10% más lento, desde",
+    cost: "Cobrado por segundo de video",
+    failed: "Fallidos",
+  },
   jobTitle: "Un job real de Hedra",
   jobNone: "Aún no se ha generado ningún video aquí. Cuando exista, se verán su precio y sus tiempos reales.",
   jobRows: {

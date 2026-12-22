@@ -11,14 +11,14 @@
 - **Partner stack:** convex, hedra
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP actions, crons, scheduled functions, file storage, realtime queries
 - **Auth:** none
-- **AI models:** hedra-avatar, elevenlabs-v3, gpt-image-2, glm-5.3-flash (all through Hedra)
+- **AI models:** hedra-avatar, elevenlabs-v3, elevenlabs-voice-clone, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
 - **Last updated:** 2026-12-22T21:21:36Z
 
 ## Partner evidence
 
 - **Convex:** schema, realtime board, spend limit, file storage, signed webhook endpoint (`convex/schema.ts`, `convex/boards.ts`, `convex/jobs.ts`, `convex/http.ts`)
-- **Hedra:** voice, presenter portrait, avatar clips and the text model for the writer and skeptic agents, through the v3 API; written and tested against a fake API, no real job run yet (`convex/hedra.ts`, `convex/pipeline.ts`, `convex/webhook.ts`, `convex/crew/model.ts`)
+- **Hedra:** voice, a nurse's cloned voice, presenter portrait, avatar clips and the text model for the writer and skeptic agents, through the v3 API; written and tested against a fake API, no real job run yet (`convex/hedra.ts`, `convex/pipeline.ts`, `convex/webhook.ts`, `convex/crew/model.ts`)
 
 ## Log
 
@@ -82,10 +82,19 @@ and the app says she isn't a real nurse. The studio can use her portrait as the 
 avatar without buying one. No Hedra job has run yet (`blender/nurse.py`,
 `src/Puppet.tsx`, `convex/admin.ts`).
 
+### 2026-12-22 - b64a00b
+Alma can now speak with the voice of a real nurse who agreed to it, in a language that
+nurse doesn't speak: one recording goes to Hedra's voice clone, the recording is deleted,
+and one button withdraws the voice and its clips. Tested against the fake API only; no
+real voice exists yet. Wrote 74 new answers and marked them before any method read them.
+On the first run Vuelta judged 68 right and accepted 1 of 32 dangerous answers; keywords
+got 54 and 10, a text-similarity model 46 and 9. We then fixed what that run showed. A
+visitor can scan a code and be the patient on their own phone (`convex/pipeline.ts`,
+`convex/admin.ts`, `eval/versus.ts`, `eval/VERSUS.md`, `src/PhoneCode.tsx`).
+
 ### 2026-12-22 - 55ae0d3
 The first screen now is the demo: pick an answer and watch it get sewn or left open.
 Thread runs under the exact words that decided each answer (`convex/voice/evidence.ts`).
-Looking for the right words would accept 9 of 33 dangerous sentences in our exam; the
-rules accept none (`eval/baseline.ts`). AssemblyAI is written in as Alma's ear and voice
+AssemblyAI is written in as Alma's ear and voice
 and tested against a fake; it hasn't run against the live service yet
 (`convex/voice/speech.ts`, `src/ear.ts`).
