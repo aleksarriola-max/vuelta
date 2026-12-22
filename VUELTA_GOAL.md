@@ -48,6 +48,24 @@ Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
 - **Sus ánimos:** explica, escucha, acompaña cuando algo no quedó claro y se alegra cuando el paciente entiende.
 - **En Hedra:** se usa su retrato (`public/felt/alma.png`), sin pagar por generar otro.
 
+## Diagnóstico como jurado (22 dic, tarde)
+
+**58 de 100 hoy. 77 si se cumple la lista.** Es un juicio con guía, no una probabilidad de ganar. Pesos ajustados a lo que mide el código público del concurso: 35% Convex y patrocinadores, 25% idea, 25% calidad, 15% entrega.
+
+**Lo que cambió:** la semana 1 tuvo **un solo ganador** entre 62: [Aloud](https://github.com/HamdanEsmail/aloud), un examen oral que marca tus palabras exactas. Usa 4 servicios, todos probados en vivo, tiene un video de 91 segundos y se compara contra un método simple. En la semana 2, ninguna de las primeras 17 entregas usa Hedra. No está publicado que la Mac mini sea para el mejor uso de Hedra: puede ser para el ganador general.
+
+| # | Qué falta | Quién | Puntos | Listo cuando |
+|---|---|---|---|---|
+| 1 | Un clip real de Hedra con Alma | Aleks, con guía | +8 junto con el 2 | Se ve en el sitio |
+| 2 | AssemblyAI como oído. $50 gratis, sin tarjeta. Funciona donde el navegador no | Aleks crea la cuenta; Claude lo conecta | | Una respuesta real en iPhone |
+| 3 | El hilo cose las palabras exactas del paciente que contaron | Claude | +2.8 | Se entiende sin explicación |
+| 4 | La acción en la primera pantalla: una respuesta que se cose sola | Claude | +2.6 | Alguien ajeno la explica en 60 segundos |
+| 5 | Video de 90 segundos con una sola escena | Aleks; Claude da guion y tomas | +2.8 con el 7 | Está en el README |
+| 6 | Cinco personas ajenas. Mejor si alguna tuvo puntos | Aleks | +0.8 | Se anotó qué falló |
+| 7 | Comparación con y sin: nuestro oído contra buscar palabras clave | Claude | | Cifra publicada con su método |
+
+**No agregar:** más agentes, más guardrails, más páginas. Esas áreas ya tienen su nivel.
+
 ## Plan para terminar
 
 | Cuándo | Qué | Quién | Listo cuando |
