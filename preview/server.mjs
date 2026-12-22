@@ -12,6 +12,7 @@ process.env.ADMIN_KEY = "preview-admin-key";
 process.env.HEDRA_API_KEY = "preview:preview";
 process.env.HEDRA_GENERATION = "on";
 process.env.CONVEX_SITE_URL = "http://localhost";
+if (process.env.PREVIEW_VOICE) process.env.ASSEMBLYAI_API_KEY = "preview";
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const sample = existsSync(here("sample.mp4")) ? readFileSync(here("sample.mp4")) : Buffer.from("no sample");
 
@@ -21,6 +22,10 @@ globalThis.fetch = async (url, init = {}) => {
   const u = new URL(String(url));
   if (u.hostname === "preview.files")
     return new Response(sample, { headers: { "Content-Type": "video/mp4" } });
+  if (u.hostname === "token.assemblyai.com")
+    return new Response(JSON.stringify({ token: "preview" }), { status: 200 });
+  if (u.hostname === "tts.us.assemblyai.com")
+    return new Response(Buffer.alloc(4000), { headers: { "content-type": "audio/mpeg" } });
   if (u.hostname !== "api.hedra.com") return realFetch(url, init);
   const json = (x) => new Response(JSON.stringify(x), { status: 200 });
   const path = u.pathname.replace("/v3", "");

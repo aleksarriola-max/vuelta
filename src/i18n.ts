@@ -18,7 +18,7 @@ const en = {
   readAloud: "Read aloud",
   stopReading: "Stop",
   noVideo:
-    "This is Alma. She's a character, not a real nurse. Your nurse sees how you do. Browser voice for now: the Hedra video isn't made yet.",
+    "This is Alma. She's a character, not a real nurse. Your nurse sees how you do. The Hedra video isn't made yet.",
   videoFailed: "The video didn't load. You can read the same words here.",
   aiPresenter: "The presenter is an AI avatar.",
   right: "That's right.",
@@ -84,6 +84,8 @@ const en = {
     sample: { fast: "Very fast", accent: "Strong accent", wrong: "A wrong answer" },
     privateOnline:
       "Your browser may send your voice to its own service to turn it into text. We never receive the audio, and we delete the text after a day.",
+    privateCloud:
+      "Your voice goes straight to AssemblyAI to become text. We never receive the audio, and we delete the text after a day.",
     privateOnDevice:
       "Your voice is turned into text on this device. We never receive the audio, and we delete the text after a day.",
     askOpen: "I have a question",
@@ -178,7 +180,7 @@ const es: typeof en = {
   readAloud: "Leer en voz alta",
   stopReading: "Parar",
   noVideo:
-    "Ella es Alma. Es un personaje, no una enfermera real. Tu enfermera ve cómo vas. Por ahora usa la voz de tu navegador: el video de Hedra aún no existe.",
+    "Ella es Alma. Es un personaje, no una enfermera real. Tu enfermera ve cómo vas. El video de Hedra aún no existe.",
   videoFailed: "El video no cargó. Aquí puedes leer las mismas palabras.",
   aiPresenter: "La presentadora es un avatar de IA.",
   right: "Correcto.",
@@ -244,6 +246,8 @@ const es: typeof en = {
     sample: { fast: "Muy rápido", accent: "Mucho acento", wrong: "Respuesta equivocada" },
     privateOnline:
       "Tu navegador puede enviar tu voz a su propio servicio para convertirla en texto. Nosotros nunca recibimos el audio y borramos el texto al día siguiente.",
+    privateCloud:
+      "Tu voz va directo a AssemblyAI para convertirse en texto. Nosotros nunca recibimos el audio y borramos el texto al día siguiente.",
     privateOnDevice:
       "Tu voz se convierte en texto en este dispositivo. Nunca recibimos el audio y borramos el texto al día siguiente.",
     askOpen: "Tengo una pregunta",

@@ -19,8 +19,13 @@ export function requireAdmin(key: string) {
   if (diff !== 0) fail("WRONG_ADMIN_KEY");
 }
 
-export async function limitPerMinute(ctx: MutationCtx, name: string, max: number) {
-  const minute = Math.floor(Date.now() / 60_000);
+export const limitPerMinute = (ctx: MutationCtx, name: string, max: number) =>
+  limitPer(ctx, name, max, 60_000);
+export const limitPerDay = (ctx: MutationCtx, name: string, max: number) =>
+  limitPer(ctx, `${name} today`, max, 24 * 60 * 60_000);
+
+async function limitPer(ctx: MutationCtx, name: string, max: number, windowMs: number) {
+  const minute = Math.floor(Date.now() / windowMs);
   const row = await ctx.db
     .query("rateWindows")
     .withIndex("by_name", (q) => q.eq("name", name))

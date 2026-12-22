@@ -34,6 +34,15 @@ Patients answer out loud, in their own words. People who are nervous, have an ac
 - Three failed tries bring choices, at no cost. Half an answer brings a question that doesn't give the rest away.
 - "Can I put cream on it?" isn't on the sheet, so it goes to the nurse, not to a guess.
 
+Then the thread is sewn under **the exact words that decided it**, so the patient and the nurse can both see why.
+
+| On the same 112 sentences | Looking for the right words | Vuelta |
+|---|---|---|
+| Dangerous answers accepted | **9 of 33** | **0 of 33** |
+| Good answers recognized | 27 of 61 | 61 of 61 |
+
+"I rub it with a towel until it's dry" has every right word and is the wrong thing to do. Vuelta's column is after fixes, so read it with the next paragraph.
+
 On sentences written after the rules, the first run understood 29 of 40 as intended. It accepted 0 of 15 dangerous answers and wrongly judged 2 of 21 good ones, which we then fixed. [Full exam](eval/LISTENING.md). None of these are recordings of real people yet.
 
 ![The listening page](docs/listening.png)
@@ -98,7 +107,7 @@ Realtime board and crew trail, an evening shift of pretend patients answering on
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data and a fake Hedra: no account, no keys
-npm test                # 57 tests
+npm test                # 62 tests
 npm run eval            # the guardrail and listening exams
 ```
 
@@ -118,6 +127,7 @@ For a real deployment, create a Convex project, then `npx convex dev` and `npm r
 
 - One case: stitches at home. Two languages. Invented patients. Educational demo, not medical advice.
 - No clinician has reviewed the wording. The sheet is ours, written from [MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000498.htm) and [University of Michigan Health](https://uofmhealth.org/health-library/sid232375).
-- Speech becomes text in the browser. Chrome may send the voice to its own service unless the device can do it alone; Vuelta never receives audio. Firefox users type.
+- [AssemblyAI](https://www.assemblyai.com) is wired in as Alma's ear and voice (`convex/voice/speech.ts`): it sets room noise aside and follows English and Spanish in one sentence. Until its key is set, the browser does both jobs.
+- Without it, speech becomes text in the browser. Chrome may send the voice to its own service unless the device can do it alone; Vuelta never receives audio. Firefox users type.
 - It borrows from [teach-back](https://www.ahrq.gov/patient-safety/reports/engage/teachback.html) and listens to the patient's own words, but it only recognises the ideas we taught it. A [2026 pilot trial](https://periop.jmir.org/2026/1/e89277) with health care workers found avatar videos felt clearer than a handout without raising knowledge scores, which is why we check.
 - The Hedra pipeline has been tested against a fake API built from Hedra's SDK types. This line changes when the first real job is done.

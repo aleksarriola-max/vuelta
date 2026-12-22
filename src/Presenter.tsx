@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, Strings } from "./i18n";
 import { frameStyle, useStill } from "./felt";
 import { pose, puppet, shape, type Mouth } from "./Puppet";
-import { setVoice, voiceOn } from "./voice";
+import { audioPlayer, hasVoice, setVoice, voiceOf, voiceOn } from "./voice";
 
 /** The frame that says the most, for people who asked for no motion. */
 const STILL: Record<string, number> = { dry: 8, signs: 24, call: 8 };
@@ -60,7 +60,18 @@ export function Presenter({
   const clock = useRef(0);
   const ended = useRef(onEnded);
   ended.current = onEnded;
-  const voice = "speechSynthesis" in window;
+  const voice = hasVoice();
+  // Alma's recorded line: undefined while we ask, null when the browser has to read it.
+  const [line, setLine] = useState<string | null>();
+  useEffect(() => {
+    setLine(undefined);
+    if (!sound) return;
+    let live = true;
+    void voiceOf(script, lang).then((url) => live && setLine(url));
+    return () => {
+      live = false;
+    };
+  }, [sound, script, lang]);
 
   useEffect(() => {
     if (!playing) return;
@@ -77,8 +88,44 @@ export function Presenter({
       }
       frame = requestAnimationFrame(tick);
     };
+    if (sound && line === undefined) return;
+    if (sound && line) {
+      const a = audioPlayer();
+      let live = true;
+      const length = () => (Number.isFinite(a.duration) && a.duration > 0 ? a.duration : total);
+      if (!a.src.endsWith(line)) a.src = line;
+      const begin = () => {
+        if (live) a.currentTime = (clock.current / total) * length();
+      };
+      if (a.readyState >= 1) begin();
+      else a.addEventListener("loadedmetadata", begin, { once: true });
+      a.onended = () => {
+        if (!live) return;
+        clock.current = total;
+        setAt(total);
+        setPlaying(false);
+        ended.current();
+      };
+      a.onerror = () => live && setLine(null);
+      a.play().catch(() => live && setSound(false));
+      const follow = () => {
+        if (!live) return;
+        if (a.readyState >= 2 && !a.ended) {
+          clock.current = Math.min(total - 0.02, (a.currentTime / length()) * total);
+          setAt(clock.current);
+        }
+        frame = requestAnimationFrame(follow);
+      };
+      frame = requestAnimationFrame(follow);
+      return () => {
+        live = false;
+        cancelAnimationFrame(frame);
+        a.pause();
+        a.onended = a.onerror = null;
+      };
+    }
     // With sound on, the voice drives the captions instead of the clock.
-    if (sound && voice) {
+    if (sound && "speechSynthesis" in window) {
       const from = Math.max(
         0,
         starts.findLastIndex((s) => s <= clock.current),
@@ -135,7 +182,7 @@ export function Presenter({
     }
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
-  }, [playing, sound, voice, script, lang, starts, offsets, total]);
+  }, [playing, sound, line, script, lang, starts, offsets, total]);
 
   const index = Math.max(
     0,

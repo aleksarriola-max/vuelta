@@ -1,12 +1,16 @@
-# 90-second video
+# 90-second video: one scene
 
-Record in English at 1440 × 900, with real Hedra clips in place.
+One patient, one question, one thread. Record in English at 1440 × 900 with the sound on. Don't tour the pages.
 
-- **0:00** Home page. "Patients forget much of what they hear before they leave. A video helps them feel clear. It doesn't check that they understood."
-- **0:10** Demo. Alma, a wool nurse, explains one idea. Answer out loud, wrong, in your own words. It reads back what it heard. "Tonight I'd shower. That's a miss." The stitch opens on the nurse's board. Alma explains it another way.
-- **0:35** Miss again. "No third video. The nurse gets a call to make, and what to say."
-- **0:42** Listening. Say one answer fast, half in Spanish. "If it can't hear you, it asks. It never counts that against you."
-- **0:52** Crew. Plant "Turn urgent advice into reassurance". The verifier stops it. "Agents propose, code checks, a person decides."
-- **1:05** Guardrails. "One that gets through". "It isn't perfect, so a person always reads last."
-- **1:15** Proof. The real job: quote, webhook, copy into Convex. "Priced before it's sent, capped at eight dollars."
-- **1:25** "Vuelta. Understood, before the first night home."
+- **0:00** Close on the open cut. "Elena got stitches this morning. Tonight she'll be alone with them."
+- **0:06** Alma asks: "What will you do about showering tonight?"
+- **0:12** Answer out loud, the wrong way: "I'll shower like always and wash it." The thread turns orange under *shower*. The cut opens. The nurse's board opens with it.
+- **0:26** Alma explains it another way. Let her finish. Say nothing.
+- **0:42** Answer again, fast, nervous, half in Spanish. The words come out glued together. Alma reads them back: "Is this what you meant?" Yes.
+- **0:55** Silence. The needle sews the cut in gold, and the thread runs under the exact words that did it.
+- **1:05** "If she can't hear you, she asks. It never counts against you."
+- **1:12** Side by side: looking for the right words accepts 9 of 33 dangerous answers. Vuelta accepts none. "I rub it with a towel until it's dry" has all the right words.
+- **1:22** The nurse's board: one patient sewn, one left open. "The one still open is the one she calls."
+- **1:28** "Vuelta. Understood, before the first night home."
+
+Before recording: Alma's real voice must be on, and the Hedra clip if it exists. Say nothing about Hedra if it doesn't.

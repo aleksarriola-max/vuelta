@@ -1,4 +1,4 @@
-import { useMutation } from "convex/react";
+import { useAction, useMutation, useQuery } from "convex/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Board } from "./Board";
@@ -10,6 +10,7 @@ import { browserLang, UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
 import { ProofPage } from "./Proof";
 import { SITE } from "./siteText";
+import { connectVoice } from "./voice";
 
 const Admin = lazy(() => import("./Admin"));
 
@@ -26,6 +27,11 @@ function useHash() {
 export function App() {
   const [page, token] = useHash();
   const [lang, setLang] = useState<Lang>(browserLang);
+  // Alma's own ear and voice, when the server has them. Without them the browser's are used.
+  const ready = useQuery(api.voice.speech.ready, {});
+  const say = useAction(api.voice.speech.say);
+  const pass = useAction(api.voice.speech.pass);
+  connectVoice(ready ? { say, pass } : null);
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);

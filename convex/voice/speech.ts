@@ -1,0 +1,138 @@
+/**
+ * Alma's ear and voice, through AssemblyAI.
+ *
+ * Ear: the patient's browser streams the microphone straight to AssemblyAI
+ * with a short-lived pass. The key stays here and the sound never reaches us.
+ * Voice: only sentences the team wrote can be spoken. Each one is made once
+ * and kept, so the same line is never paid for twice.
+ */
+import { v } from "convex/values";
+import { internal } from "../_generated/api";
+import { action, internalMutation, internalQuery, query } from "../_generated/server";
+import { TOPICS, type Lang } from "../content";
+import { SHEET } from "../crew/sheet";
+import { fail, limitPerDay, limitPerMinute, sessionByToken } from "../lib";
+import { lang } from "../schema";
+import { FOLLOW_UPS, LINES, OPEN_QUESTIONS } from "./lines";
+
+const TOKEN_URL = "https://token.assemblyai.com/v1/token";
+const SOCKET_URL = "wss://streaming.assemblyai.com/v3/ws";
+const VOICE_URL = "https://tts.us.assemblyai.com/v1/speech";
+/** Library voices only. A real person's cloned voice has no place here. */
+const VOICES = { en: ["aai-darla", "English"], es: ["aai-malvina", "Spanish"] } as const;
+
+/**
+ * Words the transcriber should expect. Every right word is listed with its
+ * wrong twin, so the hint can't nudge a patient toward the right answer.
+ */
+export const EXPECT = [
+  ...["keep it dry", "get it wet", "pat dry", "rub it", "stitches", "infected", "normal", "pus", "redness"],
+  ...["call the clinic", "wait until Tuesday", "call now", "call later", "fever", "swelling"],
+  ...["no la mojo", "la mojo", "mantenerla seca", "la lavo", "toques suaves", "la froto", "puntos"],
+  ...["infectada", "es normal", "llamo a la clínica", "me espero", "llamo ahora", "llamo después", "fiebre"],
+];
+
+const wordsOf = (x: unknown, of: Lang, into: Set<string>) => {
+  if (!x || typeof x !== "object") return into;
+  for (const [k, y] of Object.entries(x))
+    if (k === of && typeof y === "string") into.add(y);
+    else wordsOf(y, of, into);
+  return into;
+};
+const WRITTEN = [TOPICS, SHEET, LINES, FOLLOW_UPS, OPEN_QUESTIONS];
+const APPROVED = { en: wordsOf(WRITTEN, "en", new Set()), es: wordsOf(WRITTEN, "es", new Set()) };
+export const isWritten = (text: string, of: Lang) => APPROVED[of].has(text);
+
+export const ready = query({ args: {}, handler: async () => !!process.env.ASSEMBLYAI_API_KEY });
+
+/** Caps what a public demo can spend. */
+export const allow = internalMutation({
+  args: { what: v.union(v.literal("ear"), v.literal("voice")), token: v.optional(v.string()) },
+  handler: async (ctx, a) => {
+    if (a.token && !(await sessionByToken(ctx, a.token))) fail("SESSION_NOT_FOUND");
+    await limitPerMinute(ctx, a.what, a.what === "ear" ? 40 : 30);
+    await limitPerDay(ctx, a.what, a.what === "ear" ? 600 : 400);
+  },
+});
+
+/** A pass that opens one short listening session. Null means: use the browser's own ear. */
+export const pass = action({
+  args: { token: v.optional(v.string()) },
+  handler: async (ctx, a): Promise<string | null> => {
+    const key = process.env.ASSEMBLYAI_API_KEY;
+    if (!key) return null;
+    await ctx.runMutation(internal.voice.speech.allow, { what: "ear", token: a.token });
+    const res = await fetch(TOKEN_URL, {
+      method: "POST",
+      headers: { authorization: key, "content-type": "application/json" },
+      body: JSON.stringify({
+        product: "streaming",
+        expires_in_seconds: 60,
+        max_session_duration_seconds: 75,
+        access: {
+          tts: { enabled: false },
+          llm_gateway: { enabled: false },
+          speech_to_speech: { enabled: false },
+        },
+      }),
+    }).catch(() => null);
+    if (!res?.ok) {
+      console.warn("AssemblyAI pass:", res?.status ?? "no answer");
+      return null;
+    }
+    const { token } = (await res.json()) as { token?: string };
+    if (!token) return null;
+    // No language is set on purpose: that is what lets it follow a mix of English and Spanish.
+    return `${SOCKET_URL}?${new URLSearchParams({
+      token,
+      speech_model: "assemblyai-stt-3-7-realtime-agent",
+      sample_rate: "16000",
+      voice_focus: "near-field",
+      keyterms_prompt: JSON.stringify(EXPECT),
+    })}`;
+  },
+});
+
+export const spoken = internalQuery({
+  args: { key: v.string() },
+  handler: async (ctx, a) => {
+    const row = await ctx.db
+      .query("voiceLines")
+      .withIndex("by_key", (q) => q.eq("key", a.key))
+      .first();
+    return row ? await ctx.storage.getUrl(row.storageId) : null;
+  },
+});
+
+export const keep = internalMutation({
+  args: { key: v.string(), storageId: v.id("_storage") },
+  handler: async (ctx, a) => {
+    await ctx.db.insert("voiceLines", a);
+  },
+});
+
+/** Where to hear a written line. Null means: use the browser's own voice. */
+export const say = action({
+  args: { text: v.string(), lang },
+  handler: async (ctx, a): Promise<string | null> => {
+    const key = process.env.ASSEMBLYAI_API_KEY;
+    if (!key || !isWritten(a.text, a.lang)) return null;
+    const [voice_id, language] = VOICES[a.lang];
+    const line = `${voice_id}|${a.text}`;
+    const have = await ctx.runQuery(internal.voice.speech.spoken, { key: line });
+    if (have) return have;
+    await ctx.runMutation(internal.voice.speech.allow, { what: "voice" });
+    const res = await fetch(VOICE_URL, {
+      method: "POST",
+      headers: { authorization: key, "content-type": "application/json" },
+      body: JSON.stringify({ text: a.text, voice_id, language, encoding: "mp3", stream: false }),
+    }).catch(() => null);
+    if (!res?.ok || !res.headers.get("content-type")?.startsWith("audio/")) {
+      console.warn("AssemblyAI voice:", res?.status ?? "no answer");
+      return null;
+    }
+    const storageId = await ctx.storage.store(await res.blob());
+    await ctx.runMutation(internal.voice.speech.keep, { key: line, storageId });
+    return await ctx.storage.getUrl(storageId);
+  },
+});

@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { UI, type Lang } from "./i18n";
 import { errorText } from "./Patient";
+import { Sewn } from "./Sewn";
 import { Suture } from "./Suture";
 
 const ok = (s: string) => s === "understood" || s === "recovered";
@@ -145,7 +146,13 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
                     <dt>{t.asked}</dt>
                     <dd>{m.prompt[lang]}</dd>
                     <dt>{t.said}</dt>
-                    <dd>{m.ownWords ? `“${m.said[lang]}”` : m.said[lang]}</dd>
+                    <dd>
+                      {m.ownWords ? (
+                        <Sewn text={m.said[lang]} topicId={m.topicId} attempt={m.attempt} />
+                      ) : (
+                        m.said[lang]
+                      )}
+                    </dd>
                     <dt>{t.point}</dt>
                     <dd>
                       <b>{m.point[lang]}</b>

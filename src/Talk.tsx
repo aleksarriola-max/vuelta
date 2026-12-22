@@ -37,7 +37,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   const [error, setError] = useState("");
   const box = useRef<HTMLTextAreaElement>(null);
   const heard = useRef<HTMLDivElement>(null);
-  const ear = useListener(lang, (found) => setOptions(found));
+  const ear = useListener(lang, (found) => setOptions(found), token);
   const pair = options && disagree(step.topicId, step.attempt, options);
   const canHear = ear.supported && ear.state !== "denied" && ear.state !== "offline";
 
@@ -47,7 +47,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   useEffect(() => {
     if (options) {
       heard.current?.focus();
-      speak(pair ? LINES.which[lang] : `${LINES.readBack[lang]} ${options[0]}`, lang);
+      void speak([pair ? LINES.which[lang] : LINES.readBack[lang]], lang, pair ? "" : options[0]);
     }
   }, [options]);
   useEffect(() => {
@@ -64,11 +64,11 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
       setOptions(null);
       setDraft("");
       if (r.settled) {
-        speak([r.say, r.settled.why].filter(Boolean).join(" "), lang);
+        void speak([r.say, r.settled.why], lang);
         return onSettled(text, r.settled, r.say);
       }
       setNurse({ text: r.say!, tone: r.outcome === "urgent" || r.outcome === "distress" ? "alert" : "" });
-      speak(r.say!, lang);
+      void speak([r.say], lang);
       if (r.choices) setFallback(true);
     } catch (e) {
       setError(errorText(e, UI[lang]));
@@ -229,7 +229,11 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
           </div>
         </div>
       )}
-      {ear.supported && <p className="fine">{ear.onDevice ? t.privateOnDevice : t.privateOnline}</p>}
+      {ear.supported && (
+        <p className="fine">
+          {ear.cloud ? t.privateCloud : ear.onDevice ? t.privateOnDevice : t.privateOnline}
+        </p>
+      )}
     </div>
   );
 }
@@ -248,17 +252,21 @@ export function AskNurse({ token, lang, close }: { token: string; lang: Lang; cl
     try {
       const r = await ask({ token, text: q });
       setReply(r);
-      speak([r.say, ...r.lines.map((l) => l.text)].join(" "), lang);
+      void speak([r.say, ...r.lines.map((l) => l.text)], lang);
     } catch (e) {
       setError(errorText(e, UI[lang]));
     } finally {
       setBusy(false);
     }
   };
-  const ear = useListener(lang, (found) => {
-    setText(found[0]);
-    void send(found[0]);
-  });
+  const ear = useListener(
+    lang,
+    (found) => {
+      setText(found[0]);
+      void send(found[0]);
+    },
+    token,
+  );
   const hearing = ear.state === "listening";
   return (
     <div className="ask-nurse">

@@ -158,6 +158,9 @@ export default defineSchema({
     webhookPublicKey: v.optional(v.string()),
   }),
 
+  // Alma's written lines, spoken once and kept.
+  voiceLines: defineTable({ key: v.string(), storageId: v.id("_storage") }).index("by_key", ["key"]),
+
   webhookEvents: defineTable({ webhookId: v.string() }).index("by_webhookId", ["webhookId"]),
 
   // Fixed one-minute windows, so the public buttons cannot flood the database.

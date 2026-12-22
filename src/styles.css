@@ -227,7 +227,7 @@ h2,
   max-width: 62rem;
 }
 .hero h1 {
-  font-size: clamp(2.6rem, 6.6vw, 5.6rem);
+  font-size: clamp(2.6rem, 5.4vw, 5rem);
   letter-spacing: -0.045em;
   line-height: 0.95;
   max-width: 15ch;
@@ -1194,23 +1194,23 @@ code {
   min-height: 60px;
   font-weight: 600;
 }
-.hearing i {
+.hearing > i {
   width: 7px;
   height: 34px;
   border-radius: 4px;
   background: var(--thread);
   animation: hear 0.7s infinite alternate ease-in-out;
 }
-.hearing i:nth-child(2) {
+.hearing > i:nth-child(2) {
   animation-delay: -0.5s;
 }
-.hearing i:nth-child(3) {
+.hearing > i:nth-child(3) {
   animation-delay: -0.2s;
 }
-.hearing i:nth-child(4) {
+.hearing > i:nth-child(4) {
   animation-delay: -0.6s;
 }
-.hearing i:nth-child(5) {
+.hearing > i:nth-child(5) {
   animation-delay: -0.35s;
 }
 .hearing span {
@@ -1807,18 +1807,101 @@ main {
     display: grid;
     grid-template-columns: 1.15fr 1fr;
     column-gap: clamp(2rem, 5vw, 5rem);
-    align-items: end;
+    align-items: center;
     max-width: none;
   }
-  .hero-copy h1 {
-    grid-row: span 2;
-    margin-bottom: 0;
+}
+
+/* thread under the words that counted */
+.sewn mark {
+  background: none;
+  color: inherit;
+  font-weight: 700;
+  padding: 0 0 0.32em;
+  border-radius: 0;
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 0.62em 0.42em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: stitch 0.9s steps(12) both;
+}
+.sewn mark.good {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%234a3fe0' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.sewn mark.bad {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 6q3.750-5 7.500 0t7.500 0' fill='none' stroke='%23ee6a3c' stroke-width='2.4'/%3E%3C/svg%3E");
+}
+.board .sewn mark.good {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23a99fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+@keyframes stitch {
+  from {
+    clip-path: inset(0 100% 0 0);
   }
-  .hero-copy .cta {
-    margin-top: 1rem;
-    align-self: start;
+  to {
+    clip-path: inset(0);
   }
-  .hero-copy .lead {
-    margin-bottom: 0;
+}
+.try {
+  background: #fbfdfc;
+  color: var(--ink);
+  border-radius: 22px;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  margin-top: 1.5rem;
+  display: grid;
+  gap: 0.8rem;
+}
+.try .nurse-says {
+  margin: 0;
+}
+.try-answers {
+  display: grid;
+  gap: 0.5rem;
+}
+.try-answers button {
+  min-height: 48px;
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--scrub);
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.try-answers button[aria-pressed="true"] {
+  background: var(--scrub);
+  color: #fff;
+}
+.try-cut {
+  overflow: hidden;
+}
+.try-said {
+  margin: 0;
+  font-size: 1.25rem;
+  min-height: 2.9em;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.try-result {
+  margin: 0;
+  min-height: 3em;
+}
+@media (min-width: 1000px) {
+  .try {
+    margin-top: 0;
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sewn mark {
+    animation: none;
+  }
+}
+
+.try-answers small {
+  display: block;
+  font-weight: 400;
+  font-size: 0.95rem;
 }

@@ -4,10 +4,17 @@ import { api } from "../convex/_generated/api";
 import { Clip } from "./Clip";
 import { UI, type Lang, type Strings } from "./i18n";
 import { Face } from "./Puppet";
+import { Sewn } from "./Sewn";
 import { Suture } from "./Suture";
 import { AskNurse, Talk, type Settled } from "./Talk";
 
-type Shown = { picked: string; reply: Settled; say: string | null; own: boolean };
+type Shown = {
+  picked: string;
+  reply: Settled;
+  say: string | null;
+  own: boolean;
+  at?: { topicId: string; attempt: number };
+};
 
 export const errorText = (e: unknown, t: Strings) =>
   (e as { data?: { code?: string } })?.data?.code === "TOO_BUSY" ? t.busy : t.offline;
@@ -95,7 +102,7 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           </h2>
         </div>
         <p className={`picked ${reply.correct ? "good" : "miss"}`}>
-          {shown.own ? `“${shown.picked}”` : shown.picked}
+          {shown.own && shown.at ? <Sewn text={shown.picked} {...shown.at} /> : shown.picked}
         </p>
         {shown.say && <p className="nurse-says">{shown.say}</p>}
         <p className="lead">{reply.why}</p>
@@ -157,7 +164,15 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           step={step}
           demo={data.kind === "demo"}
           onSending={(sending) => setHeld(sending ? live : null)}
-          onSettled={(said, result, say) => setShown({ picked: said, reply: result, say, own: true })}
+          onSettled={(said, result, say) =>
+            setShown({
+              picked: said,
+              reply: result,
+              say,
+              own: true,
+              at: { topicId: step.topicId, attempt: step.attempt },
+            })
+          }
           onChoices={() => setChoicesFor(key)}
         />
         <button className="ghost" onClick={() => void go("watch")}>

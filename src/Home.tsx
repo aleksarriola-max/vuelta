@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Face, type Mood } from "./Puppet";
 import { UI, type Lang } from "./i18n";
 import { Scene } from "./Scene";
+import { Try } from "./Try";
 import { SITE } from "./siteText";
 
 export function Home({ lang }: { lang: Lang }) {
@@ -10,17 +11,17 @@ export function Home({ lang }: { lang: Lang }) {
     <main>
       <section className="hero">
         <div className="hero-copy">
-          <h1>{t.title}</h1>
-          <p className="lead">{t.lead}</p>
-          <div className="cta">
-            <a className="primary big" href="#/demo">
-              {t.demo}
-            </a>
-            <a className="ghost" href="#/crew">
-              {t.crew}
-            </a>
-            <p>{t.hint}</p>
+          <div>
+            <h1>{t.title}</h1>
+            <p className="lead">{t.lead}</p>
+            <div className="cta">
+              <a className="primary big" href="#/demo">
+                {t.demo}
+              </a>
+              <p>{t.hint}</p>
+            </div>
           </div>
+          <Try lang={lang} />
         </div>
         <Scene pause={UI[lang].pause} play={UI[lang].play} />
       </section>
