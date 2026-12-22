@@ -39,6 +39,19 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   const heard = useRef<HTMLDivElement>(null);
   const ear = useListener(lang, (found) => setOptions(found), token);
   const pair = options && disagree(step.topicId, step.attempt, options);
+  // The nurse sees the words arrive. They count only after the patient confirms them.
+  const tell = useMutation(api.voice.live.speaking);
+  const now = options ? options[0] : ear.live;
+  const told = useRef({ at: 0, text: "" });
+  useEffect(() => {
+    if (busy || now === told.current.text) return;
+    const wait = now && !options ? Math.max(0, told.current.at + 350 - Date.now()) : 0;
+    const id = setTimeout(() => {
+      told.current = { at: Date.now(), text: now };
+      tell({ token, text: now, checking: !!options }).catch(() => {});
+    }, wait);
+    return () => clearTimeout(id);
+  }, [now, !!options, busy, token, tell]);
   const canHear = ear.supported && ear.state !== "denied" && ear.state !== "offline";
 
   useEffect(() => {
@@ -65,7 +78,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
       setDraft("");
       if (r.settled) {
         void speak([r.say, r.settled.why], lang);
-        return onSettled(text, r.settled, r.say);
+        return onSettled(r.words, r.settled, r.say);
       }
       setNurse({ text: r.say!, tone: r.outcome === "urgent" || r.outcome === "distress" ? "alert" : "" });
       void speak([r.say], lang);

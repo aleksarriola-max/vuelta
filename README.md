@@ -16,17 +16,19 @@ Built for [Build Break](https://buildbreak.sh), week 2
 ## In one minute
 
 - **You say it back.** After each clip the patient answers out loud, in their own words. No quiz, no "did you understand?".
-- **A miss gets a different explanation.** A second miss gets a person: the nurse sees what was asked, what was said and what to talk about.
+- **A miss gets a different explanation and a new question.** Never the same clip twice. A second miss gets a person: the nurse sees what was asked, what was said and what to talk about.
 - **Be the patient on your own phone.** On the [demo](https://rare-lion-544.convex.site/#/demo), press *Use your own phone* and scan the code. The board on your computer follows you live.
-- **It was measured against simpler ways.** 74 new answers, marked before anything read them:
+- **You can't pass by repeating the video.** Recite a clip word for word and Alma asks what *you* would do. Of 24 recitals, 22 would have passed without that check. None do now.
+- **The nurse watches the words arrive.** Nothing is judged until the patient says "yes, that's it".
+- **It was measured against simpler ways.** 171 new answers in two sets, each marked and committed before anything read it:
 
 | Method | Judged right | Dangerous answers accepted | Good answers held back |
 |---|---|---|---|
-| Looking for keywords | 54 of 74 | 10 of 32 | 4 of 31 |
-| Text-similarity model picks the closest option | 46 of 74 | 9 of 32 | 10 of 31 |
-| **Vuelta, first run** | **68 of 74** | **1 of 32** | 5 of 31 |
+| Looking for keywords | 124 of 171 | 20 of 73 | 17 of 74 |
+| Text-similarity model picks the closest option | 114 of 171 | 20 of 73 | 18 of 74 |
+| **Vuelta, first runs** | **154 of 171** | **2 of 73** | 15 of 74 |
 
-The dangerous one it let through was "me baño como siempre y después la seco" (I bathe as usual and dry it afterwards). That run is why it's fixed. We wrote the answers ourselves, with AI help, so this compares methods and doesn't predict patients. [Every answer](eval/VERSUS.md).
+The two dangerous ones it let through were "me baño como siempre y después la seco" (I bathe as usual and dry it afterwards) and "I'll take a quick shower and pat it dry after". Both are fixed because of those runs. We wrote the answers ourselves, with AI help, so this compares methods and doesn't predict patients. [Every answer](eval/VERSUS.md).
 
 ## Why this needs Hedra
 

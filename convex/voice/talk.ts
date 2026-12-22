@@ -5,10 +5,14 @@ import { SHEET } from "../crew/sheet";
 import { fail, limitPerMinute, sessionByToken } from "../lib";
 import { settleAnswer } from "../patient";
 import { answerFromSheet } from "./ask";
+import { echoes } from "./echo";
 import { FOLLOW_UPS, LINES, type LineId } from "./lines";
+import { quiet } from "./live";
 import { understand } from "./understand";
 
 const MAX_CHARS = 400;
+/** What Alma asks when someone recites the clip. Lines that were already written. */
+const IN_YOUR_WORDS: Record<string, string> = { signs: "one warning sign" };
 const KEEP_MS = 24 * 60 * 60_000;
 const step = { token: v.string(), topicIndex: v.number(), attempt: v.number() };
 
@@ -50,8 +54,11 @@ export const reply = mutation({
       before.length && !["urgent", "distress", "unsure", "misunderstood"].includes(alone.outcome)
         ? understand(topic.id, s.attempt, [...before, text].join(". "))
         : alone;
-    const outcome = alone.outcome === "unclear" ? "unclear" : whole.outcome;
+    const heard = alone.outcome === "unclear" ? "unclear" : whole.outcome;
+    // The clip's own words back to us: ask for theirs. It isn't a miss.
+    const outcome = heard === "understood" && echoes(text) ? "echo" : heard;
 
+    await quiet(ctx, s._id);
     await ctx.db.insert("turns", {
       sessionId: s._id,
       topicId: topic.id,
@@ -64,11 +71,13 @@ export const reply = mutation({
       missing: whole.missing,
     });
 
-    const base = { outcome, heard: whole.clean, ideas: whole.ideas, repaired: whole.changed };
+    // What the decision was made from: this turn, or this turn together with the halves before it.
+    const words = whole === alone ? text : [...before, text].join(". ");
+    const base = { outcome, words, heard: whole.clean, ideas: whole.ideas, repaired: whole.changed };
     const settle = async (correct: boolean, lead?: LineId) => {
       const result = await settleAnswer(ctx, s, {
         correct,
-        said: s.kind === "demo" ? text : undefined,
+        said: s.kind === "demo" ? words : undefined,
         simulated: false,
       });
       return { ...base, say: lead ? say(lead) : null, settled: result, choices: false };
@@ -81,6 +90,15 @@ export const reply = mutation({
     if (outcome === "understood") return await settle(true);
     if (outcome === "misunderstood") return await settle(false);
     if (outcome === "unsure") return await settle(false, "unsure");
+    if (outcome === "echo") {
+      const again = turns.some((t) => t.outcome === "echo");
+      return {
+        ...base,
+        say: again ? say("otherWay") : FOLLOW_UPS[IN_YOUR_WORDS[topic.id] ?? "gently"][lang],
+        settled: null,
+        choices: again,
+      };
+    }
     if (outcome === "partial") {
       const asked = turns.filter((t) => t.outcome === "partial").length;
       if (asked >= 2) return await settle(false, "unsure");
@@ -137,6 +155,11 @@ export const forget = internalMutation({
       .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
       .take(500))
       await ctx.db.delete(t._id);
+    for (const x of await ctx.db
+      .query("speaking")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
+      .take(500))
+      await ctx.db.delete(x._id);
     for (const n of await ctx.db
       .query("nurseNotes")
       .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))

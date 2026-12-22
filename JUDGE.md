@@ -2,12 +2,13 @@
 
 Three minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-lion-544.convex.site)**. To run it on your machine instead, `npm install && npm run preview:local` and open http://localhost:5199.
 
+0. **Stay on the first screen** (20 seconds). A wrong answer opens the cut, Alma explains it another way, and a new question closes it in gold. Then answer yourself, or press *repeating the video word for word* and see that memory isn't enough.
 0. **Hold the patient's side in your hand** (optional, 10 seconds). On the demo page, press *Use your own phone* and scan the code. What you do there moves the board on your computer.
 1. **Fail as a patient** ([open](https://rare-lion-544.convex.site/#/demo), 90 seconds). Press *I'm ready for the question* and answer out loud, however it comes out. No microphone? Press *Very fast*, *Strong accent* or *A wrong answer*. Watch the nurse's board on the left. You get a different explanation and a new question. Miss that one too and the board tells the nurse what to talk about. Then press *Fill the evening shift*: seven pretend patients answer by themselves, and whoever needs a call rises to the top.
 2. **Confuse the listener** ([open](https://rare-lion-544.convex.site/#/listening), 20 seconds). Mix languages, stutter, glue words together. Watch what it repairs, and that it asks again instead of guessing.
 3. **Sabotage the crew** ([open](https://rare-lion-544.convex.site/#/crew), 45 seconds). Leave the mistake on *Turn urgent advice into reassurance* and press *Run the crew*. The verifier stops the draft, the writer tries again, and the decision is yours. Approve it, then change one character and watch the seal break.
 4. **Attack the guardrails** ([open](https://rare-lion-544.convex.site/#/guardrails), 30 seconds). Write anything. Then press *One that gets through*: it's a real gap, and we'd rather show you.
-5. **Check the numbers** ([open](https://rare-lion-544.convex.site/#/proof), 15 seconds). First, Vuelta next to two simpler methods on the same 74 answers. Then the exams, which run in your browser.
+5. **Check the numbers** ([open](https://rare-lion-544.convex.site/#/proof), 15 seconds). First, Vuelta next to two simpler methods on the same 171 answers. Then the exams, which run in your browser.
 
 ## Questions you might have
 
@@ -17,7 +18,7 @@ Three minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-l
 
 **What stops it from saying something dangerous?** [`convex/crew/guards.ts`](convex/crew/guards.ts), then a person, then a second person's look at the finished clip. What gets past the code is in [`eval/REPORT.md`](eval/REPORT.md).
 
-**Would keywords or a small model do the same?** On 74 new answers, keywords accepted 10 of 32 dangerous ones, a text-similarity model 9, and Vuelta 1 on its first run. [`eval/VERSUS.md`](eval/VERSUS.md) has every answer. We didn't test a large language model as the judge.
+**Would keywords or a small model do the same?** On 171 new answers, keywords accepted 20 of 73 dangerous ones, a text-similarity model 20, and Vuelta 2 on its first runs. [`eval/VERSUS.md`](eval/VERSUS.md) has every answer. We didn't test a large language model as the judge.
 
 **What can Hedra do here that a browser can't?** Let Alma speak with the voice of the patient's own nurse, in a language that nurse doesn't speak. The code is in [`convex/pipeline.ts`](convex/pipeline.ts) (`startNurseVoice`). If the clips you see say whose voice it is, it has run for real.
 

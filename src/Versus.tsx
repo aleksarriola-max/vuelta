@@ -1,4 +1,4 @@
-import { FIRST, likeness, versus } from "../eval/versus";
+import { FIRST_RUNS, likeness, versus } from "../eval/versus";
 import { score } from "../eval/score";
 import type { Lang } from "./i18n";
 import { SITE } from "./siteText";
@@ -10,13 +10,13 @@ export function Versus({ lang }: { lang: Lang }) {
   const rows = [
     ["keywords", versus("keywords")],
     ["embedding", versus("embedding")],
-    ["vuelta", FIRST],
+    ["vuelta", FIRST_RUNS],
   ] as const;
   const like = likeness();
   return (
     <section className="versus">
       <h2>{t.title}</h2>
-      <p className="measure">{t.body(FIRST.of)}</p>
+      <p className="measure">{t.body(FIRST_RUNS.of)}</p>
       <div className="scroll" tabIndex={0} role="region" aria-label={t.title}>
         <table>
           <thead>

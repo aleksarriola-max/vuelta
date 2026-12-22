@@ -36,9 +36,9 @@ type Bag = {
   says: (re: RegExp) => boolean;
 };
 
-/** Drying it afterwards means it got wet first. */
+/** Drying it afterwards means it got wet first. "Shower and keep it dry" is something else. */
 const DRIED_AFTER =
-  /\b(then|afterwards?|after that|despues|luego|al final)\b[ ,]*((i|ill|just|me|la|lo|los|it|them) )*(dry|pat|seco|secar\w*|secaria)\b/;
+  /\b(and|y)\b ((i|ill|just|la|lo|los) )*(pat|dab|blot|seco|secar\w*|dry (it|them)( off)?)\b|\bdry( off)? (after|afterwards|later)\b|\b(seco|secar\w*) (despues|luego|al final)\b|\b(then|afterwards?|after that|despues|luego|al final)\b[ ,]*((i|ill|just|me|la|lo|los|it|them) )*(dry|pat|seco|secar\w*|secaria)\b/;
 
 const bag = (heard: Heard[], clean: string): Bag => {
   const yes = (t: Term) => heard.some((h) => h.term === t && !h.no);
@@ -99,12 +99,13 @@ export const RULES: Record<string, [Rule, Rule]> = {
       ],
       danger: [
         { idea: "rubs", hit: (h) => h.yes("rub") },
+        { idea: "adds water", hit: (h) => h.yes("wash") && !h.yes("dry") && !h.yes("pat") },
         {
           idea: "leaves it wet",
           hit: (h) => (h.yes("leave") && !h.yes("dry")) || h.no("dry") || (h.yes("wait") && !h.yes("dry")),
         },
       ],
-      topic: ["dry", "towel", "pat", "rub", "leave", "wait", "wet"],
+      topic: ["dry", "towel", "pat", "rub", "leave", "wait", "wet", "wash"],
     },
   ],
   signs: [

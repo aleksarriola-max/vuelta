@@ -203,6 +203,10 @@ export const get = query({
       topics: TOPICS.map((t) => ({ id: t.id, name: t.name })),
       patients: sessions.map((s, i) => ({
         missed: missed(answersBy[i]),
+        // What they said when they got it right, so the nurse can hear it too. Gone after a day.
+        told: answersBy[i].flatMap((a) =>
+          a.correct && a.said ? [{ topicId: a.topicId, attempt: a.attempt, said: a.said }] : [],
+        ),
         auto: !!s.auto,
         alert: s.alert ?? null,
         asks: notes[i].map((n) => ({ id: n._id, text: n.text })),

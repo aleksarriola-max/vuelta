@@ -25,6 +25,9 @@ const en = {
     foreign
       ? `Alma is speaking with ${name}'s voice, with her permission. ${name} doesn't speak English; AI made this in her voice.`
       : `Alma is speaking with ${name}'s voice, with her permission. AI made this recording.`,
+  told: "In their own words",
+  speakingNow: "Speaking now",
+  checkingWords: "Checking we heard it right. Nothing is judged yet.",
   ownPhone: "Use your own phone",
   ownPhoneBody: "Scan it and you are the patient. This board follows you live.",
   ownPhoneClose: "Close the code",
@@ -201,6 +204,9 @@ const es: typeof en = {
     foreign
       ? `Alma habla con la voz de ${name}, con su permiso. ${name} no habla español; la IA hizo esto con su voz.`
       : `Alma habla con la voz de ${name}, con su permiso. La IA hizo esta grabación.`,
+  told: "Con sus palabras",
+  speakingNow: "Hablando ahora",
+  checkingWords: "Confirmando que oímos bien. Todavía no se juzga nada.",
   ownPhone: "Usa tu propio teléfono",
   ownPhoneBody: "Escanéalo y eres el paciente. Este tablero te sigue en vivo.",
   ownPhoneClose: "Cerrar el código",
