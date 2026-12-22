@@ -21,6 +21,7 @@ export function Clip({
   topicId,
   second,
   videoUrl,
+  nurseVoice,
   lang,
   t,
   onEnded,
@@ -29,6 +30,7 @@ export function Clip({
   topicId: string;
   second: boolean;
   videoUrl: string | null;
+  nurseVoice: { name: string; speaks: Lang } | null;
   lang: Lang;
   t: Strings;
   onEnded: () => void;
@@ -63,7 +65,9 @@ export function Clip({
       <figcaption className="caption" lang={lang}>
         {line.text}
       </figcaption>
-      <p className="fine">{t.aiPresenter}</p>
+      <p className="fine">
+        {nurseVoice ? t.nurseVoice(nurseVoice.name, nurseVoice.speaks !== lang) : t.aiPresenter}
+      </p>
     </figure>
   );
 }

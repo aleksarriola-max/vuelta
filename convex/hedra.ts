@@ -5,6 +5,7 @@ const BASE = "https://api.hedra.com/v3";
 
 export const AVATAR_MODEL = "hedra-avatar";
 export const VOICE_MODEL = "elevenlabs-v3";
+export const CLONE_MODEL = "elevenlabs-voice-clone";
 export const PORTRAIT_MODEL = "gpt-image-2";
 
 /** Published price, used only for the rough total before any audio exists. */

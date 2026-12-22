@@ -19,6 +19,36 @@ export const publicTest = query({
   },
 });
 
+/** Every finished or failed video, summed up. Nothing here is typed in by hand. */
+export const hedraBench = query({
+  args: {},
+  handler: async (ctx) => {
+    const of = async (state: "ready" | "failed") =>
+      (
+        await ctx.db
+          .query("jobs")
+          .withIndex("by_state", (q) => q.eq("state", state))
+          .take(500)
+      ).filter((j) => j.kind === "video" && j.submittedAt);
+    const [ready, failed] = [await of("ready"), await of("failed")];
+    const at = (list: number[], share: number) =>
+      list.length ? [...list].sort((a, b) => a - b)[Math.ceil(list.length * share) - 1] : null;
+    const waits = ready.filter((j) => j.readyAt).map((j) => j.readyAt! - j.submittedAt!);
+    const billed = ready.filter((j) => j.costSource === "hedra" && j.costMicros && j.durationMs);
+    const seconds = billed.reduce((n, j) => n + j.durationMs! / 1000, 0);
+    const spent = billed.reduce((n, j) => n + j.costMicros!, 0);
+    return {
+      made: ready.length,
+      failed: failed.length,
+      medianMs: at(waits, 0.5),
+      p90Ms: at(waits, 0.9),
+      microsPerSecond: seconds ? Math.round(spent / seconds) : null,
+
+      billed: billed.length,
+    };
+  },
+});
+
 /** A real generation, without ids or links, so a visitor can see how it went. */
 export const publicJob = query({
   args: {},

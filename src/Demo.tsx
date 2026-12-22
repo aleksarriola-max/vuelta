@@ -4,6 +4,7 @@ import { api } from "../convex/_generated/api";
 import { Board } from "./Board";
 import { UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
+import { PhoneCode } from "./PhoneCode";
 
 type Demo = { boardToken: string; patientToken: string; lang: Lang };
 
@@ -103,7 +104,10 @@ export function DemoPage({ lang }: { lang: Lang }) {
         <Board token={demo.boardToken} lang={lang} activePatient={demo.patientToken} />
       </div>
       <div className={`pane pane-phone ${tab === "phone" ? "on" : ""}`}>
-        <p className="pane-label">{t.phoneTab}</p>
+        <div className="pane-label">
+          <span>{t.phoneTab}</span>
+          <PhoneCode key={demo.patientToken} token={demo.patientToken} t={t} />
+        </div>
         <div className="phone">
           <Patient key={demo.patientToken} token={demo.patientToken} fallbackLang={lang} />
         </div>

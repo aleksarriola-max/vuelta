@@ -9,7 +9,9 @@ The current goal is VUELTA_GOAL.md. Work from its table, in order.
 - Not hearing a patient is never counted as the patient not understanding. An unclear answer asks again and changes nothing.
 - The app never makes up a sentence for a patient. New lines go in `convex/voice/lines.ts`, in both languages, and the owner approves them.
 - A listening rule changes only if `npm run eval` still shows 0 dangerous answers accepted. New real sentences are scored before the rules change, and that first score is kept.
-- Never store audio. Patients' text is deleted after a day; people in the test are not recorded at all.
+- A nurse's voice is cloned only from her own recording, with her permission, from the studio. Never clone a public voice. A clip says whose voice it is only when it really is.
+- The first run in `eval/versus.ts` (`FIRST`) is never edited. New answers get a new set.
+- Never store patients' audio. Patients' text is deleted after a day; people in the test are not recorded at all.
 - Agents propose, code checks, a person decides. No model output may skip `checkDraft` in `convex/crew/guards.ts` or the person's decision.
 - If you change a guardrail, run `npm run eval`. Never delete a case or relabel one to improve the score. New misses are added to the list, not hidden.
 - Never submit a Hedra job outside `run()` in `convex/pipeline.ts`: it is what enforces the $8 limit, the cache and safe resends.

@@ -6,6 +6,7 @@ import { checkDraft } from "./crew/guards";
 import { scriptFor, TOPICS, type Lang, type Variant } from "./content";
 import {
   AVATAR_MODEL,
+  CLONE_MODEL,
   hedra,
   PORTRAIT_MODEL,
   toMicros,
@@ -17,7 +18,7 @@ import {
 } from "./hedra";
 // Types only, erased from the build: the compiler checks our requests against Hedra's SDK.
 import type { Hedra } from "@hedra/sdk";
-import { lang, resolution, variant } from "./schema";
+import { lang, nurse, resolution, variant } from "./schema";
 
 export type StartResult =
   | { outcome: "created" | "exists"; id: Id<"jobs"> }
@@ -45,7 +46,7 @@ function blockedReason() {
 }
 
 type JobFields = {
-  kind: "portrait" | "audio" | "video";
+  kind: "portrait" | "audio" | "video" | "voice";
   cacheKey: string;
   model: string;
   label: string;
@@ -55,6 +56,8 @@ type JobFields = {
   resolution?: Resolution;
   script?: string;
   chainVideo?: Resolution;
+  nurse?: { name: string; speaks: Lang };
+  sampleId?: Id<"_storage">;
 };
 
 /** Price it, set the money aside, then submit. */
@@ -138,6 +141,59 @@ export const startPortrait = internalAction({
       { kind: "portrait", cacheKey, model: PORTRAIT_MODEL, label: "Presenter portrait" },
       input,
     );
+  },
+});
+
+/**
+ * Clones the voice of a nurse who agreed to it, from one recording. Alma can
+ * then explain in a language that nurse doesn't speak, and still sound like her.
+ * The recording is deleted as soon as the job ends, or if it never starts.
+ */
+export const startNurseVoice = internalAction({
+  args: { sampleId: v.id("_storage"), nurse },
+  handler: async (ctx, a): Promise<StartResult> => {
+    const stop = async (error: string) => {
+      await ctx.storage.delete(a.sampleId);
+      return refused(error);
+    };
+    const blocked = blockedReason();
+    if (blocked) return await stop(blocked);
+    const sample = await ctx.storage.get(a.sampleId);
+    if (!sample) return refused("The recording is missing");
+    if (!sample.type.startsWith("audio/")) return await stop("That file isn't a recording");
+    if (sample.size > 20_000_000) return await stop("Keep the recording under 20 MB");
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", await sample.arrayBuffer()));
+    const cacheKey = JSON.stringify(["voice", CLONE_MODEL, [...digest].join(".")]);
+    const live = await ctx.runQuery(internal.jobs.findLive, { cacheKey });
+    if (live) {
+      await ctx.storage.delete(a.sampleId);
+      return { outcome: "exists", id: live._id };
+    }
+    let url;
+    try {
+      const kind = sample.type.slice(6).split(";")[0].replace("x-", "");
+      const ending = ({ mpeg: "mp3", mp4: "m4a" } as Record<string, string>)[kind] ?? kind;
+      url = await uploadFile(sample, `nurse-voice.${ending}`);
+    } catch (e) {
+      return await stop(e instanceof Error ? e.message : "Upload failed");
+    }
+    const result = await run(
+      ctx,
+      {
+        kind: "voice",
+        cacheKey,
+        model: CLONE_MODEL,
+        label: `The voice of ${a.nurse.name}`,
+        nurse: a.nurse,
+        sampleId: a.sampleId,
+      },
+      {
+        name: `Vuelta, ${a.nurse.name}`,
+        audio: { source: "url", url },
+      } satisfies Hedra.InputElevenlabsVoiceClone,
+    );
+    if (result.outcome !== "created") await ctx.storage.delete(a.sampleId);
+    return result;
   },
 });
 
@@ -281,6 +337,10 @@ export const check = internalAction({
           costMicros,
           error: why ? why.code : `Output ${output?.status ?? "missing"}`,
         });
+        return;
+      }
+      if (output.voice_id) {
+        await ctx.runMutation(internal.jobs.finish, { id: a.id, voiceId: output.voice_id, costMicros });
         return;
       }
       if (!output.url) return await later();

@@ -13,6 +13,31 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 <sub>Recorded from the local preview. The presenter is an illustrated stand-in that speaks with the browser's voice, because no Hedra video has been generated yet.</sub>
 
+## In one minute
+
+- **You say it back.** After each clip the patient answers out loud, in their own words. No quiz, no "did you understand?".
+- **A miss gets a different explanation.** A second miss gets a person: the nurse sees what was asked, what was said and what to talk about.
+- **Be the patient on your own phone.** On the [demo](https://rare-lion-544.convex.site/#/demo), press *Use your own phone* and scan the code. The board on your computer follows you live.
+- **It was measured against simpler ways.** 74 new answers, marked before anything read them:
+
+| Method | Judged right | Dangerous answers accepted | Good answers held back |
+|---|---|---|---|
+| Looking for keywords | 54 of 74 | 10 of 32 | 4 of 31 |
+| Text-similarity model picks the closest option | 46 of 74 | 9 of 32 | 10 of 31 |
+| **Vuelta, first run** | **68 of 74** | **1 of 32** | 5 of 31 |
+
+The dangerous one it let through was "me baño como siempre y después la seco" (I bathe as usual and dry it afterwards). That run is why it's fixed. We wrote the answers ourselves, with AI help, so this compares methods and doesn't predict patients. [Every answer](eval/VERSUS.md).
+
+## Why this needs Hedra
+
+People trust the nurse they met. She may not speak their language.
+
+From one recording, with her permission, Hedra makes a voice that is hers. Alma then explains in Spanish or English **with that nurse's voice**, lip-synced, in a clip for each idea and another for each miss. Without Hedra, Alma falls back to the browser's robot voice, which is what you hear today.
+
+> **Status:** the whole path is built and tested against a fake API made from Hedra's SDK types. No real voice or video exists yet. This line changes when the first job is done.
+
+She can change her mind: one button withdraws her voice and every clip that used it. The recording is deleted as soon as the voice is ready.
+
 ## A world of felt and yarn
 
 ![The nurse and the patient, joined by one thread](docs/home.png)
@@ -82,6 +107,7 @@ We wrote both the rules and the exam, so this is a regression test and not proof
 | Hedra feature | How Vuelta uses it | Code |
 |---|---|---|
 | `hedra-avatar`, `elevenlabs-v3`, `gpt-image-2` | The presenter, her voice and her portrait | [`pipeline.ts`](convex/pipeline.ts) |
+| `elevenlabs-voice-clone` | A nurse's own voice, from one recording, with permission | [`pipeline.ts`](convex/pipeline.ts) |
 | Text models | The writer's and skeptic's seats in the crew | [`crew/model.ts`](convex/crew/model.ts) |
 | Estimate endpoint | Every job is priced, and the money reserved, before it is sent | [`pipeline.ts`](convex/pipeline.ts) |
 | Idempotency keys | A lost answer can be resent without paying twice | [`pipeline.ts`](convex/pipeline.ts) |
@@ -98,8 +124,8 @@ Realtime board and crew trail, an evening shift of pretend patients answering on
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data and a fake Hedra: no account, no keys
-npm test                # 57 tests
-npm run eval            # the guardrail and listening exams
+npm test                # 62 tests
+npm run eval            # guardrails, listening, and the comparison
 ```
 
 For a real deployment, create a Convex project, then `npx convex dev` and `npm run deploy`. Settings are in [`.env.example`](.env.example).

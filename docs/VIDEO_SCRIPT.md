@@ -1,12 +1,14 @@
 # 90-second video
 
-Record in English at 1440 × 900, with real Hedra clips in place.
+Record in English at 1440 × 900, with real Hedra clips in place. One scene gets half the time. If the cloned voice isn't good, use the last version of this file from git.
 
-- **0:00** Home page. "Patients forget much of what they hear before they leave. A video helps them feel clear. It doesn't check that they understood."
-- **0:10** Demo. Alma, a wool nurse, explains one idea. Answer out loud, wrong, in your own words. It reads back what it heard. "Tonight I'd shower. That's a miss." The stitch opens on the nurse's board. Alma explains it another way.
-- **0:35** Miss again. "No third video. The nurse gets a call to make, and what to say."
-- **0:42** Listening. Say one answer fast, half in Spanish. "If it can't hear you, it asks. It never counts that against you."
-- **0:52** Crew. Plant "Turn urgent advice into reassurance". The verifier stops it. "Agents propose, code checks, a person decides."
-- **1:05** Guardrails. "One that gets through". "It isn't perfect, so a person always reads last."
-- **1:15** Proof. The real job: quote, webhook, copy into Convex. "Priced before it's sent, capped at eight dollars."
-- **1:25** "Vuelta. Understood, before the first night home."
+- **0:00** Black screen, a real person's voice in English: "Hi, I'm Rosa. I'm your nurse." Cut to Alma, same voice, in Spanish. Caption: *Rosa doesn't speak Spanish.*
+- **0:10** "Patients go home with instructions they won't remember, sometimes in a language their nurse doesn't speak. Vuelta fixes both, and then it checks."
+- **0:18** A phone scans the code. The nurse's board is behind it. Alma explains: keep it dry. The patient says out loud: "Me baño como siempre y después la seco."
+- **0:32** The stitch on the board stays open. Alma explains it another way, still in Rosa's voice. The patient says it right. The stitch closes in gold. **Say nothing for three seconds.**
+- **0:50** "That exact answer fooled us. It got through our first test. Keywords let ten dangerous answers through, a text model nine, ours one, and now that one is closed." Show the table on Proof.
+- **1:05** Miss twice. "No third video. The nurse gets a call to make, and what to say."
+- **1:14** The receipt of a real Hedra job: price before, cost after, seconds. "Every clip is priced first, and a person watches it before a patient does."
+- **1:24** "Vuelta. Understood, before the first night home."
+
+Replace the names and the voices with those of the person who really lent theirs.

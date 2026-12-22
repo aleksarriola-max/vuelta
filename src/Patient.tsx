@@ -135,6 +135,7 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           topicId={step.topicId}
           second={step.attempt === 2}
           videoUrl={step.videoUrl}
+          nurseVoice={step.nurseVoice}
           lang={data.lang}
           t={t}
           onEnded={() => void go("ask")}

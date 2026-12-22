@@ -38,7 +38,7 @@ globalThis.fetch = async (url, init = {}) => {
     return json({ cost: path.includes("avatar") ? 0.25 : 0.02, currency: "USD" });
   if (path.startsWith("/models/")) {
     const id = `job_${started.size}`;
-    started.set(id, Date.now());
+    started.set(id, path);
     return json({
       job_id: id,
       status: "IN_QUEUE",
@@ -46,6 +46,12 @@ globalThis.fetch = async (url, init = {}) => {
     });
   }
   if (path.endsWith("/status")) return json({ status: "COMPLETED" });
+  if (started.get(path.slice(6))?.endsWith("elevenlabs-voice-clone"))
+    return json({
+      status: "COMPLETED",
+      cost: 0,
+      outputs: [{ status: "COMPLETED", voice_id: "voice_nurse", url: null }],
+    });
   return json({
     status: "COMPLETED",
     cost: 0.02,
@@ -102,12 +108,20 @@ const vite = await createServer({
             });
             return res.end(bytes.subarray(from, to + 1));
           }
+          if (req.url === "/__upload") {
+            const chunks = [];
+            for await (const c of req) chunks.push(c);
+            const blob = new Blob(chunks, { type: req.headers["content-type"] });
+            const { t } = await backend;
+            return res.end(JSON.stringify({ storageId: await t.run((ctx) => ctx.storage.store(blob)) }));
+          }
           if (req.url !== "/__preview") return next();
           let body = "";
           for await (const chunk of req) body += chunk;
           const { kind, name, args } = JSON.parse(body);
           try {
             const { t, ref } = await backend;
+            if (name.endsWith("sampleUploadUrl")) return res.end(JSON.stringify({ value: "/__upload" }));
             const value = await t[kind](ref(name), args);
             const text = JSON.stringify({ value: value ?? null }).replace(
               /https:\/\/[^"]*?\/api\/storage\/([^"?]+)[^"]*/g,

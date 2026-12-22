@@ -33,5 +33,6 @@ if (process.argv.includes("--list")) {
     const { rows, ...t } = versus(m);
     console.log(m, JSON.stringify(t));
     if (process.argv.includes("-v"))
-      for (const r of rows.filter((x) => x.passed !== (x.mark === "good"))) console.log("  ", r.id, r.mark, r.outcome ?? "", r.said);
+      for (const r of rows.filter((x) => x.passed !== (x.mark === "good")))
+        console.log("  ", r.id, r.mark, r.outcome ?? "", r.said);
   }

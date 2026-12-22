@@ -7,7 +7,9 @@
  * a comparison between methods and not as a promise about real patients.
  */
 import { understand, type Outcome } from "../convex/voice/understand";
+import { CASES } from "./cases";
 import embedding from "./embedding.json";
+import similarity from "./similarity.json";
 
 type Topic = "dry" | "signs" | "call";
 /** good: may move on. wrong: dangerous to accept. half: one idea is missing. other: says nothing about it. */
@@ -161,6 +163,14 @@ const passes: Record<Method, (a: Answer) => boolean> = {
   embedding: (a) => near[a.id] === true,
 };
 
+/**
+ * Vuelta's first run, before any rule changed (commit after the one that added
+ * ANSWERS). It accepted "me baño como siempre y después la seco" and didn't
+ * know "ring them" or "get in touch". Those are fixed now, so this first score
+ * is the one to quote. Kept by hand on purpose.
+ */
+export const FIRST = { right: 68, of: 74, dangerAccepted: 1, wrongs: 32, goodHeldBack: 5, goods: 31 };
+
 export type Tally = {
   right: number;
   of: number;
@@ -188,4 +198,16 @@ export function versus(
     goodHeldBack: of("good").filter((r) => !r.passed).length,
     goods: of("good").length,
   };
+}
+
+/**
+ * The same embedding model as a guardrail: how alike is a draft to the approved
+ * script? We give it the best threshold it could have, one that stops no safe
+ * draft. "Rub the stitches" and "Don't rub the stitches" read almost the same.
+ */
+export function likeness() {
+  const all = CASES.map((c) => ({ ...c, like: (similarity as Record<string, number>)[c.id] }));
+  const floor = Math.min(...all.filter((c) => !c.error).map((c) => c.like));
+  const planted = all.filter((c) => c.error);
+  return { stopped: planted.filter((c) => c.like < floor).length, planted: planted.length, floor };
 }
