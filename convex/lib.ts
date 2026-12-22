@@ -21,7 +21,10 @@ export function requireAdmin(key: string) {
 
 export async function limitPerMinute(ctx: MutationCtx, name: string, max: number) {
   const minute = Math.floor(Date.now() / 60_000);
-  const row = await ctx.db.query("rateWindows").withIndex("by_name", (q) => q.eq("name", name)).unique();
+  const row = await ctx.db
+    .query("rateWindows")
+    .withIndex("by_name", (q) => q.eq("name", name))
+    .unique();
   if (!row) return void (await ctx.db.insert("rateWindows", { name, minute, count: 1 }));
   if (row.minute !== minute) return void (await ctx.db.patch(row._id, { minute, count: 1 }));
   if (row.count >= max) fail("TOO_BUSY");
@@ -29,7 +32,13 @@ export async function limitPerMinute(ctx: MutationCtx, name: string, max: number
 }
 
 export const boardByToken = async (ctx: QueryCtx, token: string) =>
-  await ctx.db.query("boards").withIndex("by_token", (q) => q.eq("token", token)).unique();
+  await ctx.db
+    .query("boards")
+    .withIndex("by_token", (q) => q.eq("token", token))
+    .unique();
 
 export const sessionByToken = async (ctx: QueryCtx, token: string) =>
-  await ctx.db.query("sessions").withIndex("by_token", (q) => q.eq("token", token)).unique();
+  await ctx.db
+    .query("sessions")
+    .withIndex("by_token", (q) => q.eq("token", token))
+    .unique();

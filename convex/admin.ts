@@ -26,12 +26,35 @@ export const overview = query({
       for (const variant of VARIANTS)
         for (const lang of LANGS) {
           const script = topic.scripts[variant][lang];
-          const mine = jobs.filter((j) => j.topicId === topic.id && j.variant === variant && j.lang === lang && j.script === script && !j.retiredAt);
+          const mine = jobs.filter(
+            (j) =>
+              j.topicId === topic.id &&
+              j.variant === variant &&
+              j.lang === lang &&
+              j.script === script &&
+              !j.retiredAt,
+          );
           const video = async (r: string) => {
             const j = mine.find((x) => x.kind === "video" && x.resolution === r);
-            return j ? { id: j._id, state: j.state, approved: !!j.approvedAt, url: j.storageId ? await ctx.storage.getUrl(j.storageId) : null } : null;
+            return j
+              ? {
+                  id: j._id,
+                  state: j.state,
+                  approved: !!j.approvedAt,
+                  url: j.storageId ? await ctx.storage.getUrl(j.storageId) : null,
+                }
+              : null;
           };
-          slots.push({ topicId: topic.id, topic: topic.name.en, variant, lang, script, audio: mine.find((j) => j.kind === "audio")?.state ?? null, video540: await video("540p"), video720: await video("720p") });
+          slots.push({
+            topicId: topic.id,
+            topic: topic.name.en,
+            variant,
+            lang,
+            script,
+            audio: mine.find((j) => j.kind === "audio")?.state ?? null,
+            video540: await video("540p"),
+            video720: await video("720p"),
+          });
         }
     return {
       generationOn: process.env.HEDRA_GENERATION === "on",
@@ -43,9 +66,21 @@ export const overview = query({
       portraitUrl: settings?.portraitId ? await ctx.storage.getUrl(settings.portraitId) : null,
       slots,
       jobs: jobs.slice(0, 40).map((j) => ({
-        id: j._id, label: j.label, kind: j.kind, resolution: j.resolution ?? null, state: j.state, estimateMicros: j.estimateMicros,
-        retired: !!j.retiredAt, costMicros: j.costMicros ?? null, costSource: j.costSource ?? null, etaAt: j.etaAt ?? null, submittedAt: j.submittedAt ?? null,
-        webhookAt: j.webhookAt ?? null, readyAt: j.readyAt ?? null, durationMs: j.durationMs ?? null, error: j.error ?? null,
+        id: j._id,
+        label: j.label,
+        kind: j.kind,
+        resolution: j.resolution ?? null,
+        state: j.state,
+        estimateMicros: j.estimateMicros,
+        retired: !!j.retiredAt,
+        costMicros: j.costMicros ?? null,
+        costSource: j.costSource ?? null,
+        etaAt: j.etaAt ?? null,
+        submittedAt: j.submittedAt ?? null,
+        webhookAt: j.webhookAt ?? null,
+        readyAt: j.readyAt ?? null,
+        durationMs: j.durationMs ?? null,
+        error: j.error ?? null,
       })),
     };
   },
@@ -77,13 +112,21 @@ export const approve = mutation({
  * money and goes through the same limit; this step alone buys nothing.
  */
 export const retire = mutation({
-  args: { adminKey, what: v.union(v.literal("portrait"), v.literal("video"), v.literal("voice")), id: v.optional(v.id("jobs")) },
+  args: {
+    adminKey,
+    what: v.union(v.literal("portrait"), v.literal("video"), v.literal("voice")),
+    id: v.optional(v.id("jobs")),
+  },
   handler: async (ctx, args) => {
     requireAdmin(args.adminKey);
     const now = Date.now();
     if (args.what === "portrait") {
-      const ready = await ctx.db.query("jobs").withIndex("by_slot", (q) => q.eq("kind", "portrait")).collect();
-      for (const j of ready) if (j.state === "ready" && !j.retiredAt) await ctx.db.patch(j._id, { retiredAt: now });
+      const ready = await ctx.db
+        .query("jobs")
+        .withIndex("by_slot", (q) => q.eq("kind", "portrait"))
+        .collect();
+      for (const j of ready)
+        if (j.state === "ready" && !j.retiredAt) await ctx.db.patch(j._id, { retiredAt: now });
       return;
     }
     const job = args.id ? await ctx.db.get(args.id) : null;
@@ -91,9 +134,15 @@ export const retire = mutation({
     if (args.what === "video") return void (await ctx.db.patch(job._id, { retiredAt: now }));
     // A new voice makes every video that used the old one wrong.
     for (const kind of ["audio", "video"] as const) {
-      const rows = await ctx.db.query("jobs").withIndex("by_slot", (q) => q.eq("kind", kind).eq("topicId", job.topicId).eq("variant", job.variant).eq("lang", job.lang)).collect();
+      const rows = await ctx.db
+        .query("jobs")
+        .withIndex("by_slot", (q) =>
+          q.eq("kind", kind).eq("topicId", job.topicId).eq("variant", job.variant).eq("lang", job.lang),
+        )
+        .collect();
       if (rows.some((j) => j.state !== "ready" && j.state !== "failed")) return fail("WAIT_FOR_RUNNING_JOBS");
-      for (const j of rows) if (j.state === "ready" && !j.retiredAt) await ctx.db.patch(j._id, { retiredAt: now });
+      for (const j of rows)
+        if (j.state === "ready" && !j.retiredAt) await ctx.db.patch(j._id, { retiredAt: now });
     }
   },
 });
@@ -107,8 +156,17 @@ export const discard = mutation({
     if (job?.state !== "uncertain") return fail("NOT_UNCERTAIN");
     const budget = (await ctx.db.query("budget").first())!;
     const costMicros = args.wasCharged ? job.estimateMicros : 0;
-    await ctx.db.patch(budget._id, { reservedMicros: Math.max(0, budget.reservedMicros - job.estimateMicros), spentMicros: budget.spentMicros + costMicros });
-    await ctx.db.patch(job._id, { state: "failed", costMicros, costSource: "estimate", requestBody: undefined, error: "Discarded by hand" });
+    await ctx.db.patch(budget._id, {
+      reservedMicros: Math.max(0, budget.reservedMicros - job.estimateMicros),
+      spentMicros: budget.spentMicros + costMicros,
+    });
+    await ctx.db.patch(job._id, {
+      state: "failed",
+      costMicros,
+      costSource: "estimate",
+      requestBody: undefined,
+      error: "Discarded by hand",
+    });
   },
 });
 
@@ -143,10 +201,22 @@ export const inspect = action({
     requireAdmin(args.adminKey);
     const [balance, voices] = await Promise.all([
       hedra<Record<string, unknown>>("/balance"),
-      hedra<{ data: { id: string; name?: string | null; labels?: Record<string, string>; preview_url?: string | null }[] }>(`/models/${VOICE_MODEL}/voices`),
+      hedra<{
+        data: {
+          id: string;
+          name?: string | null;
+          labels?: Record<string, string>;
+          preview_url?: string | null;
+        }[];
+      }>(`/models/${VOICE_MODEL}/voices`),
     ]);
     if (!voices.ok) return fail(`${voices.error.code}: ${voices.error.message}`);
-    const list = voices.data.data.map((x) => ({ id: x.id, name: x.name ?? x.id, labels: Object.values(x.labels ?? {}).join(", "), previewUrl: x.preview_url ?? null }));
+    const list = voices.data.data.map((x) => ({
+      id: x.id,
+      name: x.name ?? x.id,
+      labels: Object.values(x.labels ?? {}).join(", "),
+      previewUrl: x.preview_url ?? null,
+    }));
 
     // Real price for every voice line; published per-second rate for the videos.
     let voiceMicros = 0;
@@ -158,7 +228,10 @@ export const inspect = action({
           const text = topic.scripts[variant][lang];
           seconds += text.split(/\s+/).length / 2.5;
           if (voiceError) continue;
-          const quote = await hedra<{ cost: number }>(`/models/${VOICE_MODEL}/estimate`, { method: "POST", body: JSON.stringify({ input: { text, voice_id: list[0].id, language: lang } }) });
+          const quote = await hedra<{ cost: number }>(`/models/${VOICE_MODEL}/estimate`, {
+            method: "POST",
+            body: JSON.stringify({ input: { text, voice_id: list[0].id, language: lang } }),
+          });
           if (quote.ok) voiceMicros += toMicros(quote.data.cost);
           else voiceError = `${quote.error.code}: ${quote.error.message}`;
         }

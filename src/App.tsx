@@ -25,26 +25,74 @@ function useHash() {
 export function App() {
   const [page, token] = useHash();
   const [lang, setLang] = useState<Lang>(browserLang);
-  useEffect(() => { document.documentElement.lang = lang; }, [lang]);
-  useEffect(() => { scrollTo(0, 0); }, [page]);
-  if (page === "p" && token) return <main className="solo"><Patient key={token} token={token} fallbackLang={lang} /></main>;
-  if (page === "board" && token) return <main className="solo wide"><Board token={token} lang={lang} /></main>;
+  useEffect(() => {
+    document.documentElement.lang = lang;
+  }, [lang]);
+  useEffect(() => {
+    scrollTo(0, 0);
+  }, [page]);
+  if (page === "p" && token)
+    return (
+      <main className="solo">
+        <Patient key={token} token={token} fallbackLang={lang} />
+      </main>
+    );
+  if (page === "board" && token)
+    return (
+      <main className="solo wide">
+        <Board token={token} lang={lang} />
+      </main>
+    );
   if (page === "test" && token) return <Join board={token} lang={lang} setLang={setLang} />;
-  if (page === "admin") return <Suspense fallback={<p className="notice">Loading…</p>}><Admin /></Suspense>;
+  if (page === "admin")
+    return (
+      <Suspense fallback={<p className="notice">Loading…</p>}>
+        <Admin />
+      </Suspense>
+    );
   const t = SITE[lang].nav;
-  const links = [["demo", t.demo], ["crew", t.crew], ["guardrails", t.guards], ["proof", t.proof]] as const;
+  const links = [
+    ["demo", t.demo],
+    ["crew", t.crew],
+    ["guardrails", t.guards],
+    ["proof", t.proof],
+  ] as const;
   return (
     <>
       <header className={`top ${page ? "" : "over-hero"}`}>
-        <a className="brand" href="#/">Vuelta</a>
-        <nav aria-label="Vuelta">{links.map(([id, name]) => <a key={id} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>{name}</a>)}</nav>
+        <a className="brand" href="#/">
+          Vuelta
+        </a>
+        <nav aria-label="Vuelta">
+          {links.map(([id, name]) => (
+            <a key={id} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
+              {name}
+            </a>
+          ))}
+        </nav>
         <div className="langs" role="group" aria-label="Language / Idioma">
-          <button aria-pressed={lang === "en"} aria-label="EN, English" onClick={() => setLang("en")}>EN</button>
-          <button aria-pressed={lang === "es"} aria-label="ES, Español" onClick={() => setLang("es")}>ES</button>
+          <button aria-pressed={lang === "en"} aria-label="EN, English" onClick={() => setLang("en")}>
+            EN
+          </button>
+          <button aria-pressed={lang === "es"} aria-label="ES, Español" onClick={() => setLang("es")}>
+            ES
+          </button>
         </div>
       </header>
-      {page === "demo" ? <DemoPage lang={lang} /> : page === "crew" ? <CrewPage lang={lang} /> : page === "guardrails" ? <GuardrailsPage lang={lang} /> : page === "proof" ? <ProofPage lang={lang} /> : <Home lang={lang} />}
-      <footer className="site-foot"><p>{UI[lang].disclaimer}</p></footer>
+      {page === "demo" ? (
+        <DemoPage lang={lang} />
+      ) : page === "crew" ? (
+        <CrewPage lang={lang} />
+      ) : page === "guardrails" ? (
+        <GuardrailsPage lang={lang} />
+      ) : page === "proof" ? (
+        <ProofPage lang={lang} />
+      ) : (
+        <Home lang={lang} />
+      )}
+      <footer className="site-foot">
+        <p>{UI[lang].disclaimer}</p>
+      </footer>
     </>
   );
 }
@@ -56,20 +104,34 @@ function Join({ board, lang, setLang }: { board: string; lang: Lang; setLang: (l
   const [busy, setBusy] = useState(false);
   const start = async () => {
     setBusy(true);
-    try { location.hash = `#/p/${(await join({ boardToken: board, lang })).patientToken}`; }
-    catch (e) { setError((e as any)?.data?.code === "BOARD_NOT_FOUND" ? t.badLink : errorText(e, t)); setBusy(false); }
+    try {
+      location.hash = `#/p/${(await join({ boardToken: board, lang })).patientToken}`;
+    } catch (e) {
+      setError((e as any)?.data?.code === "BOARD_NOT_FOUND" ? t.badLink : errorText(e, t));
+      setBusy(false);
+    }
   };
   return (
     <main className="solo">
       <div className="patient">
         <div className="langs" role="group" aria-label="Language / Idioma">
-          <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
-          <button aria-pressed={lang === "es"} onClick={() => setLang("es")}>Español</button>
+          <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>
+            English
+          </button>
+          <button aria-pressed={lang === "es"} onClick={() => setLang("es")}>
+            Español
+          </button>
         </div>
         <h1>{t.joinTitle}</h1>
         <p className="lead">{t.joinBody}</p>
-        <button className="primary" disabled={busy} onClick={() => void start()}>{t.joinStart}</button>
-        {error && <p role="alert" className="error">{error}</p>}
+        <button className="primary" disabled={busy} onClick={() => void start()}>
+          {t.joinStart}
+        </button>
+        {error && (
+          <p role="alert" className="error">
+            {error}
+          </p>
+        )}
       </div>
     </main>
   );

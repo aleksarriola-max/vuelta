@@ -41,24 +41,48 @@ export const TOPICS: Topic[] = [
     },
     questions: [
       q(
-        { en: "You got stitches this morning and you want to shower tonight. What do you do?", es: "Te pusieron puntos esta mañana y quieres ducharte esta noche. ¿Qué haces?" },
+        {
+          en: "You got stitches this morning and you want to shower tonight. What do you do?",
+          es: "Te pusieron puntos esta mañana y quieres ducharte esta noche. ¿Qué haces?",
+        },
         1,
         [
-          { en: "Shower as usual and wash the stitches with soap", es: "Me ducho normal y lavo los puntos con jabón" },
-          { en: "Keep the wound out of the water for now", es: "Por ahora, no dejo que el agua toque la herida" },
-          { en: "Soak the wound for a few minutes to clean it", es: "Remojo la herida unos minutos para limpiarla" },
+          {
+            en: "Shower as usual and wash the stitches with soap",
+            es: "Me ducho normal y lavo los puntos con jabón",
+          },
+          {
+            en: "Keep the wound out of the water for now",
+            es: "Por ahora, no dejo que el agua toque la herida",
+          },
+          {
+            en: "Soak the wound for a few minutes to clean it",
+            es: "Remojo la herida unos minutos para limpiarla",
+          },
         ],
-        { en: "The wound needs to stay dry for the first 24 to 48 hours.", es: "La herida debe seguir seca las primeras 24 a 48 horas." },
+        {
+          en: "The wound needs to stay dry for the first 24 to 48 hours.",
+          es: "La herida debe seguir seca las primeras 24 a 48 horas.",
+        },
       ),
       q(
-        { en: "On the first night, water splashes on your stitches. What do you do?", es: "La primera noche te cae agua en los puntos. ¿Qué haces?" },
+        {
+          en: "On the first night, water splashes on your stitches. What do you do?",
+          es: "La primera noche te cae agua en los puntos. ¿Qué haces?",
+        },
         2,
         [
-          { en: "Rub them hard with a towel until they are dry", es: "Los froto fuerte con una toalla hasta secarlos" },
+          {
+            en: "Rub them hard with a towel until they are dry",
+            es: "Los froto fuerte con una toalla hasta secarlos",
+          },
           { en: "Leave them wet, they will dry on their own", es: "Los dejo mojados, ya se secarán solos" },
           { en: "Pat them dry gently with something clean", es: "Los seco con toques suaves y algo limpio" },
         ],
-        { en: "Pat, don't rub. Rubbing can pull on the stitches.", es: "Toques suaves, sin frotar. Frotar puede tirar de los puntos." },
+        {
+          en: "Pat, don't rub. Rubbing can pull on the stitches.",
+          es: "Toques suaves, sin frotar. Frotar puede tirar de los puntos.",
+        },
       ),
     ],
   },
@@ -77,24 +101,36 @@ export const TOPICS: Topic[] = [
     },
     questions: [
       q(
-        { en: "It's day three. The wound is redder than yesterday and there is yellow pus. What could this mean?", es: "Es el día tres. La herida está más roja que ayer y tiene pus amarillo. ¿Qué puede significar?" },
+        {
+          en: "It's day three. The wound is redder than yesterday and there is yellow pus. What could this mean?",
+          es: "Es el día tres. La herida está más roja que ayer y tiene pus amarillo. ¿Qué puede significar?",
+        },
         0,
         [
           { en: "It may be infected", es: "Puede estar infectada" },
           { en: "It is healing the way it should", es: "Está sanando como debe" },
           { en: "The stitches are ready to come out", es: "Los puntos ya se pueden quitar" },
         ],
-        { en: "More redness and pus are warning signs of infection.", es: "Más enrojecimiento y pus son señales de una posible infección." },
+        {
+          en: "More redness and pus are warning signs of infection.",
+          es: "Más enrojecimiento y pus son señales de una posible infección.",
+        },
       ),
       q(
         { en: "Which of these should worry you?", es: "¿Cuál de estas cosas te debe preocupar?" },
         1,
         [
           { en: "The wound looks the same as yesterday", es: "La herida se ve igual que ayer" },
-          { en: "You have a fever and it hurts more than yesterday", es: "Tienes fiebre y duele más que ayer" },
+          {
+            en: "You have a fever and it hurts more than yesterday",
+            es: "Tienes fiebre y duele más que ayer",
+          },
           { en: "You can see the ends of the stitches", es: "Se ven las puntas de los puntos" },
         ],
-        { en: "Fever and growing pain are both warning signs.", es: "La fiebre y un dolor que aumenta son señales de alerta." },
+        {
+          en: "Fever and growing pain are both warning signs.",
+          es: "La fiebre y un dolor que aumenta son señales de alerta.",
+        },
       ),
     ],
   },
@@ -113,31 +149,55 @@ export const TOPICS: Topic[] = [
     },
     questions: [
       q(
-        { en: "It's Friday and you see pus. Your appointment is on Tuesday. What do you do?", es: "Es viernes y ves pus. Tu cita es el martes. ¿Qué haces?" },
+        {
+          en: "It's Friday and you see pus. Your appointment is on Tuesday. What do you do?",
+          es: "Es viernes y ves pus. Tu cita es el martes. ¿Qué haces?",
+        },
         2,
         [
           { en: "Wait and show them on Tuesday", es: "Espero y se lo enseño el martes" },
-          { en: "Cover it and check again after the weekend", es: "La cubro y la reviso después del fin de semana" },
+          {
+            en: "Cover it and check again after the weekend",
+            es: "La cubro y la reviso después del fin de semana",
+          },
           { en: "Call the clinic now", es: "Llamo a la clínica ahora" },
         ],
-        { en: "A possible infection should not wait for your appointment.", es: "Una posible infección no debe esperar a la cita." },
+        {
+          en: "A possible infection should not wait for your appointment.",
+          es: "Una posible infección no debe esperar a la cita.",
+        },
       ),
       q(
-        { en: "One edge of the wound has opened, but it doesn't hurt much. What do you do?", es: "Un borde de la herida se abrió, pero casi no duele. ¿Qué haces?" },
+        {
+          en: "One edge of the wound has opened, but it doesn't hurt much. What do you do?",
+          es: "Un borde de la herida se abrió, pero casi no duele. ¿Qué haces?",
+        },
         0,
         [
           { en: "Call the clinic now", es: "Llamo a la clínica ahora" },
           { en: "Wait to see if it closes by itself", es: "Espero a ver si se cierra sola" },
           { en: "Call only if it starts to hurt", es: "Llamo solo si empieza a doler" },
         ],
-        { en: "An open wound is a reason to call, even without much pain.", es: "Una herida abierta es motivo para llamar, aunque casi no duela." },
+        {
+          en: "An open wound is a reason to call, even without much pain.",
+          es: "Una herida abierta es motivo para llamar, aunque casi no duela.",
+        },
       ),
     ],
   },
 ];
 
 /** Invented names. Nobody can type a real one, so no patient data gets in. */
-export const PATIENTS = ["Elena R.", "Marcus T.", "Lucía M.", "Samuel O.", "Priya K.", "Tomás V.", "Grace L.", "Andrés P."];
+export const PATIENTS = [
+  "Elena R.",
+  "Marcus T.",
+  "Lucía M.",
+  "Samuel O.",
+  "Priya K.",
+  "Tomás V.",
+  "Grace L.",
+  "Andrés P.",
+];
 
 export const scriptFor = (topicId: string, variant: Variant, lang: Lang) =>
   TOPICS.find((t) => t.id === topicId)?.scripts[variant][lang];

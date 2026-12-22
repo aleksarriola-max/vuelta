@@ -99,7 +99,13 @@ export default defineSchema({
     engine: v.union(v.literal("rules"), v.literal("model")),
     model: v.optional(v.string()),
     fault: v.optional(v.string()), // the mistake a visitor asked the writer to make
-    state: v.union(v.literal("working"), v.literal("waiting"), v.literal("approved"), v.literal("rejected"), v.literal("stopped")),
+    state: v.union(
+      v.literal("working"),
+      v.literal("waiting"),
+      v.literal("approved"),
+      v.literal("rejected"),
+      v.literal("stopped"),
+    ),
     next: v.string(),
     tries: v.number(),
     draft: v.string(),
@@ -134,5 +140,7 @@ export default defineSchema({
   webhookEvents: defineTable({ webhookId: v.string() }).index("by_webhookId", ["webhookId"]),
 
   // Fixed one-minute windows, so the public buttons cannot flood the database.
-  rateWindows: defineTable({ name: v.string(), minute: v.number(), count: v.number() }).index("by_name", ["name"]),
+  rateWindows: defineTable({ name: v.string(), minute: v.number(), count: v.number() }).index("by_name", [
+    "name",
+  ]),
 });

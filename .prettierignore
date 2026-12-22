@@ -1,0 +1,5 @@
+dist
+convex/_generated
+.claude
+*.md
+package-lock.json

@@ -16,11 +16,38 @@ function phrases(script: string) {
   return lines.map((text) => ({ text, until: (sum += text.length) / total }));
 }
 
-export function Clip({ script, topicId, second, videoUrl, lang, t, onEnded }: { script: string; topicId: string; second: boolean; videoUrl: string | null; lang: Lang; t: Strings; onEnded: () => void }) {
+export function Clip({
+  script,
+  topicId,
+  second,
+  videoUrl,
+  lang,
+  t,
+  onEnded,
+}: {
+  script: string;
+  topicId: string;
+  second: boolean;
+  videoUrl: string | null;
+  lang: Lang;
+  t: Strings;
+  onEnded: () => void;
+}) {
   const [broken, setBroken] = useState(false);
   const [at, setAt] = useState(0);
   const lines = useMemo(() => phrases(script), [script]);
-  if (!videoUrl || broken) return <Presenter script={script} topicId={topicId} second={second} lang={lang} t={t} note={broken ? t.videoFailed : t.noVideo} onEnded={() => {}} />;
+  if (!videoUrl || broken)
+    return (
+      <Presenter
+        script={script}
+        topicId={topicId}
+        second={second}
+        lang={lang}
+        t={t}
+        note={broken ? t.videoFailed : t.noVideo}
+        onEnded={() => {}}
+      />
+    );
   const line = lines.find((l) => at < l.until) ?? lines[lines.length - 1];
   return (
     <figure className="clip">
@@ -33,7 +60,9 @@ export function Clip({ script, topicId, second, videoUrl, lang, t, onEnded }: { 
         onEnded={onEnded}
         onError={() => setBroken(true)}
       />
-      <figcaption className="caption" lang={lang}>{line.text}</figcaption>
+      <figcaption className="caption" lang={lang}>
+        {line.text}
+      </figcaption>
       <p className="fine">{t.aiPresenter}</p>
     </figure>
   );

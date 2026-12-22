@@ -13,13 +13,23 @@ export const budgetRow = async (ctx: MutationCtx) => {
   return (await ctx.db.get(id))!;
 };
 
-export const settings = internalQuery({ args: {}, handler: async (ctx) => await ctx.db.query("settings").first() });
-export const get = internalQuery({ args: { id: v.id("jobs") }, handler: async (ctx, a) => await ctx.db.get(a.id) });
+export const settings = internalQuery({
+  args: {},
+  handler: async (ctx) => await ctx.db.query("settings").first(),
+});
+export const get = internalQuery({
+  args: { id: v.id("jobs") },
+  handler: async (ctx, a) => await ctx.db.get(a.id),
+});
 
 export const findLive = internalQuery({
   args: { cacheKey: v.string() },
   handler: async (ctx, a) => {
-    const rows = await ctx.db.query("jobs").withIndex("by_cacheKey", (q) => q.eq("cacheKey", a.cacheKey)).order("desc").take(20);
+    const rows = await ctx.db
+      .query("jobs")
+      .withIndex("by_cacheKey", (q) => q.eq("cacheKey", a.cacheKey))
+      .order("desc")
+      .take(20);
     return rows.find((r) => r.state !== "failed" && !r.retiredAt) ?? null;
   },
 });
@@ -55,12 +65,16 @@ export const reserve = internalMutation({
     requestBody: v.string(),
   },
   handler: async (ctx, args) => {
-    const rows = await ctx.db.query("jobs").withIndex("by_cacheKey", (q) => q.eq("cacheKey", args.cacheKey)).collect();
+    const rows = await ctx.db
+      .query("jobs")
+      .withIndex("by_cacheKey", (q) => q.eq("cacheKey", args.cacheKey))
+      .collect();
     const live = rows.find((r) => r.state !== "failed" && !r.retiredAt);
     if (live) return { outcome: "exists" as const, id: live._id };
     if (!Number.isFinite(args.estimateMicros) || args.estimateMicros < 0) throw new Error("Bad estimate");
     const budget = await budgetRow(ctx);
-    if (budget.reservedMicros + budget.spentMicros + args.estimateMicros > LIMIT_MICROS) return { outcome: "over_limit" as const };
+    if (budget.reservedMicros + budget.spentMicros + args.estimateMicros > LIMIT_MICROS)
+      return { outcome: "over_limit" as const };
     await ctx.db.patch(budget._id, { reservedMicros: budget.reservedMicros + args.estimateMicros });
     const id = await ctx.db.insert("jobs", { ...args, state: "submitting", polls: 0 });
     return { outcome: "created" as const, id };
@@ -101,7 +115,10 @@ export const progress = internalMutation({
     await ctx.db.patch(a.id, { polls, ...(a.etaAt ? { etaAt: a.etaAt } : {}) });
     // After about two hours the five-minute sweep in crons.ts takes over.
     if (a.follow && polls < 120) {
-      await ctx.scheduler.runAfter(Math.min(60_000, 15_000 + polls * 5_000), internal.pipeline.check, { id: a.id, follow: true });
+      await ctx.scheduler.runAfter(Math.min(60_000, 15_000 + polls * 5_000), internal.pipeline.check, {
+        id: a.id,
+        follow: true,
+      });
     }
   },
 });
@@ -165,9 +182,15 @@ export const savePublicKey = internalMutation({
 export const webhookArrived = internalMutation({
   args: { webhookId: v.string(), hedraJobId: v.string(), redelivery: v.boolean() },
   handler: async (ctx, a) => {
-    const job = await ctx.db.query("jobs").withIndex("by_hedraJobId", (q) => q.eq("hedraJobId", a.hedraJobId)).unique();
+    const job = await ctx.db
+      .query("jobs")
+      .withIndex("by_hedraJobId", (q) => q.eq("hedraJobId", a.hedraJobId))
+      .unique();
     if (!job) return "unknown_job" as const; // may have beaten our own save; Hedra will retry
-    const seen = await ctx.db.query("webhookEvents").withIndex("by_webhookId", (q) => q.eq("webhookId", a.webhookId)).unique();
+    const seen = await ctx.db
+      .query("webhookEvents")
+      .withIndex("by_webhookId", (q) => q.eq("webhookId", a.webhookId))
+      .unique();
     if (seen && !a.redelivery) return "duplicate" as const;
     if (!seen) await ctx.db.insert("webhookEvents", { webhookId: a.webhookId });
     if (job.state !== "running") return "settled" as const;
@@ -181,11 +204,19 @@ export const webhookArrived = internalMutation({
 export const sweep = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const running = await ctx.db.query("jobs").withIndex("by_state", (q) => q.eq("state", "running")).take(50);
-    for (const job of running) await ctx.scheduler.runAfter(0, internal.pipeline.check, { id: job._id, follow: false });
-    const submitting = await ctx.db.query("jobs").withIndex("by_state", (q) => q.eq("state", "submitting")).take(50);
+    const running = await ctx.db
+      .query("jobs")
+      .withIndex("by_state", (q) => q.eq("state", "running"))
+      .take(50);
+    for (const job of running)
+      await ctx.scheduler.runAfter(0, internal.pipeline.check, { id: job._id, follow: false });
+    const submitting = await ctx.db
+      .query("jobs")
+      .withIndex("by_state", (q) => q.eq("state", "submitting"))
+      .take(50);
     for (const job of submitting) {
-      if (Date.now() - job._creationTime > 5 * 60_000) await ctx.db.patch(job._id, { state: "uncertain", error: "No answer to the submit" });
+      if (Date.now() - job._creationTime > 5 * 60_000)
+        await ctx.db.patch(job._id, { state: "uncertain", error: "No answer to the submit" });
     }
   },
 });

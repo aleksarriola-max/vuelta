@@ -27,20 +27,26 @@ export function fakeHedra(options: { price?: number } = {}) {
       return new Response(new Blob(["media bytes"], { type: "video/mp4" }));
     }
     if (u.hostname !== "api.hedra.com") throw new Error(`Unexpected host ${u.hostname}`);
-    if (headers.get("Authorization") !== "Key test:secret") return json({ code: "UNAUTHORIZED", message: "no" }, 401);
+    if (headers.get("Authorization") !== "Key test:secret")
+      return json({ code: "UNAUTHORIZED", message: "no" }, 401);
     const path = u.pathname.replace("/v3", "");
-    if (path === "/files") return json({ url: `https://files.example/in/${Math.random()}`, content_type: "x", expires_at: "x" });
+    if (path === "/files")
+      return json({ url: `https://files.example/in/${Math.random()}`, content_type: "x", expires_at: "x" });
     if (path.endsWith("/estimate")) return json({ model: "m", cost: state.price, currency: "USD" });
     if (path === "/webhooks/public-key") return json({ algorithm: "ed25519", public_key: publicKey });
     const submit = path.match(/^\/models\/([^/]+)$/);
     if (submit) {
-      if (state.submitMode === "refuse") return json({ code: "INSUFFICIENT_BALANCE", message: "Add funds" }, 402);
+      if (state.submitMode === "refuse")
+        return json({ code: "INSUFFICIENT_BALANCE", message: "Add funds" }, 402);
       const key = headers.get("Idempotency-Key");
       state.submits.push({ model: submit[1], key, body: JSON.parse(String(init.body)) });
       const id = state.byKey.get(key!) ?? `job_${state.byKey.size + 1}`;
       state.byKey.set(key!, id);
       if (state.submitMode === "drop") throw new Error("connection reset");
-      return json({ job_id: id, model: submit[1], status: "IN_QUEUE", estimated_completion_at: "2027-01-01T00:00:00Z" }, 202);
+      return json(
+        { job_id: id, model: submit[1], status: "IN_QUEUE", estimated_completion_at: "2027-01-01T00:00:00Z" },
+        202,
+      );
     }
     if (path.endsWith("/status")) return json({ status: state.jobStatus });
     if (path.startsWith("/jobs/")) {
@@ -48,7 +54,17 @@ export function fakeHedra(options: { price?: number } = {}) {
         status: state.jobStatus,
         cost: state.cost,
         error: state.jobStatus === "FAILED" ? { code: "MODERATION_FAILED", message: "x" } : null,
-        outputs: state.jobStatus === "COMPLETED" ? [{ status: "COMPLETED", url: "https://files.example/out", content_type: "video/mp4", duration_ms: 8000 }] : [],
+        outputs:
+          state.jobStatus === "COMPLETED"
+            ? [
+                {
+                  status: "COMPLETED",
+                  url: "https://files.example/out",
+                  content_type: "video/mp4",
+                  duration_ms: 8000,
+                },
+              ]
+            : [],
       });
     }
     return json({ code: "NOT_FOUND", message: path }, 404);
@@ -56,11 +72,21 @@ export function fakeHedra(options: { price?: number } = {}) {
   return state;
 }
 
-export async function signedWebhook(jobId: string, over: { at?: number; id?: string; tamper?: boolean; redelivery?: string } = {}) {
+export async function signedWebhook(
+  jobId: string,
+  over: { at?: number; id?: string; tamper?: boolean; redelivery?: string } = {},
+) {
   const body = JSON.stringify({ job_id: jobId, status: "COMPLETED", outputs: [] });
-  const h = { ts: String(Math.floor((over.at ?? Date.now()) / 1000)), id: over.id ?? "wh_1", event: "job.completed", redelivery: over.redelivery ?? "false" };
+  const h = {
+    ts: String(Math.floor((over.at ?? Date.now()) / 1000)),
+    id: over.id ?? "wh_1",
+    event: "job.completed",
+    redelivery: over.redelivery ?? "false",
+  };
   const digest = hex(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body))));
-  const signature = hex(ed25519.sign(new TextEncoder().encode([h.ts, h.id, h.event, h.redelivery, digest].join("\n")), secret));
+  const signature = hex(
+    ed25519.sign(new TextEncoder().encode([h.ts, h.id, h.event, h.redelivery, digest].join("\n")), secret),
+  );
   return {
     method: "POST",
     body: over.tamper ? body.replace(jobId, "job_999") : body,

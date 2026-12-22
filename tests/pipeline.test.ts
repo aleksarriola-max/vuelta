@@ -13,7 +13,8 @@ let hedra: ReturnType<typeof fakeHedra>;
 const settle = () => t.finishAllScheduledFunctions(vi.runAllTimers);
 const jobs = () => t.run((ctx) => ctx.db.query("jobs").collect());
 const approveAll = async () => {
-  for (const j of await jobs()) if (j.kind === "video") await t.mutation(api.admin.approve, { adminKey, id: j._id, approved: true });
+  for (const j of await jobs())
+    if (j.kind === "video") await t.mutation(api.admin.approve, { adminKey, id: j._id, approved: true });
 };
 const shownVideo = async () => {
   const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "en" });
@@ -45,7 +46,10 @@ describe("making a clip", () => {
   test("voice, then video, both copied into Convex, with real cost recorded", async () => {
     await t.action(api.admin.makeClip, { adminKey, ...slot });
     await settle();
-    expect((await jobs()).map((j) => [j.kind, j.state, !!j.storageId])).toEqual([["audio", "ready", true], ["video", "ready", true]]);
+    expect((await jobs()).map((j) => [j.kind, j.state, !!j.storageId])).toEqual([
+      ["audio", "ready", true],
+      ["video", "ready", true],
+    ]);
     expect(await budget()).toMatchObject({ reservedMicros: 0, spentMicros: 400_000 });
     expect(hedra.submits.map((s) => s.model)).toEqual(["elevenlabs-v3", "hedra-avatar"]);
     expect(hedra.submits[1].body.webhook).toBe("https://site.example/api/hedra-webhook");
@@ -71,7 +75,12 @@ describe("making a clip", () => {
   test("no Hedra file address is left in the database", async () => {
     await t.action(api.admin.makeClip, { adminKey, ...slot });
     await settle();
-    const everything = JSON.stringify(await t.run(async (ctx) => [await ctx.db.query("jobs").collect(), await ctx.db.query("settings").collect()]));
+    const everything = JSON.stringify(
+      await t.run(async (ctx) => [
+        await ctx.db.query("jobs").collect(),
+        await ctx.db.query("settings").collect(),
+      ]),
+    );
     expect(everything).not.toMatch(/files\.example|https?:/);
   });
 
@@ -89,7 +98,8 @@ describe("making a clip", () => {
     await settle();
     await approveAll();
     await t.run(async (ctx) => {
-      for (const j of await ctx.db.query("jobs").collect()) await ctx.db.patch(j._id, { script: `${j.script} old` });
+      for (const j of await ctx.db.query("jobs").collect())
+        await ctx.db.patch(j._id, { script: `${j.script} old` });
     });
     const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "en" });
     expect((await t.query(api.patient.get, { token: patientToken }))!.step!.videoUrl).toBeNull();
@@ -126,7 +136,12 @@ describe("review", () => {
     await t.mutation(api.admin.retire, { adminKey, what: "voice", id: video._id });
     await t.action(api.admin.makeClip, { adminKey, ...slot });
     await settle();
-    expect(hedra.submits.map((s) => s.model)).toEqual(["elevenlabs-v3", "hedra-avatar", "elevenlabs-v3", "hedra-avatar"]);
+    expect(hedra.submits.map((s) => s.model)).toEqual([
+      "elevenlabs-v3",
+      "hedra-avatar",
+      "elevenlabs-v3",
+      "hedra-avatar",
+    ]);
   });
 });
 
@@ -141,7 +156,14 @@ test("a different presenter can be made", async () => {
 
 describe("money", () => {
   const reserve = (cacheKey: string, estimateMicros: number) =>
-    t.mutation(internal.jobs.reserve, { kind: "audio", cacheKey, model: "m", label: "x", estimateMicros, requestBody: "{}" });
+    t.mutation(internal.jobs.reserve, {
+      kind: "audio",
+      cacheKey,
+      model: "m",
+      label: "x",
+      estimateMicros,
+      requestBody: "{}",
+    });
 
   test("two reservations at once cannot pass $8 together", async () => {
     const both = await Promise.all([reserve("a", 5_000_000), reserve("b", 5_000_000)]);
@@ -164,7 +186,10 @@ describe("money", () => {
     hedra.submitMode = "refuse";
     await t.action(api.admin.makeClip, { adminKey, ...slot });
     expect(await budget()).toMatchObject({ reservedMicros: 0, spentMicros: 0 });
-    expect((await jobs())[0]).toMatchObject({ state: "failed", error: expect.stringContaining("INSUFFICIENT_BALANCE") });
+    expect((await jobs())[0]).toMatchObject({
+      state: "failed",
+      error: expect.stringContaining("INSUFFICIENT_BALANCE"),
+    });
   });
 
   test("a lost answer keeps the money aside, and resending uses the same key", async () => {
@@ -200,7 +225,8 @@ describe("money", () => {
 });
 
 describe("webhook", () => {
-  const post = async (init: Awaited<ReturnType<typeof signedWebhook>>) => (await t.fetch("/hedra-webhook", init)).status;
+  const post = async (init: Awaited<ReturnType<typeof signedWebhook>>) =>
+    (await t.fetch("/hedra-webhook", init)).status;
   beforeEach(async () => {
     hedra.jobStatus = "IN_PROGRESS";
     await t.action(api.admin.makeClip, { adminKey, ...slot });
@@ -219,7 +245,9 @@ describe("webhook", () => {
 
   test("forged, changed and stale messages are refused", async () => {
     const good = await signedWebhook("job_1");
-    expect(await post({ ...good, headers: { ...good.headers, "X-Hedra-Webhook-Signature": "00".repeat(64) } })).toBe(401);
+    expect(
+      await post({ ...good, headers: { ...good.headers, "X-Hedra-Webhook-Signature": "00".repeat(64) } }),
+    ).toBe(401);
     expect(await post(await signedWebhook("job_1", { tamper: true }))).toBe(401);
     expect(await post(await signedWebhook("job_1", { at: Date.now() - 10 * 60_000 }))).toBe(401);
     expect((await jobs())[0].state).toBe("running");

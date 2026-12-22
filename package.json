@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
     "eval": "node scripts/eval.mjs",
+    "format": "prettier --check convex src tests eval preview scripts",
     "check:secrets": "node scripts/check-secrets.mjs",
     "deploy": "npx @convex-dev/static-hosting deploy"
   },
@@ -32,6 +33,7 @@
     "@vitejs/plugin-react": "^6.3.1",
     "axe-core": "^4.14.1",
     "convex-test": "^0.0.76",
+    "prettier": "^3.10.3",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"

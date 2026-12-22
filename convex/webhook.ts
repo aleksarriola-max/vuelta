@@ -8,7 +8,12 @@ const toHex = (bytes: Uint8Array) => [...bytes].map((b) => b.toString(16).padSta
  * Checks Hedra's ed25519 signature over five newline-separated fields:
  * timestamp, webhook id, event, redelivery flag and SHA-256 of the raw body.
  */
-export async function verifyWebhook(headers: Headers, rawBody: Uint8Array<ArrayBuffer>, publicKeyBase64: string, nowMs: number) {
+export async function verifyWebhook(
+  headers: Headers,
+  rawBody: Uint8Array<ArrayBuffer>,
+  publicKeyBase64: string,
+  nowMs: number,
+) {
   const timestamp = headers.get("X-Hedra-Webhook-Timestamp") ?? "";
   const id = headers.get("X-Hedra-Webhook-Id") ?? "";
   const event = headers.get("X-Hedra-Webhook-Event") ?? "";

@@ -11,14 +11,17 @@ http.route({
   method: "POST",
   handler: httpAction(async (ctx, request) => {
     const raw = new Uint8Array(await request.arrayBuffer());
-    let publicKey = process.env.HEDRA_WEBHOOK_PUBLIC_KEY ?? (await ctx.runQuery(internal.jobs.settings, {}))?.webhookPublicKey;
+    let publicKey =
+      process.env.HEDRA_WEBHOOK_PUBLIC_KEY ??
+      (await ctx.runQuery(internal.jobs.settings, {}))?.webhookPublicKey;
     if (!publicKey) {
       const reply = await hedra<{ public_key: string }>("/webhooks/public-key");
       if (!reply.ok) return new Response("Key unavailable", { status: 503 });
       publicKey = reply.data.public_key;
       await ctx.runMutation(internal.jobs.savePublicKey, { publicKey });
     }
-    if (!(await verifyWebhook(request.headers, raw, publicKey, Date.now()))) return new Response("Bad signature", { status: 401 });
+    if (!(await verifyWebhook(request.headers, raw, publicKey, Date.now())))
+      return new Response("Bad signature", { status: 401 });
 
     const body = JSON.parse(new TextDecoder().decode(raw)) as { job_id?: string };
     if (!body.job_id) return new Response("Nothing to do", { status: 200 });

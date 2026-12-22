@@ -28,7 +28,9 @@ export async function hedra<T>(
   path: string,
   init: { method?: "GET" | "POST"; body?: string | FormData; idempotencyKey?: string } = {},
 ): Promise<HedraReply<T>> {
-  const headers: Record<string, string> = { Authorization: path.startsWith("/chat/") ? authHeader().replace(/^Key /, "Bearer ") : authHeader() };
+  const headers: Record<string, string> = {
+    Authorization: path.startsWith("/chat/") ? authHeader().replace(/^Key /, "Bearer ") : authHeader(),
+  };
   if (typeof init.body === "string") headers["Content-Type"] = "application/json";
   if (init.idempotencyKey) headers["Idempotency-Key"] = init.idempotencyKey;
   const res = await fetch(`${BASE}${path}`, { method: init.method ?? "GET", headers, body: init.body });

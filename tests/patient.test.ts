@@ -14,11 +14,19 @@ beforeEach(() => {
 const read = async (token: string) => (await t.query(api.patient.get, { token }))!;
 async function reply(token: string, right: boolean) {
   const { step } = await read(token);
-  const choice = TOPICS[step!.topicIndex].questions[step!.attempt - 1].options.findIndex((o) => o.correct === right);
-  return await t.mutation(api.patient.answer, { token, topicIndex: step!.topicIndex, attempt: step!.attempt, choice });
+  const choice = TOPICS[step!.topicIndex].questions[step!.attempt - 1].options.findIndex(
+    (o) => o.correct === right,
+  );
+  return await t.mutation(api.patient.answer, {
+    token,
+    topicIndex: step!.topicIndex,
+    attempt: step!.attempt,
+    choice,
+  });
 }
 const demo = () => t.mutation(api.boards.startDemo, { lang: "en" });
-const statuses = async (boardToken: string) => (await t.query(api.boards.get, { boardToken }))!.patients[0].statuses;
+const statuses = async (boardToken: string) =>
+  (await t.query(api.boards.get, { boardToken }))!.patients[0].statuses;
 
 test("a miss brings a different explanation and a new question, and the nurse sees it", async () => {
   const { boardToken, patientToken } = await demo();
@@ -40,7 +48,10 @@ test("two misses ask for a person, not a third video", async () => {
   expect(await statuses(boardToken)).toEqual(["call", "pending", "pending"]);
   expect((await read(patientToken)).step!.topicIndex).toBe(1);
   const { missed } = (await t.query(api.boards.get, { boardToken }))!.patients[0];
-  expect(missed.map((m) => [m.topicId, m.attempt])).toEqual([["dry", 1], ["dry", 2]]);
+  expect(missed.map((m) => [m.topicId, m.attempt])).toEqual([
+    ["dry", 1],
+    ["dry", 2],
+  ]);
   expect(missed[0].point.en).toContain("24 to 48 hours");
   await t.mutation(api.boards.markCalled, { boardToken, patientToken });
   expect((await t.query(api.boards.get, { boardToken }))!.patients[0].calledAt).toBeTypeOf("number");
@@ -68,7 +79,9 @@ test("visitors do not share anything", async () => {
   const [a, b] = [await demo(), await demo()];
   await reply(a.patientToken, false);
   expect(await statuses(b.boardToken)).toEqual(["pending", "pending", "pending"]);
-  await expect(t.mutation(api.boards.markCalled, { boardToken: b.boardToken, patientToken: a.patientToken })).rejects.toThrow();
+  await expect(
+    t.mutation(api.boards.markCalled, { boardToken: b.boardToken, patientToken: a.patientToken }),
+  ).rejects.toThrow();
 });
 
 test("public results count real test sessions only", async () => {
@@ -81,7 +94,9 @@ test("public results count real test sessions only", async () => {
   await reply(patientToken, false);
   for (let i = 0; i < 3; i++) await reply(patientToken, true);
   expect(await t.query(api.results.publicTest, {})).toEqual({ people: 1, topics: 3, first: 2, after: 3 });
-  await expect(t.mutation(api.patient.simulateMiss, { token: patientToken, topicIndex: 0, attempt: 1 })).rejects.toThrow();
+  await expect(
+    t.mutation(api.patient.simulateMiss, { token: patientToken, topicIndex: 0, attempt: 1 }),
+  ).rejects.toThrow();
 });
 
 test("every question has exactly one right answer, in both languages", () => {
@@ -102,9 +117,15 @@ test("the evening shift fills the board, runs by itself, and leaves the real pat
     expect(board.patients).toHaveLength(8);
     expect(board.patients.filter((p) => p.auto).every((p) => p.phase === "done")).toBe(true);
     expect(board.patients.filter((p) => p.statuses.includes("call"))).toHaveLength(2);
-    expect(board.patients.find((p) => p.token === patientToken)!.statuses).toEqual(["pending", "pending", "pending"]);
+    expect(board.patients.find((p) => p.token === patientToken)!.statuses).toEqual([
+      "pending",
+      "pending",
+      "pending",
+    ]);
     expect((await t.query(api.results.publicTest, {})).people).toBe(0);
-  } finally { vi.useRealTimers(); }
+  } finally {
+    vi.useRealTimers();
+  }
 });
 
 test("the board's feed says what happened, newest first", async () => {

@@ -23,7 +23,11 @@ export const publicTest = query({
 export const publicJob = query({
   args: {},
   handler: async (ctx) => {
-    const jobs = await ctx.db.query("jobs").withIndex("by_state", (q) => q.eq("state", "ready")).order("desc").take(100);
+    const jobs = await ctx.db
+      .query("jobs")
+      .withIndex("by_state", (q) => q.eq("state", "ready"))
+      .order("desc")
+      .take(100);
     const job = jobs.find((j) => j.kind === "video" && !j.retiredAt && j.submittedAt && j.readyAt);
     if (!job) return null;
     return {

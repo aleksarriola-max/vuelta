@@ -4,7 +4,17 @@ import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import { checkDraft } from "./crew/guards";
 import { scriptFor, TOPICS, type Lang, type Variant } from "./content";
-import { AVATAR_MODEL, hedra, PORTRAIT_MODEL, toMicros, uploadFile, VOICE_MODEL, type JobReply, type StatusReply, type SubmitReply } from "./hedra";
+import {
+  AVATAR_MODEL,
+  hedra,
+  PORTRAIT_MODEL,
+  toMicros,
+  uploadFile,
+  VOICE_MODEL,
+  type JobReply,
+  type StatusReply,
+  type SubmitReply,
+} from "./hedra";
 // Types only, erased from the build: the compiler checks our requests against Hedra's SDK.
 import type { Hedra } from "@hedra/sdk";
 import { lang, resolution, variant } from "./schema";
@@ -19,7 +29,8 @@ type Slot = { topicId: string; variant: Variant; lang: Lang };
 // An invented person. Never swap this for a photo of someone real.
 const PORTRAIT_PROMPT =
   "Photorealistic head-and-shoulders portrait of a fictional nurse in her forties, warm and calm, facing the camera, mouth closed, plain teal scrubs with no logo or text, soft even light, plain pale green background, centered, nothing in front of the face.";
-const AVATAR_PROMPT = "A nurse calmly explains home care to a patient, looking at the camera, natural small head movements, steady framing.";
+const AVATAR_PROMPT =
+  "A nurse calmly explains home care to a patient, looking at the camera, natural small head movements, steady framing.";
 
 const refused = (error: string): StartResult => ({ outcome: "refused", error });
 const eta = (iso?: string | null) => (iso && Number.isFinite(Date.parse(iso)) ? Date.parse(iso) : undefined);
@@ -48,12 +59,20 @@ type JobFields = {
 
 /** Price it, set the money aside, then submit. */
 async function run(ctx: ActionCtx, fields: JobFields, input: Record<string, unknown>): Promise<StartResult> {
-  const quote = await hedra<{ cost: number; currency: string }>(`/models/${fields.model}/estimate`, { method: "POST", body: JSON.stringify({ input }) });
+  const quote = await hedra<{ cost: number; currency: string }>(`/models/${fields.model}/estimate`, {
+    method: "POST",
+    body: JSON.stringify({ input }),
+  });
   if (!quote.ok) return refused(`Estimate: ${quote.error.code} ${quote.error.message}`);
-  if (quote.data.currency !== "USD" || typeof quote.data.cost !== "number") return refused("The estimate was not a price in dollars");
+  if (quote.data.currency !== "USD" || typeof quote.data.cost !== "number")
+    return refused("The estimate was not a price in dollars");
 
   const requestBody = JSON.stringify({ input, webhook: webhookUrl() });
-  const saved = await ctx.runMutation(internal.jobs.reserve, { ...fields, estimateMicros: toMicros(quote.data.cost), requestBody });
+  const saved = await ctx.runMutation(internal.jobs.reserve, {
+    ...fields,
+    estimateMicros: toMicros(quote.data.cost),
+    requestBody,
+  });
   if (saved.outcome === "created") await submit(ctx, saved.id, fields.model, requestBody);
   return saved;
 }
@@ -64,15 +83,29 @@ async function submit(ctx: ActionCtx, id: Id<"jobs">, model: string, body: strin
   try {
     reply = await hedra<SubmitReply>(`/models/${model}`, { method: "POST", body, idempotencyKey: id });
   } catch (e) {
-    await ctx.runMutation(internal.jobs.uncertain, { id, error: `No answer from Hedra: ${e instanceof Error ? e.message : "network error"}` });
+    await ctx.runMutation(internal.jobs.uncertain, {
+      id,
+      error: `No answer from Hedra: ${e instanceof Error ? e.message : "network error"}`,
+    });
     return;
   }
   if (reply.ok && reply.data.job_id) {
-    await ctx.runMutation(internal.jobs.submitted, { id, hedraJobId: reply.data.job_id, etaAt: eta(reply.data.estimated_completion_at) });
+    await ctx.runMutation(internal.jobs.submitted, {
+      id,
+      hedraJobId: reply.data.job_id,
+      etaAt: eta(reply.data.estimated_completion_at),
+    });
   } else if (reply.ok || reply.status >= 500 || reply.status === 409) {
-    await ctx.runMutation(internal.jobs.uncertain, { id, error: reply.ok ? "Hedra answered without a job id" : `${reply.error.code}: ${reply.error.message}` });
+    await ctx.runMutation(internal.jobs.uncertain, {
+      id,
+      error: reply.ok ? "Hedra answered without a job id" : `${reply.error.code}: ${reply.error.message}`,
+    });
   } else {
-    await ctx.runMutation(internal.jobs.finish, { id, costMicros: 0, error: `${reply.error.code}: ${reply.error.message}` });
+    await ctx.runMutation(internal.jobs.finish, {
+      id,
+      costMicros: 0,
+      error: `${reply.error.code}: ${reply.error.message}`,
+    });
   }
 }
 
@@ -90,19 +123,36 @@ export const startPortrait = internalAction({
   handler: async (ctx): Promise<StartResult> => {
     const blocked = blockedReason();
     if (blocked) return refused(blocked);
-    const input = { prompt: PORTRAIT_PROMPT, aspect_ratio: "1:1", resolution: "1K", quality: "medium", output_format: "png" } satisfies Hedra.InputGptImage2;
+    const input = {
+      prompt: PORTRAIT_PROMPT,
+      aspect_ratio: "1:1",
+      resolution: "1K",
+      quality: "medium",
+      output_format: "png",
+    } satisfies Hedra.InputGptImage2;
     const cacheKey = JSON.stringify(["portrait", PORTRAIT_MODEL, input]);
     const live = await ctx.runQuery(internal.jobs.findLive, { cacheKey });
     if (live) return { outcome: "exists", id: live._id };
-    return await run(ctx, { kind: "portrait", cacheKey, model: PORTRAIT_MODEL, label: "Presenter portrait" }, input);
+    return await run(
+      ctx,
+      { kind: "portrait", cacheKey, model: PORTRAIT_MODEL, label: "Presenter portrait" },
+      input,
+    );
   },
 });
 
-const label = (s: Slot) => `${TOPICS.find((t) => t.id === s.topicId)?.name.en}, ${s.variant === "main" ? "first clip" : "second clip"}, ${s.lang === "en" ? "English" : "Spanish"}`;
+const label = (s: Slot) =>
+  `${TOPICS.find((t) => t.id === s.topicId)?.name.en}, ${s.variant === "main" ? "first clip" : "second clip"}, ${s.lang === "en" ? "English" : "Spanish"}`;
 
 /** Everything that changes the sound is in the key. */
 function audioInput(script: string, voiceId: string, language: Lang) {
-  const input = { text: script, voice_id: voiceId, language, stability: 0.6, speed: 0.95 } satisfies Hedra.InputElevenlabsV3;
+  const input = {
+    text: script,
+    voice_id: voiceId,
+    language,
+    stability: 0.6,
+    speed: 0.95,
+  } satisfies Hedra.InputElevenlabsV3;
   return { input, cacheKey: JSON.stringify(["audio", VOICE_MODEL, input]) };
 }
 
@@ -129,7 +179,21 @@ export const startClip = internalAction({
       if (state === "ready") return await ctx.runAction(internal.pipeline.startVideo, a);
       return { outcome: "exists", id: live._id };
     }
-    return await run(ctx, { kind: "audio", cacheKey, model: VOICE_MODEL, label: `Voice: ${label(a)}`, topicId: a.topicId, variant: a.variant, lang: a.lang, script, chainVideo: a.resolution }, input);
+    return await run(
+      ctx,
+      {
+        kind: "audio",
+        cacheKey,
+        model: VOICE_MODEL,
+        label: `Voice: ${label(a)}`,
+        topicId: a.topicId,
+        variant: a.variant,
+        lang: a.lang,
+        script,
+        chainVideo: a.resolution,
+      },
+      input,
+    );
   },
 });
 
@@ -151,18 +215,38 @@ export const startVideo = internalAction({
     const live = await ctx.runQuery(internal.jobs.findLive, { cacheKey });
     if (live) return { outcome: "exists", id: live._id };
 
-    const [portraitBlob, audioBlob] = await Promise.all([ctx.storage.get(settings.portraitId), ctx.storage.get(audio.storageId)]);
+    const [portraitBlob, audioBlob] = await Promise.all([
+      ctx.storage.get(settings.portraitId),
+      ctx.storage.get(audio.storageId),
+    ]);
     if (!portraitBlob || !audioBlob) return refused("A stored file is missing");
     let portraitUrl, audioUrl;
     try {
-      [portraitUrl, audioUrl] = await Promise.all([uploadFile(portraitBlob, "portrait.png"), uploadFile(audioBlob, "voice.mp3")]);
+      [portraitUrl, audioUrl] = await Promise.all([
+        uploadFile(portraitBlob, "portrait.png"),
+        uploadFile(audioBlob, "voice.mp3"),
+      ]);
     } catch (e) {
       return refused(e instanceof Error ? e.message : "Upload failed");
     }
     return await run(
       ctx,
-      { kind: "video", cacheKey, model: AVATAR_MODEL, label: label(a), topicId: a.topicId, variant: a.variant, lang: a.lang, resolution: a.resolution, script },
-      { ...look, start_image: { source: "url", url: portraitUrl }, audio: { source: "url", url: audioUrl } } satisfies Hedra.InputHedraAvatar,
+      {
+        kind: "video",
+        cacheKey,
+        model: AVATAR_MODEL,
+        label: label(a),
+        topicId: a.topicId,
+        variant: a.variant,
+        lang: a.lang,
+        resolution: a.resolution,
+        script,
+      },
+      {
+        ...look,
+        start_image: { source: "url", url: portraitUrl },
+        audio: { source: "url", url: audioUrl },
+      } satisfies Hedra.InputHedraAvatar,
     );
   },
 });
@@ -173,19 +257,30 @@ export const check = internalAction({
   handler: async (ctx, a): Promise<void> => {
     const job = await ctx.runQuery(internal.jobs.get, { id: a.id });
     if (job?.state !== "running" || !job.hedraJobId) return;
-    const later = async (etaAt?: number) => void (await ctx.runMutation(internal.jobs.progress, { id: a.id, etaAt, follow: a.follow }));
+    const later = async (etaAt?: number) =>
+      void (await ctx.runMutation(internal.jobs.progress, { id: a.id, etaAt, follow: a.follow }));
     try {
       const status = await hedra<StatusReply>(`/jobs/${encodeURIComponent(job.hedraJobId)}/status`);
       if (!status.ok) return await later();
-      if (status.data.status !== "COMPLETED" && status.data.status !== "FAILED") return await later(eta(status.data.estimated_completion_at));
+      if (status.data.status !== "COMPLETED" && status.data.status !== "FAILED")
+        return await later(eta(status.data.estimated_completion_at));
 
       const result = await hedra<JobReply>(`/jobs/${encodeURIComponent(job.hedraJobId)}`);
       if (!result.ok) return await later();
       const costMicros = typeof result.data.cost === "number" ? toMicros(result.data.cost) : undefined;
       const output = result.data.outputs?.[0];
-      if (result.data.status === "FAILED" || !output || output.status === "FAILED" || output.status === "EXPIRED") {
+      if (
+        result.data.status === "FAILED" ||
+        !output ||
+        output.status === "FAILED" ||
+        output.status === "EXPIRED"
+      ) {
         const why = result.data.error ?? output?.error;
-        await ctx.runMutation(internal.jobs.finish, { id: a.id, costMicros, error: why ? why.code : `Output ${output?.status ?? "missing"}` });
+        await ctx.runMutation(internal.jobs.finish, {
+          id: a.id,
+          costMicros,
+          error: why ? why.code : `Output ${output?.status ?? "missing"}`,
+        });
         return;
       }
       if (!output.url) return await later();
@@ -194,8 +289,15 @@ export const check = internalAction({
       if (!file.ok) return await later();
       const blob = await file.blob();
       if (blob.size === 0) return await later();
-      const storageId = await ctx.storage.store(output.content_type ? new Blob([blob], { type: output.content_type }) : blob);
-      const settled = await ctx.runMutation(internal.jobs.finish, { id: a.id, storageId, durationMs: output.duration_ms ?? undefined, costMicros });
+      const storageId = await ctx.storage.store(
+        output.content_type ? new Blob([blob], { type: output.content_type }) : blob,
+      );
+      const settled = await ctx.runMutation(internal.jobs.finish, {
+        id: a.id,
+        storageId,
+        durationMs: output.duration_ms ?? undefined,
+        costMicros,
+      });
       if (!settled) await ctx.storage.delete(storageId);
     } catch {
       await later(); // network trouble: ask again, never resubmit

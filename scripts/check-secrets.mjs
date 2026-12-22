@@ -13,7 +13,13 @@ let bad = 0;
 for (const f of files) {
   if (/\.(mp4|png|woff2?)$|package-lock\.json$/.test(f)) continue;
   const text = readFileSync(f, "utf8");
-  for (const [rule, name] of rules) if (rule.test(text)) { console.error(`${f}: looks like a ${name}`); bad++; }
+  for (const [rule, name] of rules)
+    if (rule.test(text)) {
+      console.error(`${f}: looks like a ${name}`);
+      bad++;
+    }
 }
-console.log(bad ? `${bad} problem(s)` : `Checked ${files.length} files: no keys and no Hedra file addresses.`);
+console.log(
+  bad ? `${bad} problem(s)` : `Checked ${files.length} files: no keys and no Hedra file addresses.`,
+);
 process.exit(bad ? 1 : 0);
