@@ -53,7 +53,7 @@ def ward(f, a):
     window(-4.35, 0.92, 0.95, 1.05, 1.08, "#8fcbb8")
     # the nurse at the desk, watching the screen
     nr = empty((-3.45, 0.35, 0.40), 0.62, 0.30)
-    nurse.build("rest", (f // 3) % 12, nr, look=(0.05, 0, 0.18))
+    nurse.build("rest", (f // 3) % 12, nr, look=(0.05, 0, 0.10), gaze=(0.030, -0.030))
     slab(-5.4, -1.75, -0.75, 0.25, -1.02, -0.84, felt("#c98f5f", 1.2))
     slab(-5.0, -4.8, -0.6, 0.1, FLOOR, -0.95, felt("#a5703f", 1.2))
     slab(-2.15, -1.95, -0.6, 0.1, FLOOR, -0.95, felt("#a5703f", 1.2))
@@ -95,7 +95,7 @@ def home(f, a):
     b = slab(3.0, 4.75, 0.45, 0.85, FLOOR + 0.25, 0.62, chair, 0.14)
     slab(3.1, 4.65, -0.35, 0.6, FLOOR + 0.2, -0.95, chair, 0.12)
     pr = empty((3.85, 0.18, 0.38), 0.60, -0.42)
-    nurse.build("rest", (f // 3 + 5) % 12, pr, patient=True, look=(0.16, 0, -0.10))
+    nurse.build("rest", (f // 3 + 5) % 12, pr, patient=True, look=(0.14, 0, -0.10), gaze=(-0.030, -0.045))
     for x in (2.95, 4.8):
         arm = slab(x - 0.2, x + 0.2, -0.65, 0.6, FLOOR + 0.2, -0.62, chair, 0.1)
     # the phone, with the nurse's color on it
@@ -103,8 +103,9 @@ def home(f, a):
     ph.rotation_euler = (-0.15, 0.06 * math.sin(a), 0.35)
     slab(-0.22, 0.22, -0.04, 0.04, -0.38, 0.38, felt("#12201d", 1.4), parent=ph)
     slab(-0.175, 0.175, -0.06, -0.03, -0.31, 0.31, felt("#bfe9da", 1.6), 0.008, parent=ph)
-    ball((0, -0.07, 0.06), (0.085, 0.03, 0.10), felt("#cf9168", 2), seg=24, parent=ph)
-    ball((0, -0.06, 0.10), (0.105, 0.022, 0.10), felt("#2c1b18", 2), seg=24, parent=ph)
+    ball((0, -0.07, 0.06), (0.085, 0.03, 0.10), felt("#d99a70", 2), seg=24, parent=ph)
+    ball((0, -0.06, 0.10), (0.105, 0.022, 0.10), felt("#5a3220", 2), seg=24, parent=ph)
+    ball((0, -0.06, 0.215), (0.045, 0.022, 0.045), felt("#5a3220", 2), seg=24, parent=ph)
     ball((0, -0.065, -0.13), (0.13, 0.03, 0.09), felt("#2f9a85", 2), seg=24, parent=ph)
     fuzz(ball((0.05, 0.08, -0.36), (0.22, 0.16, 0.17), felt("#e0a883", 1.8), "hand", parent=ph), "#efc4a4", 2600, 0.03, 0.0014, 5)
     ball((-0.10, -0.08, -0.25), (0.065, 0.06, 0.13), felt("#e0a883", 1.8), "thumb", 24, ph).rotation_euler = (0, 0.5, 0)

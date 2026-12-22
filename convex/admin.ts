@@ -1,6 +1,6 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { action, mutation, query } from "./_generated/server";
+import { action, internalMutation, mutation, query } from "./_generated/server";
 import { TOPICS, type Lang, type Variant } from "./content";
 import { hedra, VIDEO_MICROS_PER_SECOND, VOICE_MODEL, toMicros } from "./hedra";
 import { LIMIT_MICROS } from "./jobs";
@@ -175,6 +175,28 @@ export const resend = action({
   handler: async (ctx, args): Promise<void> => {
     requireAdmin(args.adminKey);
     await ctx.runAction(internal.pipeline.resend, { id: args.id });
+  },
+});
+
+/** Alma, our own character. Her picture ships with the site, so using her costs nothing. */
+export const useAlma = action({
+  args: { adminKey },
+  handler: async (ctx, args): Promise<void> => {
+    requireAdmin(args.adminKey);
+    const picture = await fetch(`${process.env.CONVEX_SITE_URL}/felt/alma.png`);
+    if (!picture.ok || !picture.headers.get("content-type")?.startsWith("image/"))
+      return fail("ALMAS_PICTURE_IS_MISSING");
+    const portraitId = await ctx.storage.store(await picture.blob());
+    await ctx.runMutation(internal.admin.setPortrait, { portraitId });
+  },
+});
+
+export const setPortrait = internalMutation({
+  args: { portraitId: v.id("_storage") },
+  handler: async (ctx, args) => {
+    const row = await ctx.db.query("settings").first();
+    if (row) await ctx.db.patch(row._id, args);
+    else await ctx.db.insert("settings", args);
   },
 });
 

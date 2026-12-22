@@ -30,7 +30,7 @@ type Slot = { topicId: string; variant: Variant; lang: Lang };
 const PORTRAIT_PROMPT =
   "Photorealistic head-and-shoulders portrait of a fictional nurse in her forties, warm and calm, facing the camera, mouth closed, plain teal scrubs with no logo or text, soft even light, plain pale green background, centered, nothing in front of the face.";
 const AVATAR_PROMPT =
-  "A nurse calmly explains home care to a patient, looking at the camera, natural small head movements, steady framing.";
+  "The nurse in the picture calmly explains home care to a patient, looking at the camera with a warm expression, natural small head movements, steady framing. She keeps exactly the look and materials of the picture.";
 
 const refused = (error: string): StartResult => ({ outcome: "refused", error });
 const eta = (iso?: string | null) => (iso && Number.isFinite(Date.parse(iso)) ? Date.parse(iso) : undefined);

@@ -23,10 +23,23 @@ export const shape = (c: string): Mouth =>
           : "rest";
 
 export const puppet = (mouth: Mouth, at: number) =>
-  frameStyle("nurse", MOUTHS.indexOf(mouth) * 12 + at, 10, 6);
+  frameStyle("nurse", MOUTHS.indexOf(mouth) * 12 + at, 10, 8);
 
-/** The nurse's face beside what she says. She says `text` once, then keeps the `mood`. */
-export function Face({ text = "", mood = "rest" }: { text?: string; mood?: Mouth }) {
+/** How Alma looks when she isn't talking. Each mood is four poses after the talking frames. */
+export type Mood = "warm" | "listen" | "proud" | "care";
+const MOOD_AT = { listen: 60, proud: 64, care: 68 };
+const SWAY = { listen: 2, proud: 6, care: 2 };
+
+/** Alma beside what she says. She says `text` once, then keeps the `mood`. */
+export function Face({
+  text = "",
+  mood = "warm",
+  big = false,
+}: {
+  text?: string;
+  mood?: Mood;
+  big?: boolean;
+}) {
   const still = useStill();
   const [at, setAt] = useState(0);
   useEffect(() => {
@@ -35,12 +48,15 @@ export function Face({ text = "", mood = "rest" }: { text?: string; mood?: Mouth
     const from = performance.now();
     const id = setInterval(() => setAt((performance.now() - from) / 1000), 1000 / 12);
     return () => clearInterval(id);
-  }, [text, still]);
-  const letter = text[Math.floor(at * 13)];
-  const mouth = still || !letter ? mood : /\p{L}/u.test(letter) ? shape(letter) : "rest";
+  }, [text, mood, still]);
+  const letter = still ? undefined : text[Math.floor(at * 13)];
+  const frame =
+    letter === undefined && mood !== "warm"
+      ? frameStyle("nurse", MOOD_AT[mood] + (still ? 0 : Math.floor(at * SWAY[mood]) % 4), 10, 8)
+      : puppet(letter && /\p{L}/u.test(letter) ? shape(letter) : "rest", still ? 0 : pose(at));
   return (
-    <span className="face" aria-hidden="true">
-      <i style={puppet(mouth, still ? 0 : pose(at))} />
+    <span className={big ? "face big" : "face"} aria-hidden="true">
+      <i style={frame} />
     </span>
   );
 }

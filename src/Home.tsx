@@ -1,3 +1,5 @@
+import { useState } from "react";
+import { Face, type Mood } from "./Puppet";
 import { UI, type Lang } from "./i18n";
 import { Scene } from "./Scene";
 import { SITE } from "./siteText";
@@ -33,6 +35,7 @@ export function Home({ lang }: { lang: Lang }) {
           ))}
         </ol>
       </section>
+      <Alma t={t.alma} />
       <section className="lost" aria-label={t.lost.join(" ")}>
         <p className="lost-line" aria-hidden="true">
           <span>{t.lost[0]}</span> {t.lost[1]}
@@ -54,5 +57,28 @@ export function Home({ lang }: { lang: Lang }) {
         </nav>
       </section>
     </main>
+  );
+}
+
+function Alma({ t }: { t: { title: string; lead: string; moods: string[][] } }) {
+  const [now, setNow] = useState(0);
+  return (
+    <section className="alma">
+      <Face big mood={t.moods[now][0] as Mood} text={t.moods[now][0] === "warm" ? t.moods[now][2] : ""} />
+      <div>
+        <h2>{t.title}</h2>
+        <p className="lead">{t.lead}</p>
+        <ul>
+          {t.moods.map(([mood, name, text], i) => (
+            <li key={mood}>
+              <button aria-pressed={i === now} onClick={() => setNow(i)} onPointerEnter={() => setNow(i)}>
+                <b>{name}</b>
+                <span>{text}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }

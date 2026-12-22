@@ -17,7 +17,8 @@ const en = {
   topicOf: (n: number, total: number) => `Part ${n} of ${total}`,
   readAloud: "Read aloud",
   stopReading: "Stop",
-  noVideo: "Illustrated stand-in, with your browser's voice. The Hedra video isn't made yet.",
+  noVideo:
+    "This is Alma. She's a character, not a real nurse. Your nurse sees how you do. Browser voice for now: the Hedra video isn't made yet.",
   videoFailed: "The video didn't load. You can read the same words here.",
   aiPresenter: "The presenter is an AI avatar.",
   right: "That's right.",
@@ -176,7 +177,8 @@ const es: typeof en = {
   topicOf: (n, total) => `Parte ${n} de ${total}`,
   readAloud: "Leer en voz alta",
   stopReading: "Parar",
-  noVideo: "Ilustración con la voz de tu navegador. El video de Hedra aún no existe.",
+  noVideo:
+    "Ella es Alma. Es un personaje, no una enfermera real. Tu enfermera ve cómo vas. Por ahora usa la voz de tu navegador: el video de Hedra aún no existe.",
   videoFailed: "El video no cargó. Aquí puedes leer las mismas palabras.",
   aiPresenter: "La presentadora es un avatar de IA.",
   right: "Correcto.",

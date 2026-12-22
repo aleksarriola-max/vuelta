@@ -154,6 +154,21 @@ test("a different presenter can be made", async () => {
   expect(hedra.submits.map((s) => s.model)).toEqual(["gpt-image-2", "gpt-image-2"]);
 });
 
+test("Alma can present without buying a portrait", async () => {
+  const before = await t.run(async (ctx) => (await ctx.db.query("settings").first())!.portraitId);
+  const real = globalThis.fetch;
+  vi.stubGlobal("fetch", (url: string, init?: RequestInit) =>
+    String(url) === "https://site.example/felt/alma.png"
+      ? Promise.resolve(new Response("png", { headers: { "content-type": "image/png" } }))
+      : real(url, init),
+  );
+  await t.action(api.admin.useAlma, { adminKey });
+  const after = await t.run(async (ctx) => (await ctx.db.query("settings").first())!.portraitId);
+  expect(after).not.toBe(before);
+  expect(hedra.submits).toEqual([]);
+  await expect(t.action(api.admin.useAlma, { adminKey: "wrong" })).rejects.toThrow();
+});
+
 describe("money", () => {
   const reserve = (cacheKey: string, estimateMicros: number) =>
     t.mutation(internal.jobs.reserve, {

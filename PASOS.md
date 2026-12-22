@@ -35,7 +35,7 @@ En `/#/admin`, pulsa **Get prices and voices**. No cuesta nada. Si el total cabe
 
 1. Lee los 12 guiones de la tabla. Se cambian en `convex/content.ts`.
 2. Escucha y guarda una voz por idioma.
-3. Genera el retrato y míralo bien. Si no convence, **Make a different presenter** antes de hacer clips: los ya hechos conservan la cara anterior.
+3. Pulsa **Use Alma, our own character (free)**. No generes otro retrato: ese botón sí cuesta.
 4. Genera **un solo clip** a 540p. Revisa labios, voz, tiempo y costo final.
 5. Míralo en la tabla y pulsa **Show to patients**. Hasta entonces nadie más lo ve. Si salió mal: **Remake video**, o **Remake voice too** si falla la voz. Rehacer cuesta de nuevo.
 6. Si convence: `All EN at 540p` y `All ES at 540p`.

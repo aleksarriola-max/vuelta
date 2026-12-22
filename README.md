@@ -17,6 +17,10 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 ![The nurse and the patient, joined by one thread](docs/home.png)
 
+The guide is Alma, our own character. She explains, listens, never scolds, and never pretends to be a person.
+
+![Alma](docs/alma.png)
+
 Understanding is sewn. Each patient has a band with three cuts. An idea they understand is stitched shut in violet, or in gold if it took a second explanation. One that needs a person stays open. Every scene is built by code in Blender, with no downloaded models: [how it's made](blender/README.md).
 
 ## It listens, even when the words come out wrong
@@ -94,7 +98,7 @@ Realtime board and crew trail, an evening shift of pretend patients answering on
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data and a fake Hedra: no account, no keys
-npm test                # 56 tests
+npm test                # 57 tests
 npm run eval            # the guardrail and listening exams
 ```
 

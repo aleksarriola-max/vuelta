@@ -88,7 +88,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
     return (
       <div className="talk">
         <div className="hearing" role="status">
-          <Face />
+          <Face mood="listen" />
           <i />
           <i />
           <i />
@@ -112,7 +112,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
     return (
       <div className="talk" ref={heard} tabIndex={-1}>
         <div className="says">
-          <Face text={pair ? LINES.which[lang] : LINES.readBack[lang]} />
+          <Face mood="listen" text={pair ? LINES.which[lang] : LINES.readBack[lang]} />
           <p className="nurse-says">{pair ? LINES.which[lang] : LINES.readBack[lang]}</p>
         </div>
         {pair ? (
@@ -155,7 +155,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   return (
     <div className="talk">
       <div className="says">
-        <Face text={line} />
+        <Face mood="listen" text={line} />
         <p className={`nurse-says ${nurse.tone}`} role="status">
           {line}
         </p>

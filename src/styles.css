@@ -1075,17 +1075,16 @@ code {
   gap: 0.7rem;
 }
 .says,
-.verdict {
+.says-verdict {
   display: grid;
   grid-template-columns: auto 1fr;
   gap: 0.6rem;
   align-items: end;
 }
-.verdict {
+.says-verdict {
   align-items: center;
-  justify-self: stretch;
 }
-.verdict h2 {
+.says-verdict h2 {
   margin: 0;
 }
 .face {
@@ -1103,6 +1102,61 @@ code {
   aspect-ratio: 1;
   left: -27px;
   top: -1px;
+}
+.face.big {
+  width: min(100%, 520px);
+  justify-self: center;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 0;
+  background: none;
+}
+.face.big i {
+  inset: 0;
+  width: 100%;
+}
+.alma {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 1rem clamp(1.5rem, 5vw, 5rem);
+  align-items: end;
+  padding: clamp(2rem, 5vw, 4rem) clamp(1rem, 4vw, 3rem) 0;
+  background: #cfe5dc;
+}
+.alma h2 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  letter-spacing: -0.04em;
+}
+.alma > div {
+  align-self: center;
+  padding-bottom: 2rem;
+}
+.alma ul {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+}
+.alma li button {
+  display: grid;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 0;
+  border-top: 1px solid #143c3640;
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.alma li button[aria-pressed="true"] {
+  background: var(--scrub);
+  color: #fff;
+  border-radius: 10px;
+}
+@media (max-width: 760px) {
+  .alma {
+    grid-template-columns: 1fr;
+  }
 }
 .nurse-says {
   position: relative;

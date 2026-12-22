@@ -38,6 +38,41 @@ Cierre: domingo 27 de diciembre de 2026, 11:59 p. m. PT. El 24 y 25 no se trabaj
 | Pregunta algo que no está, como una crema | No adivina: la pregunta llega a la enfermera | No |
 | Cuenta una emergencia o que está en peligro | Detiene las preguntas, da el paso urgente y alerta en el panel | No |
 
+## Quién habla: Alma
+
+Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
+
+- **Su rasgo:** un chongo de estambre atravesado por una aguja con hilo morado, el mismo hilo que cose cada idea entendida.
+- **Cómo es:** tranquila, paciente, nunca regaña. Si no oyó bien, dice que es cosa suya.
+- **Qué no hace:** nunca finge ser una persona ni la enfermera del paciente. No improvisa consejos.
+- **Sus ánimos:** explica, escucha, acompaña cuando algo no quedó claro y se alegra cuando el paciente entiende.
+- **En Hedra:** se usa su retrato (`public/felt/alma.png`), sin pagar por generar otro.
+
+## Plan para terminar
+
+| Cuándo | Qué | Quién | Listo cuando |
+|---|---|---|---|
+| Mar 22 | Alma con cara, ánimos y retrato para Hedra | Claude | Hecho |
+| Mar 22 | Pedir créditos de Hedra en el Discord de Convex | Aleks | Hay respuesta |
+| Mié 23 | Leer `voice/lines.ts` y aprobar lo que dice Alma | Aleks | Cambios anotados |
+| Mié 23 | Probar el micrófono en Chrome, iPhone y Android | Aleks y su compañero | Una respuesta completa en cada uno |
+| Mié 23 | Si hay créditos: elegir voz y hacer **un** clip a 540p | Aleks, con guía de Claude | Los labios y la voz convencen |
+| 24 y 25 | Descanso | | |
+| Sáb 26 | Prueba con 5 a 10 personas, en voz alta | Aleks | Los resultados salen en la portada |
+| Sáb 26 | Corregir lo que falló; los demás clips si el primero convenció | Claude y Aleks | Examen en 0 peligrosas |
+| Sáb 26 | Grabar el video corto (`docs/VIDEO_SCRIPT.md`) | Aleks | Menos de 90 segundos |
+| Dom 27 | Entregar y publicar antes de las 6 p. m. PT, no al último minuto | Aleks | Confirmación en buildbreak.sh |
+
+**Regla de estos días:** no se agregan más funciones. Lo que falta para ganar ya no es código:
+
+1. **Hedra trabajando de verdad.** Hoy está programado pero nunca ha corrido. Sin un clip real no competimos por su premio.
+2. **Personas reales.** Cinco personas que lo usen valen más que otra pantalla.
+3. **Lo que aprendimos de Hedra.** Desde el primer clip se anota qué funcionó, qué falló y cómo repetirlo, en `docs/HEDRA_FEEDBACK.md`. Con una muñeca de lana hay algo que contarles: si su avatar funciona con una cara que no es humana.
+
+**Riesgo principal:** Hedra puede no animar bien una cara de lana. Por eso el primer clip es uno solo. Si no convence, probamos otro retrato de Alma antes de hacer más.
+
+**Si no llegan los créditos:** se entrega con Alma animada en Blender y la voz del navegador, y la página lo dice. Compite por el premio general, pero difícilmente por el de Hedra.
+
 ## Estado y siguiente paso
 
 | # | Resultado | Cómo se comprueba | Estado |
@@ -48,7 +83,7 @@ Cierre: domingo 27 de diciembre de 2026, 11:59 p. m. PT. El 24 y 25 no se trabaj
 | 4 | **Voces reales.** 5 a 10 personas, con acentos y ruido distintos | Anotar cada frase que falló y calificarla antes de tocar las reglas | **Falta. Depende de Aleks** |
 | 5 | Micrófono probado en Chrome, Safari de iPhone y Android | Una respuesta completa en cada uno | Falta |
 | 6 | Aleks aprueba las preguntas y frases | Lectura de `voice/lines.ts` | Falta |
-| 7 | Voz y avatar de Hedra para los clips | Primer job real | Bloqueado: créditos |
+| 7 | Voz de Hedra y Alma como avatar en los clips | Primer job real | Retrato listo. Bloqueado: créditos |
 | 8 | Un modelo ayuda con frases que el código no entiende | Solo propone; el código decide y el examen sigue en 0 | Después del 7 |
 
 ## Lo que no haremos

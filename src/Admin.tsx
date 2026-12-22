@@ -81,6 +81,7 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
   const inspect = useAction(api.admin.inspect);
   const makeClip = useAction(api.admin.makeClip);
   const makePortrait = useAction(api.admin.makePortrait);
+  const chooseAlma = useAction(api.admin.useAlma);
   const resend = useAction(api.admin.resend);
   const discard = useMutation(api.admin.discard);
   const approve = useMutation(api.admin.approve);
@@ -176,6 +177,19 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
           className="ghost"
           disabled={busy}
           onClick={() => {
+            if (o.portraitUrl && !confirm("Use Alma from now on? Clips already made keep the old face."))
+              return;
+            void attempt("Alma", async () => {
+              await chooseAlma({ adminKey });
+            });
+          }}
+        >
+          Use Alma, our own character (free)
+        </button>
+        <button
+          className="ghost"
+          disabled={busy}
+          onClick={() => {
             if (
               o.portraitUrl &&
               !confirm(
@@ -189,7 +203,7 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
             });
           }}
         >
-          {o.portraitUrl ? "Make a different presenter" : "Generate the portrait"}
+          Generate a realistic presenter instead (costs money)
         </button>
         {(["voiceEn", "voiceEs"] as const).map((f) => (
           <label key={f}>

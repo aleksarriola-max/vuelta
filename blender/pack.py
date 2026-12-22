@@ -25,6 +25,8 @@ def sheet(name, cols, size, quality, crop=None):
 
 sheet("suture", 4, (840, 182), 62)
 sheet("nurse", 10, (440, 440), 74)
+if os.path.exists(f"{src}/alma/alma.png"):
+    Image.open(f"{src}/alma/alma.png").save(f"{out}/alma.png", optimize=True)
 for scene in ("dry", "signs", "call"):
     sheet(scene, 6, (640, 480), 76)
 hero = sorted(glob.glob(f"{src}/hero/hero_*.png"))

@@ -88,8 +88,8 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
     const toPerson = !reply.correct && reply.next !== "reteach";
     body = (
       <>
-        <div className="verdict">
-          <Face mood={reply.correct ? "wide" : "rest"} text={reply.why} />
+        <div className="says-verdict">
+          <Face mood={reply.correct ? "proud" : "care"} text={reply.why} />
           <h2 ref={heading} tabIndex={-1} className={reply.correct ? "good" : "miss"}>
             {reply.correct ? t.right : toPerson ? t.wrongSecond : t.wrongFirst}
           </h2>

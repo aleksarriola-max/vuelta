@@ -75,6 +75,16 @@ const en = {
       ["Explain again", "A miss brings a different clip and a new question. Never the same words twice."],
       ["Hand over", "Two misses put a call on the nurse's board, with what to talk about."],
     ],
+    alma: {
+      title: "Meet Alma",
+      lead: "She's made of wool, and she never pretends to be a person. Behind her is a real nurse, who sees how you're doing and what didn't stick.",
+      moods: [
+        ["warm", "She explains", "One idea at a time, in plain words a person approved."],
+        ["listen", "She listens", "She waits until you finish, and checks she heard you right."],
+        ["care", "She never scolds", "If something didn't stick, she explains it another way."],
+        ["proud", "She's glad with you", "And every idea you understand gets sewn shut."],
+      ],
+    },
     lost: ["Don't", "rub the stitches."],
     lostNote: "One lost word turns care into harm.",
     ruleTitle: "Agents propose. Code checks. A person decides.",
@@ -322,6 +332,16 @@ export const SITE: Record<"en" | "es", typeof en> = {
           "Dos fallos ponen una llamada en el panel de la enfermera, con los puntos a tratar.",
         ],
       ],
+      alma: {
+        title: "Te presento a Alma",
+        lead: "Está hecha de lana y nunca finge ser una persona. Detrás de ella hay una enfermera de verdad, que ve cómo vas y qué no quedó claro.",
+        moods: [
+          ["warm", "Explica", "Una idea a la vez, con palabras sencillas que aprobó una persona."],
+          ["listen", "Escucha", "Espera a que termines y confirma que te oyó bien."],
+          ["care", "Nunca regaña", "Si algo no quedó claro, lo explica de otra forma."],
+          ["proud", "Se alegra contigo", "Y cada idea que entiendes queda cosida."],
+        ],
+      },
       lost: ["No", "frotes los puntos."],
       lostNote: "Una palabra perdida convierte el cuidado en daño.",
       ruleTitle: "Los agentes proponen. El código comprueba. Una persona decide.",
