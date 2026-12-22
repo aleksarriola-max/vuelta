@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, Strings } from "./i18n";
+import { setVoice, voiceOn } from "./voice";
 
 type Mouth = "rest" | "open" | "wide" | "round" | "closed";
 const MOUTHS: Record<Mouth, string> = {
@@ -64,7 +65,11 @@ export function Presenter({
     });
   }, [script, words]);
   const [playing, setPlaying] = useState(true);
-  const [sound, setSound] = useState(false);
+  const [sound, setSoundState] = useState(voiceOn);
+  const setSound = (next: boolean) => {
+    setVoice(next);
+    setSoundState(next);
+  };
   const [at, setAt] = useState(0);
   const clock = useRef(0);
   const ended = useRef(onEnded);
@@ -232,7 +237,7 @@ export function Presenter({
                   setAt(0);
                   setPlaying(true);
                 }
-                setSound((s) => !s);
+                setSound(!sound);
               }}
               aria-label={sound ? t.soundOff : t.soundOn}
             >

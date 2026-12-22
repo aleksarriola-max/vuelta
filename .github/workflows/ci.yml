@@ -18,8 +18,8 @@ jobs:
       - run: npm run format
       - run: npm run typecheck
       - run: npm test
-      - name: Guardrail exam is up to date
-        run: npm run eval && git diff --exit-code eval/REPORT.md
+      - name: Exams are up to date
+        run: npm run eval && git diff --exit-code eval/REPORT.md eval/LISTENING.md
       - run: npm run check:secrets
       - run: npm run build
         env:

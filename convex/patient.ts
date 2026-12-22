@@ -3,6 +3,7 @@ import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/s
 import type { Doc } from "./_generated/dataModel";
 import { SOURCE_URL, TOPICS, type Lang, type Variant } from "./content";
 import { fail, sessionByToken } from "./lib";
+import { OPEN_QUESTIONS } from "./voice/lines";
 
 /**
  * The newest video a person has approved, whose words match today's script exactly.
@@ -54,6 +55,7 @@ export const get = query({
         videoUrl: clip?.storageId ? await ctx.storage.getUrl(clip.storageId) : null,
         // Which option is right stays on the server until the patient answers.
         prompt: question.prompt[s.lang],
+        openPrompt: OPEN_QUESTIONS[topic.id][s.attempt - 1][s.lang],
         options: question.options.map((o) => o.text[s.lang]),
       },
     };
@@ -82,26 +84,20 @@ export const setPhase = mutation({
   },
 });
 
-export async function record(ctx: MutationCtx, s: Doc<"sessions">, choice: number, simulated: boolean) {
-  const topic = TOPICS[s.topicIndex];
-  const question = topic.questions[s.attempt - 1];
-  const option = question.options[choice];
-  if (!option) return fail("BAD_CHOICE");
-  const correct = option.correct;
-  await ctx.db.insert("answers", {
-    sessionId: s._id,
-    topicId: topic.id,
-    attempt: s.attempt,
-    choice,
-    correct,
-    simulated,
-  });
+type Given = { correct: boolean; choice?: number; said?: string; simulated: boolean };
 
+/** Writes down one settled answer and moves the patient on. The only way a topic changes status. */
+export async function settleAnswer(ctx: MutationCtx, s: Doc<"sessions">, given: Given) {
+  const topic = TOPICS[s.topicIndex];
+  const why = topic.questions[s.attempt - 1].why[s.lang];
+  await ctx.db.insert("answers", { sessionId: s._id, topicId: topic.id, attempt: s.attempt, ...given });
+
+  const { correct } = given;
   const statuses = [...s.statuses];
   if (!correct && s.attempt === 1) {
     statuses[s.topicIndex] = "reteaching";
     await ctx.db.patch(s._id, { statuses, attempt: 2, phase: "watch" });
-    return { correct, choice, why: question.why[s.lang], next: "reteach" as const };
+    return { correct, why, next: "reteach" as const };
   }
   statuses[s.topicIndex] = correct ? (s.attempt === 1 ? "understood" : "recovered") : "call";
   const last = s.topicIndex === TOPICS.length - 1;
@@ -111,7 +107,14 @@ export async function record(ctx: MutationCtx, s: Doc<"sessions">, choice: numbe
       ? { statuses, phase: "done", finishedAt: Date.now() }
       : { statuses, topicIndex: s.topicIndex + 1, attempt: 1, phase: "watch" },
   );
-  return { correct, choice, why: question.why[s.lang], next: last ? ("done" as const) : ("topic" as const) };
+  return { correct, why, next: last ? ("done" as const) : ("topic" as const) };
+}
+
+/** An answer picked from the list. */
+export async function record(ctx: MutationCtx, s: Doc<"sessions">, choice: number, simulated: boolean) {
+  const option = TOPICS[s.topicIndex].questions[s.attempt - 1].options[choice];
+  if (!option) return fail("BAD_CHOICE");
+  return { ...(await settleAnswer(ctx, s, { correct: option.correct, choice, simulated })), choice };
 }
 
 export const answer = mutation({

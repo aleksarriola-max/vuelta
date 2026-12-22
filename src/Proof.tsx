@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import { useMemo, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { score } from "../eval/score";
+import { BLIND, HELD_OUT, scoreSpoken } from "../eval/spoken";
 import { checkDraft } from "../convex/crew/guards";
 import { UI, type Lang } from "./i18n";
 import { Marked } from "./marks";
@@ -17,6 +18,7 @@ export function ProofPage({ lang }: { lang: Lang }) {
   const t = SITE[lang].proof;
   const names = SITE[lang].guards.names;
   const exam = useMemo(score, []);
+  const [ear, unseen] = useMemo(() => [scoreSpoken(), scoreSpoken(HELD_OUT)], []);
   const [pick, setPick] = useState(exam.missed[0].id);
   const chosen = exam.rows.find((r) => r.id === pick)!;
   return (
@@ -90,6 +92,30 @@ export function ProofPage({ lang }: { lang: Lang }) {
             />
           </blockquote>
         </div>
+      </section>
+      <section>
+        <h2>{t.earTitle}</h2>
+        <dl className="figures">
+          <div>
+            <dd>
+              {ear.right + unseen.right}/{ear.rows.length + unseen.rows.length}
+            </dd>
+            <dt>{t.earKnown}</dt>
+          </div>
+          <div>
+            <dd>
+              {BLIND.right}/{BLIND.of}
+            </dd>
+            <dt>{t.earBlind}</dt>
+          </div>
+          <div>
+            <dd>
+              {ear.dangerPassed + unseen.dangerPassed}/{ear.wrongs + unseen.wrongs}
+            </dd>
+            <dt>{t.earDanger}</dt>
+          </div>
+        </dl>
+        <p className="measure">{t.earBody}</p>
       </section>
       <details className="cases">
         <summary>{t.every}</summary>

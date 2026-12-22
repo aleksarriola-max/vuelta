@@ -5,6 +5,7 @@ import { Board } from "./Board";
 import { CrewPage, GuardrailsPage } from "./Crew";
 import { DemoPage } from "./Demo";
 import { Home } from "./Home";
+import { ListeningPage } from "./Listening";
 import { browserLang, UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
 import { ProofPage } from "./Proof";
@@ -53,6 +54,7 @@ export function App() {
   const t = SITE[lang].nav;
   const links = [
     ["demo", t.demo],
+    ["listening", t.listen],
     ["crew", t.crew],
     ["guardrails", t.guards],
     ["proof", t.proof],
@@ -81,6 +83,8 @@ export function App() {
       </header>
       {page === "demo" ? (
         <DemoPage lang={lang} />
+      ) : page === "listening" ? (
+        <ListeningPage lang={lang} />
       ) : page === "crew" ? (
         <CrewPage lang={lang} />
       ) : page === "guardrails" ? (

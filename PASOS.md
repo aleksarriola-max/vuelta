@@ -47,7 +47,11 @@ Si un job dice **uncertain**, Hedra no respondió. `Resend safely` no cobra dos 
 
 ## 6. Prueba con personas (26 dic)
 
-En el estudio, **Create a test link**. Envíalo a 5–10 conocidos. No pide nombres. El resultado aparece solo en la portada.
+En el estudio, **Create a test link**. Envíalo a 5–10 conocidos. No pide nombres. Pídeles que contesten **en voz alta**, y busca variedad: alguien que hable rápido, alguien con acento, alguien mayor, un cuarto con ruido. Con su permiso, apunta tú cada frase que la app no entendió: la app no guarda lo que dicen. El resultado aparece solo en la portada.
+
+## 6b. Antes de eso: lee lo que dice la app
+
+Abre `convex/voice/lines.ts`. Son las preguntas y frases que oye el paciente. Cambia lo que no te suene natural. Luego prueba una respuesta con micrófono en Chrome y en un iPhone.
 
 ## 7. Entrega (27 dic)
 

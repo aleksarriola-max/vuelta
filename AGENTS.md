@@ -2,8 +2,14 @@
 
 Vuelta is an entry for Build Break week 2 (closes Sunday, December 27, 11:59 p.m. PT), aiming at the Hedra prize. README.md explains the product. PASOS.md has the owners' setup steps.
 
+The current goal is VUELTA_GOAL.md. Work from its table, in order.
+
 ## Rules that don't bend
 
+- Not hearing a patient is never counted as the patient not understanding. An unclear answer asks again and changes nothing.
+- The app never makes up a sentence for a patient. New lines go in `convex/voice/lines.ts`, in both languages, and the owner approves them.
+- A listening rule changes only if `npm run eval` still shows 0 dangerous answers accepted. New real sentences are scored before the rules change, and that first score is kept.
+- Never store audio. Patients' text is deleted after a day; people in the test are not recorded at all.
 - Agents propose, code checks, a person decides. No model output may skip `checkDraft` in `convex/crew/guards.ts` or the person's decision.
 - If you change a guardrail, run `npm run eval`. Never delete a case or relabel one to improve the score. New misses are added to the list, not hidden.
 - Never submit a Hedra job outside `run()` in `convex/pipeline.ts`: it is what enforces the $8 limit, the cache and safe resends.

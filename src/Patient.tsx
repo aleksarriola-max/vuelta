@@ -4,9 +4,9 @@ import { api } from "../convex/_generated/api";
 import { Clip } from "./Clip";
 import { UI, type Lang, type Strings } from "./i18n";
 import { Suture } from "./Suture";
+import { AskNurse, Talk, type Settled } from "./Talk";
 
-type Reply = { correct: boolean; choice: number; why: string; next: "reteach" | "topic" | "done" };
-type Shown = { prompt: string; options: string[]; reply: Reply };
+type Shown = { picked: string; reply: Settled; say: string | null; own: boolean };
 
 export const errorText = (e: unknown, t: Strings) =>
   (e as { data?: { code?: string } })?.data?.code === "TOO_BUSY" ? t.busy : t.offline;
@@ -16,16 +16,21 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
   const opened = useMutation(api.patient.opened);
   const setPhase = useMutation(api.patient.setPhase);
   const answer = useMutation(api.patient.answer);
-  const simulate = useMutation(api.patient.simulateMiss);
   const [shown, setShown] = useState<Shown | null>(null); // feedback stays until the patient moves on
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [choicesFor, setChoicesFor] = useState(""); // the question whose list of answers is open
+  const [asking, setAsking] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
   useEffect(() => {
     void opened({ token }).catch(() => {});
   }, [opened, token]);
-  const step = data?.step ?? null;
+  // The database moves on before our reply arrives. Hold the question still until then.
+  const [held, setHeld] = useState<{ step: NonNullable<NonNullable<typeof data>["step"]> } | null>(null);
+  const live = data?.step ? { step: data.step } : null;
+  const step = (held ?? live)?.step ?? null;
+  const key = step ? `${step.topicIndex}-${step.attempt}` : "";
   const screen = shown ? "feedback" : step ? `${step.topicIndex}-${step.attempt}-${step.phase}` : "done";
   const firstScreen = useRef(true);
   useEffect(() => {
@@ -51,16 +56,18 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
     );
   const t = UI[data.lang];
 
-  const send = async (call: () => Promise<Reply>) => {
+  const send = async (picked: string, call: () => Promise<Settled>) => {
     if (!step || busy) return;
     setBusy(true);
+    setHeld(live);
     setError("");
     try {
       const reply = await call();
-      setShown({ prompt: step.prompt, options: step.options, reply });
+      setShown({ picked, reply, say: null, own: false });
     } catch (e) {
       setError(errorText(e, t));
     } finally {
+      setHeld(null);
       setBusy(false);
     }
   };
@@ -83,7 +90,10 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
         <h2 ref={heading} tabIndex={-1} className={reply.correct ? "good" : "miss"}>
           {reply.correct ? t.right : toPerson ? t.wrongSecond : t.wrongFirst}
         </h2>
-        <p className={`picked ${reply.correct ? "good" : "miss"}`}>{shown.options[reply.choice]}</p>
+        <p className={`picked ${reply.correct ? "good" : "miss"}`}>
+          {shown.own ? `“${shown.picked}”` : shown.picked}
+        </p>
+        {shown.say && <p className="nurse-says">{shown.say}</p>}
         <p className="lead">{reply.why}</p>
         {!reply.correct && <p>{toPerson ? t.wrongSecondNext : t.wrongFirstNext}</p>}
         <button className="primary" onClick={() => setShown(null)}>
@@ -130,6 +140,27 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
         </button>
       </>
     );
+  } else if (choicesFor !== key) {
+    body = (
+      <>
+        <h2 ref={heading} tabIndex={-1} className="question">
+          {step.openPrompt}
+        </h2>
+        <Talk
+          key={key}
+          token={token}
+          lang={data.lang}
+          step={step}
+          demo={data.kind === "demo"}
+          onSending={(sending) => setHeld(sending ? live : null)}
+          onSettled={(said, result, say) => setShown({ picked: said, reply: result, say, own: true })}
+          onChoices={() => setChoicesFor(key)}
+        />
+        <button className="ghost" onClick={() => void go("watch")}>
+          {t.replay}
+        </button>
+      </>
+    );
   } else {
     body = (
       <>
@@ -142,27 +173,21 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
               key={text}
               disabled={busy}
               onClick={() =>
-                void send(() => answer({ token, topicIndex: step.topicIndex, attempt: step.attempt, choice }))
+                void send(text, () =>
+                  answer({ token, topicIndex: step.topicIndex, attempt: step.attempt, choice }),
+                )
               }
             >
               {text}
             </button>
           ))}
         </div>
+        <button className="ghost" onClick={() => setChoicesFor("")}>
+          {t.talk.speak}
+        </button>
         <button className="ghost" onClick={() => void go("watch")}>
           {t.replay}
         </button>
-        {data.kind === "demo" && (
-          <button
-            className="demo-miss"
-            disabled={busy}
-            onClick={() =>
-              void send(() => simulate({ token, topicIndex: step.topicIndex, attempt: step.attempt }))
-            }
-          >
-            {t.seeMiss}
-          </button>
-        )}
       </>
     );
   }
@@ -184,6 +209,15 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           {error}
         </p>
       )}
+      {step &&
+        !shown &&
+        (asking ? (
+          <AskNurse token={token} lang={data.lang} close={() => setAsking(false)} />
+        ) : (
+          <button className="ask-open" onClick={() => setAsking(true)}>
+            {t.talk.askOpen}
+          </button>
+        ))}
       <footer className="fine">
         {t.disclaimer}{" "}
         <a href={data.sourceUrl} target="_blank" rel="noreferrer">

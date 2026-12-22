@@ -13,6 +13,21 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 <sub>Recorded from the local preview. The presenter is an illustrated stand-in that speaks with the browser's voice, because no Hedra video has been generated yet.</sub>
 
+## It listens, even when the words come out wrong
+
+Patients answer out loud, in their own words. People who are nervous, have an accent, speak fast or mix two languages are exactly the ones a discharge sheet fails, so one rule comes first: **not hearing someone well is never counted as that person not understanding.**
+
+- The patient decides when they've finished. The browser stops listening after a short silence; Vuelta starts it again and keeps what it had.
+- It reads back what it heard and judges nothing until the patient says yes.
+- If two hearings disagree on something that matters ("I *won't* get it wet" or "I *will*"), the patient picks.
+- Glued words, stutters, spelling by ear and Spanglish are repaired in plain code: `noesperollamoahora` becomes `no espero llamo ahora`.
+- Three failed tries bring choices, at no cost. Half an answer brings a question that doesn't give the rest away.
+- "Can I put cream on it?" isn't on the sheet, so it goes to the nurse, not to a guess.
+
+On sentences written after the rules, the first run understood 29 of 40 as intended. It accepted 0 of 15 dangerous answers and wrongly judged 2 of 21 good ones, which we then fixed. [Full exam](eval/LISTENING.md). None of these are recordings of real people yet.
+
+![The listening page](docs/listening.png)
+
 ## Agents propose. Code checks. A person decides.
 
 In health care, one lost "don't" is dangerous. So no agent's words reach a patient until nine guardrails, written as plain code, and one person have agreed.
@@ -73,8 +88,8 @@ Realtime board and crew trail, an evening shift of pretend patients answering on
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data and a fake Hedra: no account, no keys
-npm test                # 40 tests
-npm run eval            # the guardrail exam
+npm test                # 54 tests
+npm run eval            # the guardrail and listening exams
 ```
 
 For a real deployment, create a Convex project, then `npx convex dev` and `npm run deploy`. Settings are in [`.env.example`](.env.example).
@@ -82,6 +97,7 @@ For a real deployment, create a Convex project, then `npx convex dev` and `npm r
 | Path | What it holds |
 |---|---|
 | `convex/crew/` | The sheet, the guardrails, the agents |
+| `convex/voice/` | The ear, what each answer must contain, every default line |
 | `convex/` | Patients, boards, Hedra pipeline, spend limit |
 | `src/` | The site |
 | `eval/` | The exam and its report |
@@ -91,5 +107,6 @@ For a real deployment, create a Convex project, then `npx convex dev` and `npm r
 
 - One case: stitches at home. Two languages. Invented patients. Educational demo, not medical advice.
 - No clinician has reviewed the wording. The sheet is ours, written from [MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000498.htm) and [University of Michigan Health](https://uofmhealth.org/health-library/sid232375).
-- It borrows from [teach-back](https://www.ahrq.gov/patient-safety/reports/engage/teachback.html) but uses questions, not the patient's own words. A [2026 pilot trial](https://periop.jmir.org/2026/1/e89277) with health care workers found avatar videos felt clearer than a handout without raising knowledge scores, which is why we check.
+- Speech becomes text in the browser. Chrome may send the voice to its own service unless the device can do it alone; Vuelta never receives audio. Firefox users type.
+- It borrows from [teach-back](https://www.ahrq.gov/patient-safety/reports/engage/teachback.html) and listens to the patient's own words, but it only recognises the ideas we taught it. A [2026 pilot trial](https://periop.jmir.org/2026/1/e89277) with health care workers found avatar videos felt clearer than a handout without raising knowledge scores, which is why we check.
 - The Hedra pipeline has been tested against a fake API built from Hedra's SDK types. This line changes when the first real job is done.

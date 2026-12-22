@@ -6,6 +6,7 @@ import { PATIENTS, TOPICS } from "./content";
 import { record } from "./patient";
 import { boardByToken, fail, limitPerMinute, newToken, requireAdmin } from "./lib";
 import { lang } from "./schema";
+import { OPEN_QUESTIONS } from "./voice/lines";
 
 const MAX_PATIENTS = PATIENTS.length;
 
@@ -145,6 +146,14 @@ export const get = query({
           .take(TOPICS.length * 2),
       ),
     );
+    const notes = await Promise.all(
+      sessions.map((s) =>
+        ctx.db
+          .query("nurseNotes")
+          .withIndex("by_session", (q) => q.eq("sessionId", s._id))
+          .take(10),
+      ),
+    );
     const missed = (answers: Doc<"answers">[]) => {
       return answers
         .filter((a) => !a.correct)
@@ -155,8 +164,16 @@ export const get = query({
                 {
                   topicId: a.topicId,
                   attempt: a.attempt,
-                  prompt: question.prompt,
-                  said: question.options[a.choice].text,
+                  prompt: a.said ? OPEN_QUESTIONS[a.topicId][a.attempt - 1] : question.prompt,
+                  said: a.said
+                    ? { en: a.said, es: a.said }
+                    : a.choice === undefined
+                      ? {
+                          en: "In their own words (no longer kept)",
+                          es: "Con sus palabras (ya no se guarda)",
+                        }
+                      : question.options[a.choice].text,
+                  ownWords: !!a.said,
                   point: question.why,
                 },
               ]
@@ -187,6 +204,8 @@ export const get = query({
       patients: sessions.map((s, i) => ({
         missed: missed(answersBy[i]),
         auto: !!s.auto,
+        alert: s.alert ?? null,
+        asks: notes[i].map((n) => ({ id: n._id, text: n.text })),
         token: s.token,
         name: s.patient,
         lang: s.lang,

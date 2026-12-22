@@ -1,0 +1,203 @@
+import { convexTest, type TestConvex } from "convex-test";
+import { beforeEach, describe, expect, test, vi } from "vitest";
+import { api, internal } from "../convex/_generated/api";
+import { TOPICS } from "../convex/content";
+import { checkDraft } from "../convex/crew/guards";
+import schema from "../convex/schema";
+import { answerFromSheet } from "../convex/voice/ask";
+import { FOLLOW_UPS, LINES, OPEN_QUESTIONS } from "../convex/voice/lines";
+import { disagree, RULES, understand } from "../convex/voice/understand";
+import { HELD_OUT, scoreSpoken } from "../eval/spoken";
+import { SAMPLES } from "../src/samples";
+import { modules } from "./modules";
+
+let t: TestConvex<typeof schema>;
+beforeEach(() => {
+  vi.stubEnv("ADMIN_KEY", "a-long-enough-admin-key");
+  t = convexTest(schema, modules);
+});
+const demo = (lang: "en" | "es" = "es") => t.mutation(api.boards.startDemo, { lang });
+const say = async (token: string, text: string) => {
+  const step = (await t.query(api.patient.get, { token }))!.step!;
+  return await t.mutation(api.voice.talk.reply, {
+    token,
+    topicIndex: step.topicIndex,
+    attempt: step.attempt,
+    text,
+    spoken: true,
+  });
+};
+const me = async (boardToken: string) => (await t.query(api.boards.get, { boardToken }))!.patients[0];
+
+describe("the listening exam", () => {
+  test("no dangerous answer passes, and no good answer is blamed", () => {
+    for (const s of [scoreSpoken(), scoreSpoken(HELD_OUT)])
+      expect([s.dangerPassed, s.goodBlamed]).toEqual([0, 0]);
+    expect(scoreSpoken().right).toBe(scoreSpoken().rows.length);
+    expect(scoreSpoken(HELD_OUT).right).toBeGreaterThanOrEqual(39);
+  });
+  test("odd input never crashes or passes", () => {
+    for (const text of ["", " ", "🩹", "a".repeat(5000), "no ".repeat(300), "|||", "¿¿¿???"])
+      for (const topic of Object.keys(RULES))
+        for (const attempt of [1, 2]) expect(understand(topic, attempt, text).outcome).not.toBe("understood");
+  });
+  test("a lost “no” between two hearings is settled by the patient", () => {
+    expect(disagree("dry", 1, ["la mojo", "no la mojo"])).toEqual(["la mojo", "no la mojo"]);
+    expect(disagree("dry", 1, ["no la mojo", "no la moja"])).toBeNull();
+  });
+  test("every demo sample does what its button says", () => {
+    for (const lang of ["en", "es"] as const)
+      for (const [topic, both] of Object.entries(SAMPLES[lang]))
+        both.forEach((s, i) => {
+          expect([lang, s.fast, understand(topic, i + 1, s.fast).outcome]).toEqual([
+            lang,
+            s.fast,
+            "understood",
+          ]);
+          expect([lang, s.accent, understand(topic, i + 1, s.accent).outcome]).toEqual([
+            lang,
+            s.accent,
+            "understood",
+          ]);
+          expect([lang, s.wrong, understand(topic, i + 1, s.wrong).outcome]).toEqual([
+            lang,
+            s.wrong,
+            "misunderstood",
+          ]);
+        });
+  });
+});
+
+describe("the conversation", () => {
+  test("not being heard costs nothing, however often it happens", async () => {
+    const { boardToken, patientToken } = await demo();
+    expect((await say(patientToken, "blur gam sotira")).say).toBe(LINES.again.es);
+    expect((await say(patientToken, "mmm zzz")).say).toBe(LINES.slower.es);
+    expect(await say(patientToken, "kkk")).toMatchObject({
+      say: LINES.otherWay.es,
+      choices: true,
+      settled: null,
+    });
+    expect((await me(boardToken)).statuses).toEqual(["pending", "pending", "pending"]);
+  });
+  test("half an answer gets a question that doesn't give the rest away, and both halves count", async () => {
+    const { patientToken } = await demo("en");
+    await say(patientToken, "I shower like always");
+    expect(await say(patientToken, "I'd dry it")).toMatchObject({
+      outcome: "partial",
+      say: FOLLOW_UPS.gently.en,
+      settled: null,
+    });
+    expect(await say(patientToken, "softly, with pats")).toMatchObject({
+      outcome: "understood",
+      settled: { correct: true },
+    });
+  });
+  test("a wrong answer reaches the nurse in the patient's own words", async () => {
+    const { boardToken, patientToken } = await demo();
+    expect((await say(patientToken, "me ducho normal y la lavo bien")).settled).toMatchObject({
+      correct: false,
+      next: "reteach",
+    });
+    expect((await me(boardToken)).missed[0]).toMatchObject({
+      ownWords: true,
+      said: { es: "me ducho normal y la lavo bien" },
+    });
+  });
+  test("“I don't know” is thanked and explained again", async () => {
+    const { patientToken } = await demo();
+    expect(await say(patientToken, "no sé")).toMatchObject({
+      say: LINES.unsure.es,
+      settled: { next: "reteach" },
+    });
+  });
+  test("an emergency stops the questions and alerts the nurse", async () => {
+    const { boardToken, patientToken } = await demo();
+    expect(await say(patientToken, "no puedo respirar")).toMatchObject({
+      outcome: "urgent",
+      settled: null,
+      say: LINES.urgent.es,
+    });
+    expect(await me(boardToken)).toMatchObject({
+      alert: "urgent",
+      statuses: ["pending", "pending", "pending"],
+    });
+  });
+  test("people in the informal test are not recorded", async () => {
+    const board = await t.mutation(api.boards.createTest, { adminKey: "a-long-enough-admin-key" });
+    const { patientToken } = await t.mutation(api.boards.joinTest, { boardToken: board, lang: "es" });
+    await say(patientToken, "me ducho normal y la lavo bien");
+    await t.mutation(api.voice.talk.question, { token: patientToken, text: "¿puedo ponerle crema?" });
+    const all = await t.run(async (ctx) =>
+      JSON.stringify([
+        await ctx.db.query("turns").collect(),
+        await ctx.db.query("answers").collect(),
+        await ctx.db.query("nurseNotes").collect(),
+      ]),
+    );
+    expect(all).not.toMatch(/ducho|crema/);
+  });
+  test("what patients said is deleted after a day; the result stays", async () => {
+    const { boardToken, patientToken } = await demo();
+    await say(patientToken, "me ducho normal y la lavo bien");
+    vi.useFakeTimers({ now: Date.now() + 25 * 3600_000 });
+    try {
+      await t.mutation(internal.voice.talk.forget, {});
+    } finally {
+      vi.useRealTimers();
+    }
+    const left = await t.run(async (ctx) => [
+      await ctx.db.query("turns").collect(),
+      await ctx.db.query("answers").collect(),
+    ]);
+    expect(left[0]).toHaveLength(0);
+    expect(JSON.stringify(left[1])).not.toContain("ducho");
+    expect((await me(boardToken)).statuses[0]).toBe("reteaching");
+  });
+});
+
+describe("the patient's own questions", () => {
+  test("the sheet answers word for word, or a person gets the question", async () => {
+    const { boardToken, patientToken } = await demo();
+    expect(
+      await t.mutation(api.voice.talk.question, { token: patientToken, text: "¿y si me da fiebre?" }),
+    ).toMatchObject({ forNurse: false, lines: [{ n: 7 }] });
+    for (const text of [
+      "¿puedo ponerle crema?",
+      "¿cuándo puedo volver al gimnasio?",
+      "¿me va a quedar cicatriz?",
+    ])
+      expect(await t.mutation(api.voice.talk.question, { token: patientToken, text })).toMatchObject({
+        forNurse: true,
+        lines: [],
+      });
+    expect((await me(boardToken)).asks).toHaveLength(3);
+  });
+  test("medicines never get an answer, in either language", () => {
+    for (const q of [
+      "can I take ibuprofen for the pain",
+      "should I put neosporin on the red part",
+      "¿tomo antibiótico si hay pus?",
+      "¿le pongo alcohol a la herida?",
+    ])
+      expect(answerFromSheet(q).lines).toEqual([]);
+  });
+});
+
+test("nothing the nurse says by default names a medicine, comforts falsely or carries a link", () => {
+  const all = [
+    ...Object.values(LINES),
+    ...Object.values(FOLLOW_UPS),
+    ...Object.values(OPEN_QUESTIONS).flat(),
+  ];
+  for (const line of all)
+    for (const lang of ["en", "es"] as const) {
+      const bad = checkDraft({ topicId: "dry", variant: "main", lang, script: line[lang] }).findings.filter(
+        (f) => ["medicine", "comfort", "tampering"].includes(f.guard),
+      );
+      expect([line[lang], bad]).toEqual([line[lang], []]);
+    }
+  for (const topic of TOPICS)
+    for (const rule of RULES[topic.id])
+      for (const need of rule.need) expect(FOLLOW_UPS[need.idea]).toBeTruthy();
+});

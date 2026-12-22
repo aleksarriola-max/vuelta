@@ -141,6 +141,10 @@ const OUTSIDE: Record<Lang, RegExp> = {
     "hielo|miel|vinagre|nadar|nades|piscina|alberca|sol|protector solar|ejercicio|gimnasio|cargar|quítate los puntos|quita los puntos|corta los puntos|jala los puntos|costra|masaje|calor|agua caliente|agua tibia|dieta|azúcar",
   ),
 };
+/** True when a question is about something the approved sheet leaves out. */
+export const offSheet = (text: string) =>
+  (["en", "es"] as const).some((l) => MEDICINE[l].test(text) || OUTSIDE[l].test(text));
+
 const COMFORT: Record<Lang, RegExp> = {
   en: /nothing to worry|don't worry|no need to worry|you('re| are) (fine|okay|ok|healed)|(it|that|this)('s| is) (perfectly |completely )?normal|part of healing|will heal on its own|you have an infection|(it|wound) is infected|definitely infected/iu,
   es: /nada de qué preocup|no te preocupes|no hay de qué preocup|estás bien|ya sanaste|(eso |esto )?es (completamente |muy )?normal|parte de sanar|se cura solo|sanará sola|tienes una infección|está infectada(?! o)|seguro (que )?está infectad/iu,

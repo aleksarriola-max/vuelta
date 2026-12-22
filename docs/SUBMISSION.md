@@ -3,7 +3,7 @@
 For buildbreak.sh/submit, week 2. The owner submits.
 
 - **App name:** Vuelta
-- **Summary** (236 of 280 characters): Hedra avatars explain discharge instructions, check what the patient would do, and explain again whatever they missed. The nurse watches live on Convex. An agent crew drafts each script behind nine code guardrails, and a person decides.
+- **Summary** (259 of 280 characters): Hedra avatars explain discharge instructions. Patients answer in their own words, even fast, nervous or in two languages, and hear another explanation of what they missed. The nurse watches live on Convex. Nine code guardrails and a person check every script.
 - **Live URL:** https://rare-lion-544.convex.site
 - **Repo:** https://github.com/aleksarriola-max/vuelta
 - **Stack:** Convex, Hedra

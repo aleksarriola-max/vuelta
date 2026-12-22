@@ -2,7 +2,7 @@
 
 - **Project:** Vuelta
 - **Event:** Build Break
-- **What it does:** Explains stitches care in short clips, checks understanding with questions, explains again what was missed, and shows it live to the nurse.
+- **What it does:** Explains stitches care in short clips, listens to the patient explain it back in their own words, explains again what was missed, and shows it live to the nurse.
 - **Live app:** https://rare-lion-544.convex.site
 - **Repo:** https://github.com/aleksarriola-max/vuelta
 - **Frontend:** Convex static hosting

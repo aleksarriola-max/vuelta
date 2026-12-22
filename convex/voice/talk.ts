@@ -1,0 +1,151 @@
+import { v } from "convex/values";
+import { internalMutation, mutation, type MutationCtx } from "../_generated/server";
+import { TOPICS, type Lang } from "../content";
+import { SHEET } from "../crew/sheet";
+import { fail, limitPerMinute, sessionByToken } from "../lib";
+import { settleAnswer } from "../patient";
+import { answerFromSheet } from "./ask";
+import { FOLLOW_UPS, LINES, type LineId } from "./lines";
+import { understand } from "./understand";
+
+const MAX_CHARS = 400;
+const KEEP_MS = 24 * 60 * 60_000;
+const step = { token: v.string(), topicIndex: v.number(), attempt: v.number() };
+
+async function current(ctx: MutationCtx, a: { token: string; topicIndex: number; attempt: number }) {
+  const s = await sessionByToken(ctx, a.token);
+  if (!s) return fail("SESSION_NOT_FOUND");
+  if (s.phase === "done" || s.topicIndex !== a.topicIndex || s.attempt !== a.attempt)
+    return fail("ALREADY_ANSWERED");
+  return s;
+}
+
+/**
+ * The patient confirmed these words. Decide what they mean, and what to say
+ * next. A failure to hear costs the patient nothing.
+ */
+export const reply = mutation({
+  args: { ...step, text: v.string(), spoken: v.boolean() },
+  handler: async (ctx, a) => {
+    await limitPerMinute(ctx, "reply", 300);
+    const s = await current(ctx, a);
+    const text = a.text.trim().slice(0, MAX_CHARS);
+    const topic = TOPICS[s.topicIndex];
+    const lang: Lang = s.lang;
+    const turns = (
+      await ctx.db
+        .query("turns")
+        .withIndex("by_session", (q) => q.eq("sessionId", s._id))
+        .order("desc")
+        .take(30)
+    )
+      .filter((t) => t.topicId === topic.id && t.attempt === s.attempt)
+      .reverse();
+    const say = (id: LineId) => LINES[id][lang];
+
+    // The first half of an answer still counts when the second half arrives.
+    const before = turns.filter((t) => t.outcome === "partial").map((t) => t.said);
+    const alone = understand(topic.id, s.attempt, text);
+    const whole =
+      before.length && !["urgent", "distress", "unsure", "misunderstood"].includes(alone.outcome)
+        ? understand(topic.id, s.attempt, [...before, text].join(". "))
+        : alone;
+    const outcome = alone.outcome === "unclear" ? "unclear" : whole.outcome;
+
+    await ctx.db.insert("turns", {
+      sessionId: s._id,
+      topicId: topic.id,
+      attempt: s.attempt,
+      // People in the informal test are never recorded, not even as text.
+      said: s.kind === "demo" ? text : "",
+      spoken: a.spoken,
+      outcome,
+      ideas: whole.ideas,
+      missing: whole.missing,
+    });
+
+    const base = { outcome, heard: whole.clean, ideas: whole.ideas, repaired: whole.changed };
+    const settle = async (correct: boolean, lead?: LineId) => {
+      const result = await settleAnswer(ctx, s, {
+        correct,
+        said: s.kind === "demo" ? text : undefined,
+        simulated: false,
+      });
+      return { ...base, say: lead ? say(lead) : null, settled: result, choices: false };
+    };
+
+    if (outcome === "distress" || outcome === "urgent") {
+      await ctx.db.patch(s._id, { alert: outcome });
+      return { ...base, say: say(outcome), settled: null, choices: false };
+    }
+    if (outcome === "understood") return await settle(true);
+    if (outcome === "misunderstood") return await settle(false);
+    if (outcome === "unsure") return await settle(false, "unsure");
+    if (outcome === "partial") {
+      const asked = turns.filter((t) => t.outcome === "partial").length;
+      if (asked >= 2) return await settle(false, "unsure");
+      return { ...base, say: FOLLOW_UPS[whole.missing[0]][lang], settled: null, choices: false };
+    }
+    const lost = turns.filter((t) => t.outcome === "unclear").length;
+    return {
+      ...base,
+      say: say(lost === 0 ? "again" : lost === 1 ? "slower" : "otherWay"),
+      settled: null,
+      choices: lost >= 2,
+    };
+  },
+});
+
+/** "Can I put cream on it?" Answered from the sheet, or passed to the nurse. */
+export const question = mutation({
+  args: { token: v.string(), text: v.string() },
+  handler: async (ctx, a) => {
+    await limitPerMinute(ctx, "question", 200);
+    const s = await sessionByToken(ctx, a.token);
+    if (!s) return fail("SESSION_NOT_FOUND");
+    const text = a.text.trim().slice(0, MAX_CHARS);
+    if (!text) return fail("EMPTY");
+    const first = understand("call", 1, text).outcome;
+    if (first === "distress" || first === "urgent") {
+      await ctx.db.patch(s._id, { alert: first });
+      return { say: LINES[first][s.lang], lines: [], forNurse: false };
+    }
+    const { lines } = answerFromSheet(text);
+    const forNurse = lines.length === 0;
+    if (forNurse && s.kind === "demo") {
+      const open = await ctx.db
+        .query("nurseNotes")
+        .withIndex("by_session", (q) => q.eq("sessionId", s._id))
+        .take(10);
+      if (open.length < 10) await ctx.db.insert("nurseNotes", { sessionId: s._id, text });
+    }
+    return {
+      say: forNurse ? LINES.notOnSheet[s.lang] : LINES.onSheet[s.lang],
+      lines: SHEET.filter((l) => lines.includes(l.n)).map((l) => ({ n: l.n, text: l.text[s.lang] })),
+      forNurse,
+    };
+  },
+});
+
+/** Patients' words are kept for one day, then deleted. Only the result stays. */
+export const forget = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const before = Date.now() - KEEP_MS;
+    for (const t of await ctx.db
+      .query("turns")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
+      .take(500))
+      await ctx.db.delete(t._id);
+    for (const n of await ctx.db
+      .query("nurseNotes")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
+      .take(500))
+      await ctx.db.delete(n._id);
+    for (const a of await ctx.db
+      .query("answers")
+      .withIndex("by_said", (q) => q.gt("said", "").lt("said", "\uffff"))
+      .take(500))
+      if (a._creationTime < before) await ctx.db.patch(a._id, { said: undefined });
+  },
+});

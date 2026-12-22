@@ -54,6 +54,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
   const patients = crowded
     ? [...board.patients].sort(
         (a, b) =>
+          Number(!!b.alert) - Number(!!a.alert) ||
           Number(call(b)) - Number(call(a)) ||
           Number(b.token === activePatient) - Number(a.token === activePatient) ||
           Number(a.phase === "done") - Number(b.phase === "done"),
@@ -92,8 +93,9 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
       </p>
       {patients.map((p) => {
         const needsCall = call(p);
+        const flagged = p.alert || p.asks.length > 0;
         const mine = p.token === activePatient;
-        const open = !crowded || needsCall || mine;
+        const open = !crowded || needsCall || mine || !!flagged;
         const score = t.score(
           p.statuses.filter((s) => s === "understood").length,
           p.statuses.filter(ok).length,
@@ -122,6 +124,19 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
               </ol>
             )}
             {!crowded && <p className="score">{score}</p>}
+            {p.alert && (
+              <p className="alarm" role="alert">
+                {t.alert[p.alert]}
+              </p>
+            )}
+            {p.asks.length > 0 && (
+              <div className="missed">
+                <h4>{t.asks}</h4>
+                {p.asks.map((q) => (
+                  <blockquote key={q.id}>“{q.text}”</blockquote>
+                ))}
+              </div>
+            )}
             {missed.length > 0 && (needsCall || !crowded) && (
               <div className="missed">
                 <h4>{needsCall ? t.callAbout : t.missedTitle}</h4>
@@ -130,7 +145,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
                     <dt>{t.asked}</dt>
                     <dd>{m.prompt[lang]}</dd>
                     <dt>{t.said}</dt>
-                    <dd>{m.said[lang]}</dd>
+                    <dd>{m.ownWords ? `“${m.said[lang]}”` : m.said[lang]}</dd>
                     <dt>{t.point}</dt>
                     <dd>
                       <b>{m.point[lang]}</b>

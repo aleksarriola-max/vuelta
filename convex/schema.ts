@@ -41,6 +41,7 @@ export default defineSchema({
     openedAt: v.optional(v.number()),
     finishedAt: v.optional(v.number()),
     calledAt: v.optional(v.number()),
+    alert: v.optional(v.union(v.literal("urgent"), v.literal("distress"))), // said something a person must see now
     auto: v.optional(v.boolean()), // a pretend patient that answers by itself
   })
     .index("by_token", ["token"])
@@ -51,10 +52,30 @@ export default defineSchema({
     sessionId: v.id("sessions"),
     topicId: v.string(),
     attempt: v.number(),
-    choice: v.number(),
+    choice: v.optional(v.number()), // picked from the list
+    said: v.optional(v.string()), // or said in their own words; deleted after a day
     correct: v.boolean(),
     simulated: v.boolean(), // pressed "show me a wrong answer"
+  })
+    .index("by_session", ["sessionId"])
+    .index("by_said", ["said"]),
+
+  // One thing the patient said, and what we took it to mean. Deleted after a day.
+  turns: defineTable({
+    sessionId: v.id("sessions"),
+    topicId: v.string(),
+    attempt: v.number(),
+    said: v.string(),
+    spoken: v.boolean(),
+    outcome: v.string(),
+    ideas: v.array(v.string()),
+    missing: v.array(v.string()),
   }).index("by_session", ["sessionId"]),
+
+  // Questions the approved sheet doesn't answer. A person has to.
+  nurseNotes: defineTable({ sessionId: v.id("sessions"), text: v.string() }).index("by_session", [
+    "sessionId",
+  ]),
 
   // One Hedra generation. A "ready" row is also the cached file.
   jobs: defineTable({

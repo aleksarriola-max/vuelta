@@ -1226,6 +1226,134 @@ code {
   font-weight: 600;
 }
 
+.talk {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: stretch;
+}
+.talk:focus {
+  outline: none;
+}
+.talk form {
+  display: grid;
+  gap: 0.7rem;
+}
+.nurse-says {
+  position: relative;
+  background: #dff0e9;
+  border-radius: 14px;
+  border-bottom-left-radius: 3px;
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+}
+.nurse-says.alert {
+  background: var(--alert);
+  color: #fff;
+  font-size: 1.2rem;
+}
+.mic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  border: 0;
+  border-radius: 18px;
+  background: var(--thread);
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.3rem;
+  min-height: 92px;
+}
+.mic:hover:not(:disabled) {
+  background: #2f26a6;
+}
+.hearing {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 60px;
+  font-weight: 600;
+}
+.hearing i {
+  width: 7px;
+  height: 34px;
+  border-radius: 4px;
+  background: var(--thread);
+  animation: hear 0.7s infinite alternate ease-in-out;
+}
+.hearing i:nth-child(2) {
+  animation-delay: -0.5s;
+}
+.hearing i:nth-child(3) {
+  animation-delay: -0.2s;
+}
+.hearing i:nth-child(4) {
+  animation-delay: -0.6s;
+}
+.hearing i:nth-child(5) {
+  animation-delay: -0.35s;
+}
+.hearing span {
+  margin-left: 0.7rem;
+}
+@keyframes hear {
+  from {
+    transform: scaleY(0.25);
+  }
+}
+.live {
+  font-size: 1.35rem;
+  line-height: 1.4;
+  min-height: 5.6rem;
+}
+.talk blockquote {
+  background: #edf4f1;
+  font-size: 1.35rem;
+  margin: 0;
+}
+.heard-option {
+  text-align: left;
+  background: #fff;
+  border: 2px solid var(--scrub-2);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  min-height: 56px;
+  font-size: 1.15rem;
+}
+.samples {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.8rem;
+  display: grid;
+  gap: 0.6rem;
+  font-size: 1rem;
+}
+.ask-open {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--thread);
+}
+.ask-nurse {
+  background: #edf4f1;
+  border-radius: 14px;
+  padding: 1rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.ask-nurse form {
+  display: grid;
+  gap: 0.7rem;
+}
+.ask-nurse blockquote {
+  background: #fff;
+}
+.ask-nurse .nurse-says {
+  background: #fff;
+}
+
 /* board */
 .board {
   background: var(--scrub);
@@ -1651,4 +1779,108 @@ main {
   from {
     opacity: 0;
   }
+}
+
+.path {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  align-self: start;
+}
+.path li {
+  position: relative;
+  padding: 0 0 1.5rem 2.2rem;
+  border-left: 4px solid var(--thread);
+  margin-left: 12px;
+}
+.path li:last-child {
+  border-color: transparent;
+  padding-bottom: 0;
+}
+.path li::before,
+.path li::after {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: 0;
+  width: 4px;
+  height: 26px;
+  border-radius: 2px;
+  background: var(--thread);
+  rotate: 38deg;
+}
+.path li::after {
+  rotate: -38deg;
+}
+.path span:first-child {
+  color: var(--soft);
+}
+.path li > div {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-top: 0.15rem;
+  overflow-wrap: anywhere;
+}
+.path .idea {
+  display: inline-block;
+  background: #dff0e9;
+  color: #0e4b39;
+  border-radius: 8px;
+  padding: 0.1rem 0.6rem;
+  margin: 0.15rem 0.4rem 0.15rem 0;
+}
+.path .denied {
+  background: #e4e2fb;
+  color: #2b2394;
+}
+.path .guess {
+  outline: 2px dashed currentColor;
+  outline-offset: -2px;
+}
+.verdict.calm {
+  background: #e4e2fb;
+  color: #2b2394;
+}
+.path .verdict {
+  display: inline-block;
+}
+.big-text {
+  font-size: 1.4rem;
+}
+.fair {
+  columns: 2;
+  column-gap: 4rem;
+  padding-left: 1.4rem;
+  font-size: 1.15rem;
+}
+.fair li {
+  break-inside: avoid;
+  margin-bottom: 0.9rem;
+  padding-left: 0.3rem;
+}
+.fair li::marker {
+  font-weight: 800;
+  color: var(--thread);
+}
+.measure {
+  max-width: 70ch;
+}
+.figures {
+  flex-wrap: wrap;
+}
+@media (max-width: 860px) {
+  .fair {
+    columns: 1;
+  }
+  .top nav {
+    gap: 0 1.1rem;
+    justify-content: flex-start;
+  }
+}
+
+.board .missed blockquote {
+  background: #0d2b26;
+  color: #fff;
+  margin: 0;
+  font-size: 1.05rem;
 }
