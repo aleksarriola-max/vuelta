@@ -41,6 +41,7 @@ export default defineSchema({
     openedAt: v.optional(v.number()),
     finishedAt: v.optional(v.number()),
     calledAt: v.optional(v.number()),
+    auto: v.optional(v.boolean()), // a pretend patient that answers by itself
   })
     .index("by_token", ["token"])
     .index("by_board", ["boardId"])

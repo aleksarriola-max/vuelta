@@ -11,7 +11,7 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 ![A patient misses a question, gets a second explanation, and the nurse sees it. Then the crew stops an unsafe draft.](docs/demo.gif)
 
-<sub>Recorded from the local preview. The presenter is a drawing here because no Hedra video had been generated yet.</sub>
+<sub>Recorded from the local preview. The presenter is an illustrated stand-in that speaks with the browser's voice, because no Hedra video has been generated yet.</sub>
 
 ## Agents propose. Code checks. A person decides.
 
@@ -65,7 +65,7 @@ We wrote both the rules and the exam, so this is a regression test and not proof
 
 ## What Convex does here
 
-Realtime board and crew trail, one-transaction spend limit ($8, shared by text and video), scheduled agent steps, file storage, signed webhook endpoint, crons as a safety net, and static hosting for the site.
+Realtime board and crew trail, an evening shift of pretend patients answering on the scheduler, one-transaction spend limit ($8, shared by text and video), scheduled agent steps, file storage, signed webhook endpoint, crons as a safety net, and static hosting for the site.
 
 ## Run it
 
@@ -73,7 +73,7 @@ Realtime board and crew trail, one-transaction spend limit ($8, shared by text a
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data and a fake Hedra: no account, no keys
-npm test                # 38 tests
+npm test                # 40 tests
 npm run eval            # the guardrail exam
 ```
 

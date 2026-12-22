@@ -1,13 +1,15 @@
 import { v } from "convex/values";
-import { mutation, query, type MutationCtx } from "./_generated/server";
+import { internal } from "./_generated/api";
+import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
 import { PATIENTS, TOPICS } from "./content";
+import { record } from "./patient";
 import { boardByToken, fail, limitPerMinute, newToken, requireAdmin } from "./lib";
 import { lang } from "./schema";
 
 const MAX_PATIENTS = PATIENTS.length;
 
-async function addSession(ctx: MutationCtx, board: Doc<"boards">, language: "en" | "es", index: number) {
+async function addSession(ctx: MutationCtx, board: Doc<"boards">, language: "en" | "es", index: number, auto = false) {
   const token = newToken();
   await ctx.db.insert("sessions", {
     boardId: board._id,
@@ -19,6 +21,7 @@ async function addSession(ctx: MutationCtx, board: Doc<"boards">, language: "en"
     phase: "watch",
     attempt: 1,
     statuses: TOPICS.map(() => "pending" as const),
+    ...(auto ? { auto } : {}),
   });
   return token;
 }
@@ -47,24 +50,66 @@ export const addPatient = mutation({
   },
 });
 
+/** How each pretend patient answers, in order. 1 is right. */
+const EVENING = [[1, 1, 1], [0, 1, 1, 1], [1, 0, 0, 1], [1, 1, 0, 1], [0, 1, 0, 1, 1], [1, 1, 1], [0, 0, 1, 1]];
+
+/** Fills the board with pretend patients that answer by themselves, on Convex's scheduler. */
+export const busyEvening = mutation({
+  args: { boardToken: v.string(), lang },
+  handler: async (ctx, args) => {
+    await limitPerMinute(ctx, "busyEvening", 30);
+    const board = await boardByToken(ctx, args.boardToken);
+    if (!board || board.kind !== "demo") return fail("BOARD_NOT_FOUND");
+    const here = await ctx.db.query("sessions").withIndex("by_board", (q) => q.eq("boardId", board._id)).take(MAX_PATIENTS);
+    for (let i = here.length; i < MAX_PATIENTS; i++) {
+      const token = await addSession(ctx, board, i % 3 === 2 ? (args.lang === "en" ? "es" : "en") : args.lang, i, true);
+      const s = (await ctx.db.query("sessions").withIndex("by_token", (q) => q.eq("token", token)).unique())!;
+      await ctx.scheduler.runAfter(600 + i * 700, internal.boards.autoStep, { id: s._id, plan: EVENING[(i - 1 + EVENING.length) % EVENING.length] });
+    }
+  },
+});
+
+/** One small move by a pretend patient: open, get to the question, or answer it. */
+export const autoStep = internalMutation({
+  args: { id: v.id("sessions"), plan: v.array(v.number()) },
+  handler: async (ctx, { id, plan }) => {
+    const s = await ctx.db.get(id);
+    if (!s || s.phase === "done" || !plan.length) return;
+    let rest = plan;
+    if (!s.openedAt) await ctx.db.patch(id, { openedAt: Date.now() });
+    else if (s.phase === "watch") await ctx.db.patch(id, { phase: "ask" });
+    else {
+      const options = TOPICS[s.topicIndex].questions[s.attempt - 1].options;
+      await record(ctx, s, options.findIndex((o) => o.correct === (plan[0] === 1)), true);
+      rest = plan.slice(1);
+    }
+    await ctx.scheduler.runAfter(1400 + ((s._creationTime * 7 + rest.length * 931) % 1900), internal.boards.autoStep, { id, plan: rest });
+  },
+});
+
 export const get = query({
   args: { boardToken: v.string() },
   handler: async (ctx, args) => {
     const board = await boardByToken(ctx, args.boardToken);
     if (!board || board.kind !== "demo") return null;
     const sessions = await ctx.db.query("sessions").withIndex("by_board", (q) => q.eq("boardId", board._id)).take(MAX_PATIENTS);
-    const missed = async (s: Doc<"sessions">) => {
-      const answers = await ctx.db.query("answers").withIndex("by_session", (q) => q.eq("sessionId", s._id)).take(TOPICS.length * 2);
+    const answersBy = await Promise.all(sessions.map((s) => ctx.db.query("answers").withIndex("by_session", (q) => q.eq("sessionId", s._id)).take(TOPICS.length * 2)));
+    const missed = (answers: Doc<"answers">[]) => {
       return answers.filter((a) => !a.correct).flatMap((a) => {
         const question = TOPICS.find((t) => t.id === a.topicId)?.questions[a.attempt - 1];
         return question ? [{ topicId: a.topicId, attempt: a.attempt, prompt: question.prompt, said: question.options[a.choice].text, point: question.why }] : [];
       });
     };
-    const missedBySession = await Promise.all(sessions.map(missed));
+    const feed = answersBy
+      .flatMap((answers, i) => answers.map((a) => ({ id: a._id, name: sessions[i].patient, topicId: a.topicId, result: a.correct ? (a.attempt === 1 ? "understood" as const : "recovered" as const) : a.attempt === 1 ? "reteaching" as const : "call" as const, at: a._creationTime })))
+      .sort((a, b) => b.at - a.at)
+      .slice(0, 6);
     return {
+      feed,
       topics: TOPICS.map((t) => ({ id: t.id, name: t.name })),
       patients: sessions.map((s, i) => ({
-        missed: missedBySession[i],
+        missed: missed(answersBy[i]),
+        auto: !!s.auto,
         token: s.token,
         name: s.patient,
         lang: s.lang,

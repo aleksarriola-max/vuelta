@@ -18,6 +18,10 @@ export function Home({ lang }: { lang: Lang }) {
         <h2>{t.loopTitle}</h2>
         <ol>{t.loop.map(([name, text]) => <li key={name}><h3>{name}</h3><p>{text}</p></li>)}</ol>
       </section>
+      <section className="lost" aria-label={t.lost.join(" ")}>
+        <p className="lost-line" aria-hidden="true"><span>{t.lost[0]}</span> {t.lost[1]}</p>
+        <p className="lead">{t.lostNote}</p>
+      </section>
       <section className="rule">
         <div><h2>{t.ruleTitle}</h2><p className="lead">{t.ruleBody}</p></div>
         <nav aria-label={t.ruleTitle}>{t.doors.map(([href, name, text]) => <a key={href} href={href}><b>{name}</b><span>{text}</span></a>)}</nav>

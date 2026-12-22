@@ -91,7 +91,7 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
     body = (
       <>
         <h2 ref={heading} tabIndex={-1}>{step.attempt === 2 ? t.again : data.topics[step.topicIndex].name}</h2>
-        <Clip key={`${step.topicIndex}-${step.attempt}-${step.videoUrl}`} script={step.script} videoUrl={step.videoUrl} lang={data.lang} t={t} onEnded={() => void go("ask")} />
+        <Clip key={`${step.topicIndex}-${step.attempt}-${step.videoUrl}`} script={step.script} topicId={step.topicId} second={step.attempt === 2} videoUrl={step.videoUrl} lang={data.lang} t={t} onEnded={() => void go("ask")} />
         <button className="primary" onClick={() => void go("ask")}>{t.ready}</button>
       </>
     );

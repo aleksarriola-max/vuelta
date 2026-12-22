@@ -91,3 +91,26 @@ test("every question has exactly one right answer, in both languages", () => {
       for (const l of ["en", "es"] as const) expect(new Set(q.options.map((o) => o.text[l])).size).toBe(3);
     }
 });
+
+test("the evening shift fills the board, runs by itself, and leaves the real patient alone", async () => {
+  vi.useFakeTimers();
+  try {
+    const { boardToken, patientToken } = await demo();
+    await t.mutation(api.boards.busyEvening, { boardToken, lang: "en" });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    const board = (await t.query(api.boards.get, { boardToken }))!;
+    expect(board.patients).toHaveLength(8);
+    expect(board.patients.filter((p) => p.auto).every((p) => p.phase === "done")).toBe(true);
+    expect(board.patients.filter((p) => p.statuses.includes("call"))).toHaveLength(2);
+    expect(board.patients.find((p) => p.token === patientToken)!.statuses).toEqual(["pending", "pending", "pending"]);
+    expect((await t.query(api.results.publicTest, {})).people).toBe(0);
+  } finally { vi.useRealTimers(); }
+});
+
+test("the board's feed says what happened, newest first", async () => {
+  const { boardToken, patientToken } = await demo();
+  await reply(patientToken, false);
+  await reply(patientToken, true);
+  const { feed } = (await t.query(api.boards.get, { boardToken }))!;
+  expect(feed.map((f) => f.result)).toEqual(["recovered", "reteaching"]);
+});

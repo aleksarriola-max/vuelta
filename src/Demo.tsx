@@ -20,6 +20,15 @@ export function DemoPage({ lang }: { lang: Lang }) {
   const news = live?.patients.map((p) => p.statuses.join()).join("|") ?? "";
   useEffect(() => { if (tab === "board") setSeen(news); }, [tab, news]);
 
+  const me = live?.patients.find((p) => p.token === demo?.patientToken);
+  const missedOnce = !!me?.missed.length;
+  const tour = [
+    !!me && (me.phase !== "watch" || me.topicIndex > 0 || missedOnce),
+    missedOnce,
+    !!me && missedOnce && (me.statuses.some((s) => s === "recovered" || s === "call") || (me.statuses[me.topicIndex] === "reteaching" && me.phase === "ask")),
+    !!live?.patients.some((p) => p.auto),
+  ];
+
   const start = async (l: Lang) => {
     asked.current = l;
     setError("");
@@ -33,6 +42,9 @@ export function DemoPage({ lang }: { lang: Lang }) {
   return (
     <main className="demo">
       <h1 className="sr-only">Demo</h1>
+      <ol className="tour" aria-label={t.tourLabel}>
+        {t.tour.map((text, i) => <li key={text} className={tour[i] ? "did" : i === tour.indexOf(false) ? "now" : ""}>{text}</li>)}
+      </ol>
       <div className="tabs">
         <button aria-pressed={tab === "phone"} onClick={() => setTab("phone")}>{t.phoneTab}</button>
         <button aria-pressed={tab === "board"} onClick={() => setTab("board")}>{t.boardTab}{tab === "phone" && news !== seen && /[a-z]/.test(news.replaceAll("pending", "")) && <span className="dot">{t.boardChanged}</span>}</button>

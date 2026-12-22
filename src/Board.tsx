@@ -11,6 +11,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
   const t = UI[lang];
   const board = useQuery(api.boards.get, { boardToken: token });
   const add = useMutation(api.boards.addPatient);
+  const evening = useMutation(api.boards.busyEvening);
   const markCalled = useMutation(api.boards.markCalled);
   const [note, setNote] = useState("");
   if (board === undefined) return <section className="board"><p>{t.loading}</p></section>;
@@ -29,33 +30,49 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
     return p.phase === "ask" ? t.stAsking : t.stWatching;
   };
 
+  const call = (p: (typeof board.patients)[number]) => p.statuses.includes("call") && !p.calledAt;
+  const crowded = board.patients.length > 2;
+  // On a busy board, whoever needs a person comes first.
+  const patients = crowded ? [...board.patients].sort((a, b) => Number(call(b)) - Number(call(a)) || Number(b.token === activePatient) - Number(a.token === activePatient) || Number(a.phase === "done") - Number(b.phase === "done")) : board.patients;
+  const topicName = (id: string) => board.topics.find((x) => x.id === id)!.name[lang].toLowerCase();
+
   return (
-    <section className="board" aria-label={t.boardTab}>
+    <section className={`board ${crowded ? "crowded" : ""}`} aria-label={t.boardTab}>
       <div className="board-head">
-        <h2>{t.boardTitle}</h2>
-        {board.patients.length < 8 ? <button className="ghost small" onClick={() => attempt(add({ boardToken: token, lang }))}>{t.addPatient}</button> : <p className="fine">{t.boardFull}</p>}
+        <div><h2>{t.boardTitle}</h2>{crowded && <p className="tally">{t.summary(board.patients.length, board.patients.filter(call).length, board.patients.filter((p) => p.phase === "done").length)}</p>}</div>
+        {board.patients.length < 8 && (
+          <div className="row-actions">
+            <button className="ghost small" onClick={() => attempt(add({ boardToken: token, lang }))}>{t.addPatient}</button>
+            <button className="primary small" onClick={() => attempt(evening({ boardToken: token, lang }))}>{t.evening}</button>
+          </div>
+        )}
       </div>
-      <p className="note" role="status">{note}</p>
-      {board.patients.map((p) => {
-        const needsCall = p.statuses.includes("call") && !p.calledAt;
+      <p className="note" role="status">{note || (board.patients.some((p) => p.auto && p.phase !== "done") ? t.eveningOn : "")}</p>
+      {patients.map((p) => {
+        const needsCall = call(p);
+        const mine = p.token === activePatient;
+        const open = !crowded || needsCall || mine;
+        const score = t.score(p.statuses.filter((s) => s === "understood").length, p.statuses.filter(ok).length);
+        const missed = p.missed.filter((m) => !needsCall || p.statuses[board.topics.findIndex((x) => x.id === m.topicId)] === "call");
         return (
-          <article key={p.token} className={`patient-row ${needsCall ? "needs-call" : ""}`}>
+          <article key={p.token} className={`patient-row ${needsCall ? "needs-call" : ""} ${open ? "" : "slim"}`}>
             <div className="row-head">
               <h3>{p.name}</h3>
-              <p className="doing" aria-live="polite">{doing(p)}</p>
+              <p className="doing">{doing(p)}</p>
             </div>
-            <Suture statuses={p.statuses} label={t.score(p.statuses.filter((s) => s === "understood").length, p.statuses.filter(ok).length)} />
-            <ol className="topics">
-              {board.topics.map((topic, i) => (
-                <li key={topic.id} className={`is-${p.statuses[i]}`}><b>{topic.name[lang]}</b><span>{t.status[p.statuses[i]]}</span></li>
-              ))}
-            </ol>
-            <p className="score">{t.score(p.statuses.filter((s) => s === "understood").length, p.statuses.filter(ok).length)}</p>
-            {p.missed.length > 0 && (
+            <Suture statuses={p.statuses} label={score} />
+            {open && !(crowded && !mine) && (
+              <ol className="topics">
+                {board.topics.map((topic, i) => (
+                  <li key={topic.id} className={`is-${p.statuses[i]}`}><b>{topic.name[lang]}</b><span>{t.status[p.statuses[i]]}</span></li>
+                ))}
+              </ol>
+            )}
+            {!crowded && <p className="score">{score}</p>}
+            {missed.length > 0 && (needsCall || !crowded) && (
               <div className="missed">
                 <h4>{needsCall ? t.callAbout : t.missedTitle}</h4>
-                {/* For a call, only the topics that were missed twice. */}
-                {p.missed.filter((m) => !needsCall || p.statuses[board.topics.findIndex((x) => x.id === m.topicId)] === "call").map((m) => (
+                {(crowded ? missed.slice(-1) : missed).map((m) => (
                   <dl key={m.topicId + m.attempt}>
                     <dt>{t.asked}</dt><dd>{m.prompt[lang]}</dd>
                     <dt>{t.said}</dt><dd>{m.said[lang]}</dd>
@@ -64,18 +81,26 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
                 ))}
               </div>
             )}
-            <div className="row-actions">
-              {needsCall && <button className="primary small" onClick={() => attempt(markCalled({ boardToken: token, patientToken: p.token }))}>{t.markCalled}</button>}
-              {p.token !== activePatient && (
-                <>
-                  <button className="ghost small" onClick={() => void copy(p.token)}>{t.copyLink}</button>
-                  <a className="ghost small" href={link(p.token)} target="_blank" rel="noreferrer">{t.openLink}</a>
-                </>
-              )}
-            </div>
+            {(needsCall || (!mine && !p.auto)) && (
+              <div className="row-actions">
+                {needsCall && <button className="primary small" onClick={() => attempt(markCalled({ boardToken: token, patientToken: p.token }))}>{t.markCalled}</button>}
+                {!mine && !p.auto && (
+                  <>
+                    <button className="ghost small" onClick={() => void copy(p.token)}>{t.copyLink}</button>
+                    <a className="ghost small" href={link(p.token)} target="_blank" rel="noreferrer">{t.openLink}</a>
+                  </>
+                )}
+              </div>
+            )}
           </article>
         );
       })}
+      {board.feed.length > 0 && (
+        <div className="feed">
+          <h3>{t.feed}</h3>
+          <ol>{board.feed.map((f) => <li key={f.id} className={`is-${f.result}`}><time dateTime={new Date(f.at).toISOString()}>{new Date(f.at).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit", second: "2-digit" })}</time><span><b>{f.name}</b> {t.feedLine[f.result]} {topicName(f.topicId)}</span></li>)}</ol>
+        </div>
+      )}
     </section>
   );
 }

@@ -73,7 +73,7 @@ export const setPhase = mutation({
   },
 });
 
-async function record(ctx: MutationCtx, s: Doc<"sessions">, choice: number, simulated: boolean) {
+export async function record(ctx: MutationCtx, s: Doc<"sessions">, choice: number, simulated: boolean) {
   const topic = TOPICS[s.topicIndex];
   const question = topic.questions[s.attempt - 1];
   const option = question.options[choice];

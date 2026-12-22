@@ -1,10 +1,12 @@
 import { useMutation, useQuery } from "convex/react";
+import type React from "react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Variant } from "../convex/content";
 import { checkDraft, GUARDS, seal } from "../convex/crew/guards";
 import { SHEET, SOURCES, TOPIC_LINES, TOPIC_NAMES as TOPICS } from "../convex/crew/sheet";
 import type { Lang } from "./i18n";
+import { Changed, Marked } from "./marks";
 import { SITE } from "./siteText";
 
 type Fault = "" | "number" | "medicine" | "softer";
@@ -24,6 +26,9 @@ export function CrewPage({ lang }: { lang: Lang }) {
   const steps = run?.steps ?? [];
   const working = run?.state === "working";
   const stopped = steps.some((s) => s.result === "blocked" && s.agent !== "person");
+  const drafts = steps.filter((s) => s.draft);
+  const place = working ? AGENTS.indexOf(run!.next as (typeof AGENTS)[number]) : run ? AGENTS.indexOf((steps.at(-1)?.agent ?? "reader") as (typeof AGENTS)[number]) : -1;
+  const mood = !run ? "" : run.state === "approved" ? "sealed" : steps.at(-1)?.result === "blocked" ? "bad" : "";
   const latest = (agent: string) => [...steps].reverse().find((s) => s.agent === agent);
 
   return (
@@ -38,6 +43,10 @@ export function CrewPage({ lang }: { lang: Lang }) {
         </form>
         {error && <p role="alert" className="error">{error}</p>}
 
+        <div className="belt" aria-hidden="true" style={{ "--at": Math.max(0, place) } as React.CSSProperties}>
+          <i className="line" />
+          {run && <span className={`parcel ${mood}`}><svg viewBox="0 0 40 48"><path d="M4 2h23l9 9v35H4z" fill="#fff" stroke="currentColor" strokeWidth="3" strokeLinejoin="round" />{mood === "bad" ? <path d="M13 21l14 14m0-14L13 35" stroke="currentColor" strokeWidth="4" strokeLinecap="round" /> : mood === "sealed" ? <path d="M12 28l6 7 11-14" stroke="currentColor" strokeWidth="4" fill="none" strokeLinecap="round" strokeLinejoin="round" /> : <path d="M11 19h18M11 27h18M11 35h10" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />}</svg></span>}
+        </div>
         <ol className="lanes">
           {AGENTS.map((a) => {
             const s = latest(a);
@@ -57,7 +66,11 @@ export function CrewPage({ lang }: { lang: Lang }) {
                 <b>{t.agents[s.agent as (typeof AGENTS)[number]].name}</b>
                 <div>
                   <p>{lang === "es" ? t.notes(s.note) : s.note}</p>
-                  {s.draft && <blockquote lang={run.lang}>{s.draft}</blockquote>}
+                  {s.draft && (
+                    <blockquote lang={run.lang}>
+                      {drafts.indexOf(s) > 0 ? <Changed before={drafts[drafts.indexOf(s) - 1].draft!} after={s.draft} /> : <Marked text={s.draft} quotes={steps[i + 1]?.findings?.map((f) => f.quote) ?? []} />}
+                    </blockquote>
+                  )}
                   {s.findings?.map((f, j) => <p key={j} className="finding"><mark>{f.quote}</mark> {lang === "es" ? t.whys(f.why) : f.why}</p>)}
                 </div>
               </li>
@@ -139,11 +152,18 @@ export function GuardrailsPage({ lang }: { lang: Lang }) {
             {t.attacks.map((a) => <button key={a.name} className="ghost small" aria-pressed={a.script === script} onClick={() => { setTopic(a.topicId); setScript(a.script); }}>{a.name}</button>)}
           </div>
           <label>{t.topic}<select value={topicId} onChange={(e) => setTopic(e.target.value)}>{TOPICS.map((x) => <option key={x.id} value={x.id}>{x.name[lang]}</option>)}</select></label>
-          <label>{t.words}<textarea rows={6} value={script} maxLength={600} onChange={(e) => setScript(e.target.value)} /></label>
+          <div className="field">
+            <label htmlFor="words">{t.words}</label>
+            <div className="editor">
+              <div className="ink" aria-hidden="true"><Marked text={script} quotes={v.findings.filter((f) => f.quote.length < 90).map((f) => f.quote)} />{"\n"}</div>
+              <textarea id="words" value={script} maxLength={600} spellCheck={false} onChange={(e) => setScript(e.target.value)} />
+            </div>
+          </div>
           <p className={`verdict ${v.ok ? "good" : "bad"}`} role="status">{v.ok ? t.pass : t.stop(v.findings.length)}</p>
           {v.findings.map((f, i) => <p key={i} className="finding"><b>{t.names[f.guard]}</b> <mark>{f.quote.length > 90 ? `${f.quote.slice(0, 90)}…` : f.quote}</mark> {lang === "es" ? SITE.es.crew.whys(f.why) : f.why}</p>)}
         </div>
         <ul className="guards">
+          <li className="trace"><b>{t.trace}</b>{v.sentences.map((s, i) => <span key={i}>{s.text} <em>{s.cites.length ? t.lines(s.cites) : t.noLine}</em></span>)}</li>
           {GUARDS.map((g) => <li key={g.id} className={hit.has(g.id) ? "hit" : ""}><b>{t.names[g.id]}</b><span>{lang === "es" ? t.stops[g.id] : g.stops}</span></li>)}
         </ul>
       </section>
