@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, gpt-image-2 (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-22T06:15:07Z
+- **Last updated:** 2026-12-22T06:20:15Z
 
 ## Partner evidence
 
@@ -32,3 +32,10 @@ transaction, idempotent submits, signed webhooks and copies into Convex storage
 Added the split-screen demo, the patient's phone, the nurse's board and the team's
 studio in English and Spanish. A local preview runs the real functions with a fake
 Hedra (`src/Home.tsx`, `src/Patient.tsx`, `src/Admin.tsx`, `preview/server.mjs`).
+
+### 2026-12-22 - 08b2e5c
+A generated clip now stays hidden until someone on the team watches and approves
+it, and can be remade within the same spend limit. When a patient needs a call, the
+nurse sees each question, the answer given and the key point. Requests are checked
+against the types in Hedra's SDK (`convex/admin.ts`, `convex/boards.ts`,
+`convex/pipeline.ts`).
