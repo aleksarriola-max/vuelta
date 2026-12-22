@@ -1,0 +1,35 @@
+{
+  "name": "clear-discharge",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "convex dev --start \"vite\"",
+    "dev:web": "vite",
+    "build": "vite build",
+    "preview:local": "node preview/server.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
+    "test": "vitest run",
+    "check:secrets": "node scripts/check-secrets.mjs",
+    "deploy": "npx @convex-dev/static-hosting deploy"
+  },
+  "dependencies": {
+    "@convex-dev/static-hosting": "^0.2.2",
+    "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
+    "@noble/curves": "^2.5.1",
+    "convex": "^1.52.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "^5.0.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "convex-test": "^0.0.76",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2"
+  }
+}

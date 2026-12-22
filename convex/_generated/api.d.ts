@@ -1,0 +1,12 @@
+/* eslint-disable */
+import type * as admin from "../admin.js";
+import type * as boards from "../boards.js";
+import type * as jobs from "../jobs.js";
+import type * as patient from "../patient.js";
+import type * as pipeline from "../pipeline.js";
+import type * as results from "../results.js";
+import type { ApiFromModules, FilterApi, FunctionReference } from "convex/server";
+declare const fullApi: ApiFromModules<{ admin: typeof admin; boards: typeof boards; jobs: typeof jobs; patient: typeof patient; pipeline: typeof pipeline; results: typeof results }>;
+export declare const api: FilterApi<typeof fullApi, FunctionReference<any, "public">>;
+export declare const internal: FilterApi<typeof fullApi, FunctionReference<any, "internal">>;
+export declare const components: any;

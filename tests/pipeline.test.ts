@@ -1,0 +1,175 @@
+import { convexTest, type TestConvex } from "convex-test";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { api, internal } from "../convex/_generated/api";
+import schema from "../convex/schema";
+import { fakeHedra, signedWebhook } from "./fakeHedra";
+import { modules } from "./modules";
+
+const adminKey = "a-long-enough-admin-key";
+const slot = { topicId: "dry", variant: "main", lang: "en", resolution: "540p" } as const;
+let t: TestConvex<typeof schema>;
+let hedra: ReturnType<typeof fakeHedra>;
+
+const settle = () => t.finishAllScheduledFunctions(vi.runAllTimers);
+const jobs = () => t.run((ctx) => ctx.db.query("jobs").collect());
+const budget = async () => (await t.run((ctx) => ctx.db.query("budget").first()))!;
+
+beforeEach(async () => {
+  vi.useFakeTimers();
+  vi.stubEnv("ADMIN_KEY", adminKey);
+  vi.stubEnv("HEDRA_API_KEY", "test:secret");
+  vi.stubEnv("HEDRA_GENERATION", "on");
+  vi.stubEnv("CONVEX_SITE_URL", "https://site.example");
+  hedra = fakeHedra();
+  t = convexTest(schema, modules);
+  await t.mutation(api.admin.setVoices, { adminKey, voiceEn: "voice_en", voiceEs: "voice_es" });
+  await t.run(async (ctx) => {
+    const row = (await ctx.db.query("settings").first())!;
+    await ctx.db.patch(row._id, { portraitId: await ctx.storage.store(new Blob(["face"])) });
+  });
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
+});
+
+describe("making a clip", () => {
+  test("voice, then video, both copied into Convex, with real cost recorded", async () => {
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    expect((await jobs()).map((j) => [j.kind, j.state, !!j.storageId])).toEqual([["audio", "ready", true], ["video", "ready", true]]);
+    expect(await budget()).toMatchObject({ reservedMicros: 0, spentMicros: 400_000 });
+    expect(hedra.submits.map((s) => s.model)).toEqual(["elevenlabs-v3", "hedra-avatar"]);
+    expect(hedra.submits[1].body.webhook).toBe("https://site.example/api/hedra-webhook");
+    expect(hedra.downloadsWithKey).toBe(0);
+  });
+
+  test("the same clip twice is made once", async () => {
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    expect(hedra.submits).toHaveLength(2);
+  });
+
+  test("a second resolution reuses the voice", async () => {
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    await t.action(api.admin.makeClip, { adminKey, ...slot, resolution: "720p" });
+    await settle();
+    expect(hedra.submits.map((s) => s.model)).toEqual(["elevenlabs-v3", "hedra-avatar", "hedra-avatar"]);
+  });
+
+  test("no Hedra file address is left in the database", async () => {
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    const everything = JSON.stringify(await t.run(async (ctx) => [await ctx.db.query("jobs").collect(), await ctx.db.query("settings").collect()]));
+    expect(everything).not.toMatch(/files\.example|https?:/);
+  });
+
+  test("the patient's video still loads when Hedra is down", async () => {
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    hedra.down = true;
+    const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "en" });
+    expect((await t.query(api.patient.get, { token: patientToken }))!.step!.videoUrl).toBeTruthy();
+  });
+
+  test("a video made for older words is never shown", async () => {
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    await t.run(async (ctx) => {
+      for (const j of await ctx.db.query("jobs").collect()) await ctx.db.patch(j._id, { script: `${j.script} old` });
+    });
+    const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "en" });
+    expect((await t.query(api.patient.get, { token: patientToken }))!.step!.videoUrl).toBeNull();
+  });
+});
+
+describe("money", () => {
+  const reserve = (cacheKey: string, estimateMicros: number) =>
+    t.mutation(internal.jobs.reserve, { kind: "audio", cacheKey, model: "m", label: "x", estimateMicros, requestBody: "{}" });
+
+  test("two reservations at once cannot pass $8 together", async () => {
+    const both = await Promise.all([reserve("a", 5_000_000), reserve("b", 5_000_000)]);
+    expect(both.map((r) => r.outcome).sort()).toEqual(["created", "over_limit"]);
+    expect((await budget()).reservedMicros).toBe(5_000_000);
+  });
+
+  test("two requests for the same thing create one job", async () => {
+    const both = await Promise.all([reserve("a", 1), reserve("a", 1)]);
+    expect(both.map((r) => r.outcome).sort()).toEqual(["created", "exists"]);
+  });
+
+  test("over the limit, nothing is submitted", async () => {
+    hedra.price = 8.01;
+    expect(await t.action(api.admin.makeClip, { adminKey, ...slot })).toEqual({ outcome: "over_limit" });
+    expect(hedra.submits).toHaveLength(0);
+  });
+
+  test("a refused submit gives the money back", async () => {
+    hedra.submitMode = "refuse";
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    expect(await budget()).toMatchObject({ reservedMicros: 0, spentMicros: 0 });
+    expect((await jobs())[0]).toMatchObject({ state: "failed", error: expect.stringContaining("INSUFFICIENT_BALANCE") });
+  });
+
+  test("a lost answer keeps the money aside, and resending uses the same key", async () => {
+    hedra.submitMode = "drop";
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    const [job] = await jobs();
+    expect(job.state).toBe("uncertain");
+    expect((await budget()).reservedMicros).toBe(250_000);
+    hedra.submitMode = "ok";
+    await t.action(api.admin.resend, { adminKey, id: job._id });
+    await settle();
+    const [first, second] = hedra.submits;
+    expect(second.key).toBe(first.key);
+    expect(second.body).toEqual(first.body);
+    expect((await jobs())[0].state).toBe("ready");
+  });
+
+  test("a failed job releases its reservation", async () => {
+    hedra.jobStatus = "FAILED";
+    hedra.cost = 0;
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    expect((await jobs())[0].state).toBe("failed");
+    expect(await budget()).toMatchObject({ reservedMicros: 0, spentMicros: 0 });
+  });
+
+  test("visitors cannot generate, and other deployments cannot either", async () => {
+    await expect(t.action(api.admin.makeClip, { adminKey: "guess", ...slot })).rejects.toThrow();
+    vi.stubEnv("HEDRA_GENERATION", "");
+    expect(await t.action(api.admin.makeClip, { adminKey, ...slot })).toMatchObject({ outcome: "refused" });
+    expect(hedra.submits).toHaveLength(0);
+  });
+});
+
+describe("webhook", () => {
+  const post = async (init: Awaited<ReturnType<typeof signedWebhook>>) => (await t.fetch("/hedra-webhook", init)).status;
+  beforeEach(async () => {
+    hedra.jobStatus = "IN_PROGRESS";
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    hedra.jobStatus = "COMPLETED";
+  });
+
+  test("a signed message finishes the job, and a repeat changes nothing", async () => {
+    const message = await signedWebhook("job_1");
+    expect(await post(message)).toBe(200);
+    expect(await post(message)).toBe(200);
+    await settle();
+    expect((await jobs()).filter((j) => j.kind === "audio")).toHaveLength(1);
+    expect((await budget()).spentMicros).toBe(400_000);
+    expect((await jobs())[0].webhookAt).toBeTypeOf("number");
+  });
+
+  test("forged, changed and stale messages are refused", async () => {
+    const good = await signedWebhook("job_1");
+    expect(await post({ ...good, headers: { ...good.headers, "X-Hedra-Webhook-Signature": "00".repeat(64) } })).toBe(401);
+    expect(await post(await signedWebhook("job_1", { tamper: true }))).toBe(401);
+    expect(await post(await signedWebhook("job_1", { at: Date.now() - 10 * 60_000 }))).toBe(401);
+    expect((await jobs())[0].state).toBe("running");
+  });
+});

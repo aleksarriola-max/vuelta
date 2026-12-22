@@ -1,0 +1,35 @@
+import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { ConvexError } from "convex/values";
+
+export const fail = (code: string): never => {
+  throw new ConvexError({ code });
+};
+
+/** 128 random bits. A link is the only thing that opens a board or a session. */
+export function newToken() {
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return [...bytes].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+export function requireAdmin(key: string) {
+  const expected = process.env.ADMIN_KEY ?? "";
+  if (expected.length < 16) fail("ADMIN_KEY_NOT_SET");
+  let diff = key.length ^ expected.length;
+  for (let i = 0; i < expected.length; i++) diff |= (key.charCodeAt(i) || 0) ^ expected.charCodeAt(i);
+  if (diff !== 0) fail("WRONG_ADMIN_KEY");
+}
+
+export async function limitPerMinute(ctx: MutationCtx, name: string, max: number) {
+  const minute = Math.floor(Date.now() / 60_000);
+  const row = await ctx.db.query("rateWindows").withIndex("by_name", (q) => q.eq("name", name)).unique();
+  if (!row) return void (await ctx.db.insert("rateWindows", { name, minute, count: 1 }));
+  if (row.minute !== minute) return void (await ctx.db.patch(row._id, { minute, count: 1 }));
+  if (row.count >= max) fail("TOO_BUSY");
+  await ctx.db.patch(row._id, { count: row.count + 1 });
+}
+
+export const boardByToken = async (ctx: QueryCtx, token: string) =>
+  await ctx.db.query("boards").withIndex("by_token", (q) => q.eq("token", token)).unique();
+
+export const sessionByToken = async (ctx: QueryCtx, token: string) =>
+  await ctx.db.query("sessions").withIndex("by_token", (q) => q.eq("token", token)).unique();

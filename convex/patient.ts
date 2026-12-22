@@ -1,0 +1,122 @@
+import { v } from "convex/values";
+import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
+import type { Doc } from "./_generated/dataModel";
+import { SOURCE_URL, TOPICS, type Lang, type Variant } from "./content";
+import { fail, sessionByToken } from "./lib";
+
+/**
+ * The newest finished video whose words match today's script exactly.
+ * If the script changed after the video was made, there is no match and the
+ * patient reads the current words instead of hearing old ones.
+ */
+export async function findClip(ctx: QueryCtx, topicId: string, variant: Variant, lang: Lang, script: string) {
+  const jobs = await ctx.db
+    .query("jobs")
+    .withIndex("by_slot", (q) => q.eq("kind", "video").eq("topicId", topicId).eq("variant", variant).eq("lang", lang))
+    .order("desc")
+    .take(50);
+  const usable = jobs.filter((j) => j.state === "ready" && j.storageId && j.script === script);
+  return usable.find((j) => j.resolution === "720p") ?? usable[0] ?? null;
+}
+
+export const get = query({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    const s = await sessionByToken(ctx, args.token);
+    if (!s) return null;
+    const base = {
+      kind: s.kind,
+      patient: s.patient,
+      lang: s.lang,
+      statuses: s.statuses,
+      topics: TOPICS.map((t) => ({ id: t.id, name: t.name[s.lang] })),
+      sourceUrl: SOURCE_URL,
+    };
+    if (s.phase === "done") return { ...base, step: null };
+
+    const topic = TOPICS[s.topicIndex];
+    const variant: Variant = s.attempt === 1 ? "main" : "reteach";
+    const script = topic.scripts[variant][s.lang];
+    const clip = await findClip(ctx, topic.id, variant, s.lang, script);
+    const question = topic.questions[s.attempt - 1];
+    return {
+      ...base,
+      step: {
+        topicId: topic.id,
+        topicIndex: s.topicIndex,
+        attempt: s.attempt,
+        phase: s.phase,
+        script,
+        videoUrl: clip?.storageId ? await ctx.storage.getUrl(clip.storageId) : null,
+        // Which option is right stays on the server until the patient answers.
+        prompt: question.prompt[s.lang],
+        options: question.options.map((o) => o.text[s.lang]),
+      },
+    };
+  },
+});
+
+export const opened = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, args) => {
+    const s = await sessionByToken(ctx, args.token);
+    if (s && !s.openedAt) await ctx.db.patch(s._id, { openedAt: Date.now() });
+  },
+});
+
+export const setPhase = mutation({
+  args: { token: v.string(), topicIndex: v.number(), attempt: v.number(), phase: v.union(v.literal("watch"), v.literal("ask")) },
+  handler: async (ctx, args) => {
+    const s = await sessionByToken(ctx, args.token);
+    if (!s || s.phase === "done" || s.topicIndex !== args.topicIndex || s.attempt !== args.attempt) return;
+    await ctx.db.patch(s._id, { phase: args.phase });
+  },
+});
+
+async function record(ctx: MutationCtx, s: Doc<"sessions">, choice: number, simulated: boolean) {
+  const topic = TOPICS[s.topicIndex];
+  const question = topic.questions[s.attempt - 1];
+  const option = question.options[choice];
+  if (!option) return fail("BAD_CHOICE");
+  const correct = option.correct;
+  await ctx.db.insert("answers", { sessionId: s._id, topicId: topic.id, attempt: s.attempt, choice, correct, simulated });
+
+  const statuses = [...s.statuses];
+  if (!correct && s.attempt === 1) {
+    statuses[s.topicIndex] = "reteaching";
+    await ctx.db.patch(s._id, { statuses, attempt: 2, phase: "watch" });
+    return { correct, choice, why: question.why[s.lang], next: "reteach" as const };
+  }
+  statuses[s.topicIndex] = correct ? (s.attempt === 1 ? "understood" : "recovered") : "call";
+  const last = s.topicIndex === TOPICS.length - 1;
+  await ctx.db.patch(
+    s._id,
+    last
+      ? { statuses, phase: "done", finishedAt: Date.now() }
+      : { statuses, topicIndex: s.topicIndex + 1, attempt: 1, phase: "watch" },
+  );
+  return { correct, choice, why: question.why[s.lang], next: last ? ("done" as const) : ("topic" as const) };
+}
+
+export const answer = mutation({
+  args: { token: v.string(), topicIndex: v.number(), attempt: v.number(), choice: v.number() },
+  handler: async (ctx, args) => {
+    const s = await sessionByToken(ctx, args.token);
+    if (!s) return fail("SESSION_NOT_FOUND");
+    // A double tap, or a second tab, must not answer the next question.
+    if (s.phase === "done" || s.topicIndex !== args.topicIndex || s.attempt !== args.attempt) return fail("ALREADY_ANSWERED");
+    return await record(ctx, s, args.choice, false);
+  },
+});
+
+/** Demo only: lets a judge who knows the answers still see the second explanation. */
+export const simulateMiss = mutation({
+  args: { token: v.string(), topicIndex: v.number(), attempt: v.number() },
+  handler: async (ctx, args) => {
+    const s = await sessionByToken(ctx, args.token);
+    if (!s || s.kind !== "demo") return fail("SESSION_NOT_FOUND");
+    if (s.phase === "done" || s.topicIndex !== args.topicIndex || s.attempt !== args.attempt) return fail("ALREADY_ANSWERED");
+    const wrong = TOPICS[s.topicIndex].questions[s.attempt - 1].options.findIndex((o) => !o.correct);
+    return await record(ctx, s, wrong, true);
+  },
+});

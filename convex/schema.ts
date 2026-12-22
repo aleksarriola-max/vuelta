@@ -1,0 +1,105 @@
+import { defineSchema, defineTable } from "convex/server";
+import { v } from "convex/values";
+
+export const lang = v.union(v.literal("en"), v.literal("es"));
+export const variant = v.union(v.literal("main"), v.literal("reteach"));
+export const resolution = v.union(v.literal("540p"), v.literal("720p"));
+export const jobKind = v.union(v.literal("portrait"), v.literal("audio"), v.literal("video"));
+export const topicStatus = v.union(
+  v.literal("pending"),
+  v.literal("understood"), // right on the first question
+  v.literal("reteaching"), // missed the first question, watching the second clip
+  v.literal("recovered"), // right after the second clip
+  v.literal("call"), // missed twice: a person should call
+);
+export const jobState = v.union(
+  v.literal("submitting"),
+  v.literal("uncertain"), // we never heard back from the submit; money stays reserved
+  v.literal("running"),
+  v.literal("ready"),
+  v.literal("failed"),
+);
+
+export default defineSchema({
+  // A nurse's board. Every demo visitor gets their own.
+  boards: defineTable({
+    token: v.string(),
+    kind: v.union(v.literal("demo"), v.literal("test")),
+  }).index("by_token", ["token"]),
+
+  // One (fictional) patient on a board.
+  sessions: defineTable({
+    boardId: v.id("boards"),
+    token: v.string(),
+    kind: v.union(v.literal("demo"), v.literal("test")),
+    patient: v.string(),
+    lang,
+    topicIndex: v.number(),
+    phase: v.union(v.literal("watch"), v.literal("ask"), v.literal("done")),
+    attempt: v.number(),
+    statuses: v.array(topicStatus),
+    openedAt: v.optional(v.number()),
+    finishedAt: v.optional(v.number()),
+    calledAt: v.optional(v.number()),
+  })
+    .index("by_token", ["token"])
+    .index("by_board", ["boardId"])
+    .index("by_kind_finished", ["kind", "finishedAt"]),
+
+  answers: defineTable({
+    sessionId: v.id("sessions"),
+    topicId: v.string(),
+    attempt: v.number(),
+    choice: v.number(),
+    correct: v.boolean(),
+    simulated: v.boolean(), // pressed "show me a wrong answer"
+  }).index("by_session", ["sessionId"]),
+
+  // One Hedra generation. A "ready" row is also the cached file.
+  jobs: defineTable({
+    kind: jobKind,
+    cacheKey: v.string(),
+    model: v.string(),
+    label: v.string(),
+    topicId: v.optional(v.string()),
+    variant: v.optional(variant),
+    lang: v.optional(lang),
+    resolution: v.optional(resolution),
+    script: v.optional(v.string()),
+    chainVideo: v.optional(resolution), // when this audio is ready, make the video
+    state: jobState,
+    estimateMicros: v.number(),
+    costMicros: v.optional(v.number()),
+    costSource: v.optional(v.union(v.literal("hedra"), v.literal("estimate"))),
+    requestBody: v.optional(v.string()), // kept only until Hedra confirms the job, for a safe resend
+    hedraJobId: v.optional(v.string()),
+    etaAt: v.optional(v.number()),
+    submittedAt: v.optional(v.number()),
+    webhookAt: v.optional(v.number()),
+    readyAt: v.optional(v.number()),
+    polls: v.number(),
+    error: v.optional(v.string()),
+    storageId: v.optional(v.id("_storage")),
+    durationMs: v.optional(v.number()),
+  })
+    .index("by_cacheKey", ["cacheKey"])
+    .index("by_state", ["state"])
+    .index("by_hedraJobId", ["hedraJobId"])
+    .index("by_slot", ["kind", "topicId", "variant", "lang"]),
+
+  // Single row. Money is stored in millionths of a dollar.
+  budget: defineTable({ reservedMicros: v.number(), spentMicros: v.number() }),
+
+  // Single row.
+  settings: defineTable({
+    voiceEn: v.optional(v.string()),
+    voiceEs: v.optional(v.string()),
+    portraitId: v.optional(v.id("_storage")),
+    webhookPublicKey: v.optional(v.string()),
+  }),
+
+  webhookEvents: defineTable({ webhookId: v.string() }).index("by_webhookId", ["webhookId"]),
+
+  // Fixed one-minute windows, so the public buttons cannot flood the database.
+  rateWindows: defineTable({ name: v.string(), minute: v.number(), count: v.number() }).index("by_name", ["name"]),
+});
