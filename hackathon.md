@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-22T06:52:01Z
+- **Last updated:** 2026-12-22T07:20:12Z
 
 ## Partner evidence
 
@@ -51,3 +51,10 @@ are listed. Added CI (`convex/crew/`, `src/Crew.tsx`, `src/Proof.tsx`, `eval/`).
 Deployed the backend and site to Convex production from GitHub Actions. Ran the crew
 and the patient's second explanation on the live site (`.github/workflows/deploy.yml`,
 `convex/convex.config.ts`). No Hedra job has run yet.
+
+### 2026-12-22 - 824d1aa
+Gave the demo a presenter that moves and speaks with the browser's voice while no
+Hedra video exists. Added an evening shift of pretend patients that answer on the
+Convex scheduler, a live feed, exact marks on the words a guardrail stops, and an
+exam you can read case by case (`src/Presenter.tsx`, `convex/boards.ts`,
+`src/marks.tsx`, `src/Proof.tsx`).
