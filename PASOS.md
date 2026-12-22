@@ -47,19 +47,14 @@ En `/#/admin`, pulsa **Get prices and voices**. No cuesta nada. Si el total cabe
 5. Míralo en la tabla y pulsa **Show to patients**. Hasta entonces nadie más lo ve. Si salió mal: **Remake video**, o **Remake voice too** si falla la voz. Rehacer cuesta de nuevo.
 6. Si convence: `All EN at 540p` y `All ES at 540p`.
 7. Mira y aprueba cada clip.
-8. Al final, si queda presupuesto: `All EN at 720p`. Los jueces probablemente lo verán en inglés.
+8. En **Run the crew with a model**, corre 2 o 3 clips con un modelo real y publica los que apruebes. Es la evidencia que llena la página de agentes.
+9. Al final, si queda presupuesto: `All EN at 720p`. Los jueces probablemente lo verán en inglés.
 
 Si un job dice **uncertain**, Hedra no respondió. `Resend safely` no cobra dos veces.
 
-## 6. Repositorio
+## 6. Publicación automática
 
-Crea un repo público vacío en GitHub y súbelo. Antes, pon tu nombre como autor (`git config user.name` y `git config user.email`).
-
-```bash
-npm run check:secrets
-git remote add origin <url>
-git push -u origin main
-```
+En el panel de Convex, crea una "Production deploy key". En GitHub: Settings, Secrets and variables, Actions, New repository secret, con el nombre `CONVEX_DEPLOY_KEY`. Desde entonces cada push a `main` que pase las pruebas publica el sitio. La clave la pegas tú en GitHub, no en un chat.
 
 ## 7. Prueba con personas (26 dic)
 

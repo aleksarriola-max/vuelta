@@ -2,9 +2,13 @@ import { useMutation } from "convex/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Board } from "./Board";
+import { CrewPage, GuardrailsPage } from "./Crew";
+import { DemoPage } from "./Demo";
 import { Home } from "./Home";
 import { browserLang, UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
+import { ProofPage } from "./Proof";
+import { SITE } from "./siteText";
 
 const Admin = lazy(() => import("./Admin"));
 
@@ -22,11 +26,27 @@ export function App() {
   const [page, token] = useHash();
   const [lang, setLang] = useState<Lang>(browserLang);
   useEffect(() => { document.documentElement.lang = lang; }, [lang]);
+  useEffect(() => { scrollTo(0, 0); }, [page]);
   if (page === "p" && token) return <main className="solo"><Patient key={token} token={token} fallbackLang={lang} /></main>;
   if (page === "board" && token) return <main className="solo wide"><Board token={token} lang={lang} /></main>;
   if (page === "test" && token) return <Join board={token} lang={lang} setLang={setLang} />;
   if (page === "admin") return <Suspense fallback={<p className="notice">Loading…</p>}><Admin /></Suspense>;
-  return <Home lang={lang} setLang={setLang} />;
+  const t = SITE[lang].nav;
+  const links = [["demo", t.demo], ["crew", t.crew], ["guardrails", t.guards], ["proof", t.proof]] as const;
+  return (
+    <>
+      <header className={`top ${page ? "" : "over-hero"}`}>
+        <a className="brand" href="#/">Vuelta</a>
+        <nav aria-label="Vuelta">{links.map(([id, name]) => <a key={id} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>{name}</a>)}</nav>
+        <div className="langs" role="group" aria-label="Language / Idioma">
+          <button aria-pressed={lang === "en"} aria-label="EN, English" onClick={() => setLang("en")}>EN</button>
+          <button aria-pressed={lang === "es"} aria-label="ES, Español" onClick={() => setLang("es")}>ES</button>
+        </div>
+      </header>
+      {page === "demo" ? <DemoPage lang={lang} /> : page === "crew" ? <CrewPage lang={lang} /> : page === "guardrails" ? <GuardrailsPage lang={lang} /> : page === "proof" ? <ProofPage lang={lang} /> : <Home lang={lang} />}
+      <footer className="site-foot"><p>{UI[lang].disclaimer}</p></footer>
+    </>
+  );
 }
 
 function Join({ board, lang, setLang }: { board: string; lang: Lang; setLang: (l: Lang) => void }) {

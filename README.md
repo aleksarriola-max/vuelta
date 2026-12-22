@@ -1,54 +1,93 @@
 # Vuelta
 
-**A video isn't enough. This one checks, then explains again.**
+[![ci](https://github.com/aleksarriola-max/vuelta/actions/workflows/ci.yml/badge.svg)](https://github.com/aleksarriola-max/vuelta/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-Patients go home with instructions they won't remember. Vuelta explains them in short [Hedra](https://www.hedra.com) avatar clips, asks what the patient would do in a real situation, and explains again, in different words, whatever they missed. The nurse watches it happen live on a [Convex](https://www.convex.dev) board.
+**Understood, before the first night home.** Vuelta turns approved discharge instructions into short [Hedra](https://www.hedra.com) avatar clips, asks what the patient would do, and explains again whatever they missed. The nurse sees it live on a [Convex](https://www.convex.dev) board.
 
-Built for [Build Break](https://buildbreak.sh), week 2.
+Built for [Build Break](https://buildbreak.sh), week 2 · **[Judge's guide: 3 minutes](JUDGE.md)**
 
-## Try it
+![A patient misses a question, gets a second explanation, and the nurse sees it. Then the crew stops an unsafe draft.](docs/demo.gif)
 
-Open the live app and press **Try the demo**. No account. Press **See what happens after a wrong answer** to see the part that matters.
+<sub>Recorded from the local preview. The presenter is a drawing here because no Hedra video had been generated yet.</sub>
 
-![Split screen: the nurse sees what the patient missed and what to talk about](docs/demo.png)
+## Agents propose. Code checks. A person decides.
 
-## The loop
+In health care, one lost "don't" is dangerous. So no agent's words reach a patient until nine guardrails, written as plain code, and one person have agreed.
 
-1. The patient watches a short clip about one idea.
-2. They answer a question about a situation, not about the wording of the clip.
-3. If they miss it, that part opens on the nurse's board, a second clip explains the idea another way, and a new question follows.
-4. If they miss that too, the board says **Needs a call**. A person takes over, with the questions, the answers and the key points in front of them. There is no third video.
+```mermaid
+flowchart LR
+    S[Approved sheet<br/>9 numbered lines] --> R[Reader<br/>code]
+    R --> W[Writer<br/>agent]
+    W --> V{Verifier<br/>9 guardrails, code}
+    V -- stopped, with reasons --> W
+    V -- passed --> E{Examiner<br/>can the question<br/>be answered?}
+    E -- no --> W
+    E -- yes --> K[Skeptic<br/>agent]
+    K --> P{{Person<br/>approves or rejects}}
+    P --> L[Words sealed<br/>SHA-256]
+    L -.-> D[Hedra<br/>voice + avatar]
+    D --> A{{Person watches<br/>the clip}}
+    A --> C[Patient]
+    C -- misses --> C2[Second clip,<br/>new question]
+    C2 -- misses --> N[Nurse's board:<br/>needs a call]
+```
 
-The idea is borrowed from [teach-back](https://www.ahrq.gov/patient-safety/reports/engage/teachback.html). Real teach-back asks patients to explain in their own words; we use questions, so we don't claim to implement it. A [2026 pilot trial](https://periop.jmir.org/2026/1/e89277) with health care workers found that avatar videos felt clearer than a handout but did not raise knowledge scores, which is why the checking step exists.
+The dotted step is by hand today: clips are made from the approved scripts in `convex/content.ts`, which must pass the same guardrails in CI and again right before any money is spent.
 
-## How Hedra and Convex work together
-
-| Step | Where |
+| Watch a draft get stopped | Try to get past the guardrails |
 |---|---|
-| Price the exact request with Hedra's estimate endpoint | `convex/pipeline.ts` |
-| Check the cache, check the $8 limit and reserve the money in one transaction | `convex/jobs.ts` (`reserve`) |
-| Submit with an idempotency key, so a resend can't buy it twice | `convex/pipeline.ts` (`submit`) |
-| Wake up on Hedra's ed25519-signed webhook, with polling and a cron as backup | `convex/http.ts`, `convex/webhook.ts`, `convex/crons.ts` |
-| Copy the file into Convex storage before Hedra's 48 hours run out | `convex/pipeline.ts` (`check`) |
-| Send every answer to the nurse's board as it happens | `convex/patient.ts`, `convex/boards.ts` |
+| ![The crew page](docs/crew.png) | ![The guardrails page](docs/guardrails.png) |
 
-Nobody sees a generated clip until a person on the team has watched and approved it. A clip is also shown only if its words match today's script exactly. If a script changes, old videos stop showing and the patient reads the new words until a new video exists.
+## How good are the guardrails?
 
-Our requests are checked at compile time against the types in Hedra's own SDK, `@hedra/sdk`.
+`npm run eval` grades them on 72 drafts in English and Spanish. CI fails if the score slips.
+
+| Check | Result |
+|---|---|
+| Planted mistakes stopped | 46 of 50 |
+| Safe scripts wrongly stopped | 0 of 22 |
+
+We wrote both the rules and the exam, so this is a regression test and not proof of safety. The four misses are [listed in the report](eval/REPORT.md) and on the site. They are why a person always reads last.
+
+## What Hedra does here
+
+| Hedra feature | How Vuelta uses it | Code |
+|---|---|---|
+| `hedra-avatar`, `elevenlabs-v3`, `gpt-image-2` | The presenter, her voice and her portrait | [`pipeline.ts`](convex/pipeline.ts) |
+| Text models | The writer's and skeptic's seats in the crew | [`crew/model.ts`](convex/crew/model.ts) |
+| Estimate endpoint | Every job is priced, and the money reserved, before it is sent | [`pipeline.ts`](convex/pipeline.ts) |
+| Idempotency keys | A lost answer can be resent without paying twice | [`pipeline.ts`](convex/pipeline.ts) |
+| ed25519-signed webhooks | Verified on the raw body, then the result is read from the API | [`webhook.ts`](convex/webhook.ts) |
+| 48-hour files | Copied into Convex storage at once; no Hedra file address is stored | [`pipeline.ts`](convex/pipeline.ts) |
+
+## What Convex does here
+
+Realtime board and crew trail, one-transaction spend limit ($8, shared by text and video), scheduled agent steps, file storage, signed webhook endpoint, crons as a safety net, and static hosting for the site.
 
 ## Run it
 
 ```bash
-npm install
-npm run preview:local   # real screens and functions, in-memory data, fake Hedra. No account needed.
-npm test
+git clone https://github.com/aleksarriola-max/vuelta.git
+cd vuelta && npm install
+npm run preview:local   # the whole site with in-memory data and a fake Hedra: no account, no keys
+npm test                # 38 tests
+npm run eval            # the guardrail exam
 ```
 
-With your own Convex project: `npx convex dev`, then `npm run dev:web` in a second terminal. Settings are listed in `.env.example`. Deploy with `npm run deploy`.
+For a real deployment, create a Convex project, then `npx convex dev` and `npm run deploy`. Settings are in [`.env.example`](.env.example).
+
+| Path | What it holds |
+|---|---|
+| `convex/crew/` | The sheet, the guardrails, the agents |
+| `convex/` | Patients, boards, Hedra pipeline, spend limit |
+| `src/` | The site |
+| `eval/` | The exam and its report |
+| `preview/` | The offline preview |
 
 ## Limits
 
-- One case (stitches at home), two languages, made-up patients. Not medical advice, and not reviewed by a clinician.
-- Scripts are ours, written from [MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000498.htm). No medical text is generated at runtime.
-- The presenter is an AI-generated fictional person.
-- Our test with people is informal. The page shows how many took part, whatever the result.
+- One case: stitches at home. Two languages. Invented patients. Educational demo, not medical advice.
+- No clinician has reviewed the wording. The sheet is ours, written from [MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000498.htm) and [University of Michigan Health](https://uofmhealth.org/health-library/sid232375).
+- It borrows from [teach-back](https://www.ahrq.gov/patient-safety/reports/engage/teachback.html) but uses questions, not the patient's own words. A [2026 pilot trial](https://periop.jmir.org/2026/1/e89277) with health care workers found avatar videos felt clearer than a handout without raising knowledge scores, which is why we check.
+- The Hedra pipeline has been tested against a fake API built from Hedra's SDK types. This line changes when the first real job is done.

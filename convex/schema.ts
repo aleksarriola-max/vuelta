@@ -89,6 +89,36 @@ export default defineSchema({
     .index("by_hedraJobId", ["hedraJobId"])
     .index("by_slot", ["kind", "topicId", "variant", "lang"]),
 
+  // One pass of the crew over one clip's words.
+  crewRuns: defineTable({
+    token: v.string(),
+    topicId: v.string(),
+    variant,
+    lang,
+    engine: v.union(v.literal("rules"), v.literal("model")),
+    model: v.optional(v.string()),
+    fault: v.optional(v.string()), // the mistake a visitor asked the writer to make
+    state: v.union(v.literal("working"), v.literal("waiting"), v.literal("approved"), v.literal("rejected"), v.literal("stopped")),
+    next: v.string(),
+    tries: v.number(),
+    draft: v.string(),
+    cites: v.array(v.array(v.number())),
+    seal: v.optional(v.string()),
+    costMicros: v.number(),
+    steps: v.array(
+      v.object({
+        agent: v.string(),
+        result: v.union(v.literal("done"), v.literal("blocked"), v.literal("waiting")),
+        note: v.string(),
+        draft: v.optional(v.string()),
+        findings: v.optional(v.array(v.object({ guard: v.string(), quote: v.string(), why: v.string() }))),
+        at: v.number(),
+      }),
+    ),
+  })
+    .index("by_token", ["token"])
+    .index("by_engine_state", ["engine", "state"]),
+
   // Single row. Money is stored in millionths of a dollar.
   budget: defineTable({ reservedMicros: v.number(), spentMicros: v.number() }),
 

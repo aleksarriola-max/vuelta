@@ -10,11 +10,13 @@
     "preview:local": "node preview/server.mjs",
     "typecheck": "tsc --noEmit && tsc --noEmit -p convex",
     "test": "vitest run",
+    "eval": "node scripts/eval.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "deploy": "npx @convex-dev/static-hosting deploy"
   },
   "dependencies": {
     "@convex-dev/static-hosting": "^0.2.2",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
     "@fontsource/atkinson-hyperlegible-next": "^5.3.1",
     "@noble/curves": "^2.5.1",
     "convex": "^1.52.0",

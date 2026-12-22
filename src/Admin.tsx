@@ -1,6 +1,7 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
+import { TOPIC_NAMES } from "../convex/crew/sheet";
 
 const usd = (m: number) => `$${(m / 1e6).toFixed(3)}`;
 const read = () => { try { return sessionStorage.getItem("adminKey") ?? ""; } catch { return ""; } };
@@ -145,6 +146,8 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
         </table></div>
       </section>
 
+      <ModelCrew adminKey={adminKey} attempt={attempt} busy={busy} />
+
       <section>
         <h2>Jobs</h2>
         <div className="scroll"><table>
@@ -172,5 +175,28 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
         {link && <p><a href={link}>{link}</a></p>}
       </section>
     </main>
+  );
+}
+
+/** The crew with a real model through Hedra. Approved runs appear on the public Crew page. */
+function ModelCrew({ adminKey, attempt, busy }: { adminKey: string; attempt: (label: string, work: () => Promise<unknown>) => Promise<void>; busy: boolean }) {
+  const startModel = useMutation(api.crew.run.startModel);
+  const decide = useMutation(api.crew.run.decide);
+  const [topicId, setTopic] = useState("call");
+  const [lang, setLang] = useState<"en" | "es">("en");
+  const [token, setToken] = useState("");
+  const run = useQuery(api.crew.run.get, token ? { token } : "skip");
+  return (
+    <section>
+      <h2>4. Run the crew with a model</h2>
+      <p>Uses a text model through the same Hedra wallet, inside the $8 limit. Approved runs become public, with every stopped draft. They don't change the clips.</p>
+      <div className="controls">
+        <label>Clip<select value={topicId} onChange={(e) => setTopic(e.target.value)}>{TOPIC_NAMES.map((t) => <option key={t.id} value={t.id}>{t.name.en}</option>)}</select></label>
+        <label>Language<select value={lang} onChange={(e) => setLang(e.target.value as "en" | "es")}><option value="en">English</option><option value="es">Spanish</option></select></label>
+        <button className="ghost" disabled={busy || run?.state === "working"} onClick={() => void attempt("Crew", async () => setToken(await startModel({ adminKey, topicId, variant: "main", lang })))}>Run the crew</button>
+      </div>
+      {run && <ol className="trail">{run.steps.map((s, i) => <li key={i} className={`is-${s.result}`}><b>{s.agent}</b><div><p>{s.note}</p>{s.draft && <blockquote>{s.draft}</blockquote>}{s.findings?.map((f, j) => <p key={j}><mark>{f.quote}</mark> {f.why}</p>)}</div></li>)}</ol>}
+      {run?.state === "waiting" && <div className="row-actions"><button className="primary" onClick={() => void attempt("Crew", () => decide({ adminKey, token, approve: true }))}>Approve and publish</button><button className="ghost" onClick={() => void attempt("Crew", () => decide({ adminKey, token, approve: false }))}>Reject</button></div>}
+    </section>
   );
 }

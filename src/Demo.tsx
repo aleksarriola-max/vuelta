@@ -1,0 +1,51 @@
+import { useMutation, useQuery } from "convex/react";
+import { useEffect, useRef, useState } from "react";
+import { api } from "../convex/_generated/api";
+import { Board } from "./Board";
+import { UI, type Lang } from "./i18n";
+import { errorText, Patient } from "./Patient";
+
+type Demo = { boardToken: string; patientToken: string; lang: Lang };
+
+/** Nurse and patient side by side. Every visit gets its own board. */
+export function DemoPage({ lang }: { lang: Lang }) {
+  const t = UI[lang];
+  const startDemo = useMutation(api.boards.startDemo);
+  const [demo, setDemo] = useState<Demo | null>(null);
+  const [tab, setTab] = useState<"phone" | "board">("phone");
+  const [error, setError] = useState("");
+  const [seen, setSeen] = useState("");
+  const asked = useRef<Lang | null>(null);
+  const live = useQuery(api.boards.get, demo ? { boardToken: demo.boardToken } : "skip");
+  const news = live?.patients.map((p) => p.statuses.join()).join("|") ?? "";
+  useEffect(() => { if (tab === "board") setSeen(news); }, [tab, news]);
+
+  const start = async (l: Lang) => {
+    asked.current = l;
+    setError("");
+    try { const d = await startDemo({ lang: l }); if (asked.current === l) { setDemo({ ...d, lang: l }); setTab("phone"); setSeen(""); } }
+    catch (e) { asked.current = null; setError(errorText(e, UI[l])); }
+  };
+  // A new language needs new clips and questions, so it starts a new patient.
+  useEffect(() => { if (asked.current !== lang) void start(lang); });
+
+  if (!demo || demo.lang !== lang) return <main className="page"><h1>{UI[lang].phoneTab}</h1>{error ? <><p role="alert" className="error">{error}</p><button className="primary" onClick={() => void start(lang)}>{t.restart}</button></> : <p>{t.starting}</p>}</main>;
+  return (
+    <main className="demo">
+      <h1 className="sr-only">Demo</h1>
+      <div className="tabs">
+        <button aria-pressed={tab === "phone"} onClick={() => setTab("phone")}>{t.phoneTab}</button>
+        <button aria-pressed={tab === "board"} onClick={() => setTab("board")}>{t.boardTab}{tab === "phone" && news !== seen && /[a-z]/.test(news.replaceAll("pending", "")) && <span className="dot">{t.boardChanged}</span>}</button>
+      </div>
+      <div className={`pane pane-board ${tab === "board" ? "on" : ""}`}>
+        <div className="pane-label"><span>{t.boardTab}</span><button className="ghost small" onClick={() => void start(lang)}>{t.restart}</button></div>
+        <Board token={demo.boardToken} lang={lang} activePatient={demo.patientToken} />
+      </div>
+      <div className={`pane pane-phone ${tab === "phone" ? "on" : ""}`}>
+        <p className="pane-label">{t.phoneTab}</p>
+        <div className="phone"><Patient key={demo.patientToken} token={demo.patientToken} fallbackLang={lang} /></div>
+      </div>
+      {error && <p role="alert" className="error">{error}</p>}
+    </main>
+  );
+}

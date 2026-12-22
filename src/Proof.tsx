@@ -1,0 +1,83 @@
+import { useQuery } from "convex/react";
+import { api } from "../convex/_generated/api";
+import { score } from "../eval/score";
+import { UI, type Lang } from "./i18n";
+import { SITE } from "./siteText";
+
+const dollars = (micros: number) => `$${(micros / 1e6).toFixed(micros < 10_000 ? 4 : 2)}`;
+const span = (ms: number) => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${s % 60} s`; };
+
+export function ProofPage({ lang }: { lang: Lang }) {
+  const t = SITE[lang].proof;
+  const names = SITE[lang].guards.names;
+  const exam = score();
+  return (
+    <main className="page">
+      <header className="page-head"><h1>{t.title}</h1><p className="lead">{t.intro}</p></header>
+      <section className="exam">
+        <div>
+          <h2>{t.examTitle}</h2>
+          <dl className="figures">
+            <div><dd>{exam.caught}/{exam.planted}</dd><dt>{t.caught}</dt></div>
+            <div><dd>{exam.falseAlarms}/{exam.safe}</dd><dt>{t.alarms}</dt></div>
+          </dl>
+          <p>{t.examBody}</p>
+        </div>
+        <div>
+          <h2>{t.missedTitle}</h2>
+          {exam.missed.map((r) => <blockquote key={r.id} lang={r.lang}>{r.script}</blockquote>)}
+        </div>
+      </section>
+      <details className="cases">
+        <summary>{t.every}</summary>
+        <div className="scroll" tabIndex={0} role="region" aria-label={t.every}><table>
+          <thead><tr>{t.cols.map((c) => <th key={c}>{c}</th>)}</tr></thead>
+          <tbody>{exam.rows.map((r) => <tr key={r.id} className={r.right ? "" : "wrong"}><td>{r.id}</td><td lang={r.lang}>{r.script}</td><td>{r.error ?? t.none}</td><td>{r.stopped ? `${t.stopped}: ${r.by.map((g) => names[g]).join(", ")}` : t.passed}</td></tr>)}</tbody>
+        </table></div>
+      </details>
+      <Evidence lang={lang} />
+      <section><h2>{t.limitsTitle}</h2><ul className="limits">{t.limits.map((l) => <li key={l}>{l}</li>)}</ul></section>
+    </main>
+  );
+}
+
+function Evidence({ lang }: { lang: Lang }) {
+  const t = UI[lang];
+  const test = useQuery(api.results.publicTest, {});
+  const job = useQuery(api.results.publicJob, {});
+  const pct = (n: number) => `${Math.round((n / test!.topics) * 100)}%`;
+  return (
+    <div className="evidence">
+      <section>
+        <h2>{t.whyTitle}</h2>
+        {t.why.map((w) => <p key={w.url}>{w.text} <a href={w.url} target="_blank" rel="noreferrer">{w.link}</a></p>)}
+      </section>
+      <section>
+        <h2>{t.testTitle}</h2>
+        {!test ? <p>{t.loading}</p> : test.people === 0 ? <p>{t.testNone}</p> : (
+          <>
+            <p>{t.testSome(test.people)}</p>
+            <dl className="figures">
+              <div><dd>{pct(test.first)}</dd><dt>{t.testFirst}</dt></div>
+              <div><dd>{pct(test.after)}</dd><dt>{t.testAfter}</dt></div>
+            </dl>
+            <p className="fine">{t.testNote}</p>
+          </>
+        )}
+      </section>
+      <section>
+        <h2>{t.jobTitle}</h2>
+        {job === undefined ? <p>{t.loading}</p> : !job ? <p>{t.jobNone}</p> : (
+          <dl className="job">
+            <dt>{t.jobRows.clip}</dt><dd>{job.label}, {job.resolution}, {job.model}</dd>
+            <dt>{t.jobRows.price}</dt><dd>{dollars(job.estimateMicros)}</dd>
+            <dt>{t.jobRows.cost}</dt><dd>{job.costMicros === null ? t.jobRows.unknown : dollars(job.costMicros)}</dd>
+            <dt>{t.jobRows.sent}</dt><dd>{new Date(job.submittedAt).toLocaleString(lang)}</dd>
+            {job.webhookAt && <><dt>{t.jobRows.hook}</dt><dd>{t.after(span(job.webhookAt - job.submittedAt))}</dd></>}
+            <dt>{t.jobRows.saved}</dt><dd>{t.after(span(job.readyAt - job.submittedAt))}</dd>
+          </dl>
+        )}
+      </section>
+    </div>
+  );
+}

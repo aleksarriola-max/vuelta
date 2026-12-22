@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
+import { checkDraft } from "./crew/guards";
 import { scriptFor, TOPICS, type Lang, type Variant } from "./content";
 import { AVATAR_MODEL, hedra, PORTRAIT_MODEL, toMicros, uploadFile, VOICE_MODEL, type JobReply, type StatusReply, type SubmitReply } from "./hedra";
 // Types only, erased from the build: the compiler checks our requests against Hedra's SDK.
@@ -113,6 +114,9 @@ export const startClip = internalAction({
     if (blocked) return refused(blocked);
     const script = scriptFor(a.topicId, a.variant, a.lang);
     if (!script) return refused("Unknown topic");
+    // The same guardrails the crew uses, checked again right before money is spent.
+    const verdict = checkDraft({ topicId: a.topicId, variant: a.variant, lang: a.lang, script });
+    if (!verdict.ok) return refused(`Guardrails stopped this script: ${verdict.findings[0].guard}`);
     const settings = await ctx.runQuery(internal.jobs.settings, {});
     const voiceId = a.lang === "en" ? settings?.voiceEn : settings?.voiceEs;
     if (!voiceId) return refused("Choose a voice for this language first");
