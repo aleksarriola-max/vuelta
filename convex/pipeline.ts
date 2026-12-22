@@ -4,6 +4,8 @@ import type { Id } from "./_generated/dataModel";
 import { internalAction, type ActionCtx } from "./_generated/server";
 import { scriptFor, TOPICS, type Lang, type Variant } from "./content";
 import { AVATAR_MODEL, hedra, PORTRAIT_MODEL, toMicros, uploadFile, VOICE_MODEL, type JobReply, type StatusReply, type SubmitReply } from "./hedra";
+// Types only, erased from the build: the compiler checks our requests against Hedra's SDK.
+import type { Hedra } from "@hedra/sdk";
 import { lang, resolution, variant } from "./schema";
 
 export type StartResult =
@@ -87,7 +89,7 @@ export const startPortrait = internalAction({
   handler: async (ctx): Promise<StartResult> => {
     const blocked = blockedReason();
     if (blocked) return refused(blocked);
-    const input = { prompt: PORTRAIT_PROMPT, aspect_ratio: "1:1", resolution: "1K", quality: "medium", output_format: "png" };
+    const input = { prompt: PORTRAIT_PROMPT, aspect_ratio: "1:1", resolution: "1K", quality: "medium", output_format: "png" } satisfies Hedra.InputGptImage2;
     const cacheKey = JSON.stringify(["portrait", PORTRAIT_MODEL, input]);
     const live = await ctx.runQuery(internal.jobs.findLive, { cacheKey });
     if (live) return { outcome: "exists", id: live._id };
@@ -99,7 +101,7 @@ const label = (s: Slot) => `${TOPICS.find((t) => t.id === s.topicId)?.name.en}, 
 
 /** Everything that changes the sound is in the key. */
 function audioInput(script: string, voiceId: string, language: Lang) {
-  const input = { text: script, voice_id: voiceId, language, stability: 0.6, speed: 0.95 };
+  const input = { text: script, voice_id: voiceId, language, stability: 0.6, speed: 0.95 } satisfies Hedra.InputElevenlabsV3;
   return { input, cacheKey: JSON.stringify(["audio", VOICE_MODEL, input]) };
 }
 
@@ -140,7 +142,7 @@ export const startVideo = internalAction({
     const audio = await ctx.runQuery(internal.jobs.findLive, { cacheKey: audioKey });
     if (audio?.state !== "ready" || !audio.storageId) return refused("The voice is not ready");
 
-    const look = { prompt: AVATAR_PROMPT, aspect_ratio: "1:1", resolution: a.resolution };
+    const look = { prompt: AVATAR_PROMPT, aspect_ratio: "1:1" as const, resolution: a.resolution };
     const cacheKey = JSON.stringify(["video", AVATAR_MODEL, look, settings.portraitId, audioKey]);
     const live = await ctx.runQuery(internal.jobs.findLive, { cacheKey });
     if (live) return { outcome: "exists", id: live._id };
@@ -156,7 +158,7 @@ export const startVideo = internalAction({
     return await run(
       ctx,
       { kind: "video", cacheKey, model: AVATAR_MODEL, label: label(a), topicId: a.topicId, variant: a.variant, lang: a.lang, resolution: a.resolution, script },
-      { ...look, start_image: { source: "url", url: portraitUrl }, audio: { source: "url", url: audioUrl } },
+      { ...look, start_image: { source: "url", url: portraitUrl }, audio: { source: "url", url: audioUrl } } satisfies Hedra.InputHedraAvatar,
     );
   },
 });

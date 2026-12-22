@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from "convex/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Board } from "./Board";
 import { UI, type Lang } from "./i18n";
@@ -14,6 +14,10 @@ export function Home({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void
   const startDemo = useMutation(api.boards.startDemo);
   const [demo, setDemo] = useState<{ boardToken: string; patientToken: string } | null>(null);
   const [tab, setTab] = useState<"phone" | "board">("phone");
+  const [seen, setSeen] = useState("");
+  const live = useQuery(api.boards.get, demo ? { boardToken: demo.boardToken } : "skip");
+  const news = live?.patients.map((p) => p.statuses.join()).join("|") ?? "";
+  useEffect(() => { if (tab === "board") setSeen(news); }, [tab, news]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -39,9 +43,10 @@ export function Home({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void
 
       {demo ? (
         <main className="demo">
+          <h1 className="sr-only">{t.heroTitle}</h1>
           <div className="tabs">
             <button aria-pressed={tab === "phone"} onClick={() => setTab("phone")}>{t.phoneTab}</button>
-            <button aria-pressed={tab === "board"} onClick={() => setTab("board")}>{t.boardTab}</button>
+            <button aria-pressed={tab === "board"} onClick={() => setTab("board")}>{t.boardTab}{tab === "phone" && news !== seen && /[a-z]/.test(news.replaceAll("pending", "")) && <span className="dot">{t.boardChanged}</span>}</button>
           </div>
           <div className={`pane pane-board ${tab === "board" ? "on" : ""}`}>
             <p className="pane-label">{t.boardTab}</p>

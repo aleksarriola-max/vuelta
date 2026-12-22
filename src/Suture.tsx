@@ -7,7 +7,7 @@ export type TopicStatus = "pending" | "understood" | "reteaching" | "recovered" 
 export function Suture({ statuses, label }: { statuses: TopicStatus[]; label: string }) {
   const w = 100;
   return (
-    <svg className="suture" viewBox={`0 0 ${w * statuses.length} 40`} role="img" aria-label={label}>
+    <svg className="suture" viewBox={`0 0 ${w * statuses.length} 40`} {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       {statuses.map((s, i) => {
         const x = i * w;
         const closed = s === "understood" || s === "recovered";

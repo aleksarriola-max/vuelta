@@ -53,9 +53,18 @@ export const get = query({
     const board = await boardByToken(ctx, args.boardToken);
     if (!board || board.kind !== "demo") return null;
     const sessions = await ctx.db.query("sessions").withIndex("by_board", (q) => q.eq("boardId", board._id)).take(MAX_PATIENTS);
+    const missed = async (s: Doc<"sessions">) => {
+      const answers = await ctx.db.query("answers").withIndex("by_session", (q) => q.eq("sessionId", s._id)).take(TOPICS.length * 2);
+      return answers.filter((a) => !a.correct).flatMap((a) => {
+        const question = TOPICS.find((t) => t.id === a.topicId)?.questions[a.attempt - 1];
+        return question ? [{ topicId: a.topicId, attempt: a.attempt, prompt: question.prompt, said: question.options[a.choice].text, point: question.why }] : [];
+      });
+    };
+    const missedBySession = await Promise.all(sessions.map(missed));
     return {
       topics: TOPICS.map((t) => ({ id: t.id, name: t.name })),
-      patients: sessions.map((s) => ({
+      patients: sessions.map((s, i) => ({
+        missed: missedBySession[i],
         token: s.token,
         name: s.patient,
         lang: s.lang,

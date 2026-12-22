@@ -12,6 +12,13 @@ let hedra: ReturnType<typeof fakeHedra>;
 
 const settle = () => t.finishAllScheduledFunctions(vi.runAllTimers);
 const jobs = () => t.run((ctx) => ctx.db.query("jobs").collect());
+const approveAll = async () => {
+  for (const j of await jobs()) if (j.kind === "video") await t.mutation(api.admin.approve, { adminKey, id: j._id, approved: true });
+};
+const shownVideo = async () => {
+  const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "en" });
+  return (await t.query(api.patient.get, { token: patientToken }))!.step!.videoUrl;
+};
 const budget = async () => (await t.run((ctx) => ctx.db.query("budget").first()))!;
 
 beforeEach(async () => {
@@ -71,6 +78,7 @@ describe("making a clip", () => {
   test("the patient's video still loads when Hedra is down", async () => {
     await t.action(api.admin.makeClip, { adminKey, ...slot });
     await settle();
+    await approveAll();
     hedra.down = true;
     const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "en" });
     expect((await t.query(api.patient.get, { token: patientToken }))!.step!.videoUrl).toBeTruthy();
@@ -79,12 +87,56 @@ describe("making a clip", () => {
   test("a video made for older words is never shown", async () => {
     await t.action(api.admin.makeClip, { adminKey, ...slot });
     await settle();
+    await approveAll();
     await t.run(async (ctx) => {
       for (const j of await ctx.db.query("jobs").collect()) await ctx.db.patch(j._id, { script: `${j.script} old` });
     });
     const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "en" });
     expect((await t.query(api.patient.get, { token: patientToken }))!.step!.videoUrl).toBeNull();
   });
+});
+
+describe("review", () => {
+  beforeEach(async () => {
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+  });
+
+  test("patients never see a video nobody approved", async () => {
+    expect(await shownVideo()).toBeNull();
+    await approveAll();
+    expect(await shownVideo()).toBeTruthy();
+  });
+
+  test("a bad video can be made again, keeps the voice, and needs approval again", async () => {
+    await approveAll();
+    const video = (await jobs()).find((j) => j.kind === "video")!;
+    await t.mutation(api.admin.retire, { adminKey, what: "video", id: video._id });
+    expect(await shownVideo()).toBeNull();
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    expect(hedra.submits.map((s) => s.model)).toEqual(["elevenlabs-v3", "hedra-avatar", "hedra-avatar"]);
+    expect(new Set(hedra.submits.map((s) => s.key)).size).toBe(3);
+    expect(await shownVideo()).toBeNull();
+    expect((await budget()).spentMicros).toBe(600_000);
+  });
+
+  test("a bad voice replaces the voice and the video", async () => {
+    const video = (await jobs()).find((j) => j.kind === "video")!;
+    await t.mutation(api.admin.retire, { adminKey, what: "voice", id: video._id });
+    await t.action(api.admin.makeClip, { adminKey, ...slot });
+    await settle();
+    expect(hedra.submits.map((s) => s.model)).toEqual(["elevenlabs-v3", "hedra-avatar", "elevenlabs-v3", "hedra-avatar"]);
+  });
+});
+
+test("a different presenter can be made", async () => {
+  for (let i = 0; i < 2; i++) {
+    await t.action(api.admin.makePortrait, { adminKey });
+    await settle();
+    await t.mutation(api.admin.retire, { adminKey, what: "portrait" });
+  }
+  expect(hedra.submits.map((s) => s.model)).toEqual(["gpt-image-2", "gpt-image-2"]);
 });
 
 describe("money", () => {

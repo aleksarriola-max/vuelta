@@ -5,7 +5,7 @@ import { SOURCE_URL, TOPICS, type Lang, type Variant } from "./content";
 import { fail, sessionByToken } from "./lib";
 
 /**
- * The newest finished video whose words match today's script exactly.
+ * The newest video a person has approved, whose words match today's script exactly.
  * If the script changed after the video was made, there is no match and the
  * patient reads the current words instead of hearing old ones.
  */
@@ -15,7 +15,7 @@ export async function findClip(ctx: QueryCtx, topicId: string, variant: Variant,
     .withIndex("by_slot", (q) => q.eq("kind", "video").eq("topicId", topicId).eq("variant", variant).eq("lang", lang))
     .order("desc")
     .take(50);
-  const usable = jobs.filter((j) => j.state === "ready" && j.storageId && j.script === script);
+  const usable = jobs.filter((j) => j.state === "ready" && j.approvedAt && !j.retiredAt && j.storageId && j.script === script);
   return usable.find((j) => j.resolution === "720p") ?? usable[0] ?? null;
 }
 

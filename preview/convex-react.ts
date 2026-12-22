@@ -12,6 +12,7 @@ export function useQuery(ref: any, args: unknown) {
   const [state, set] = useState<{ value?: unknown; key?: string }>({});
   const key = getFunctionName(ref) + JSON.stringify(args);
   useEffect(() => {
+    if (args === "skip") return;
     let live = true;
     let last = "";
     const tick = async () => {

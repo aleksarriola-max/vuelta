@@ -26,9 +26,12 @@ export const overview = query({
       for (const variant of VARIANTS)
         for (const lang of LANGS) {
           const script = topic.scripts[variant][lang];
-          const mine = jobs.filter((j) => j.topicId === topic.id && j.variant === variant && j.lang === lang && j.script === script);
-          const video = (r: string) => mine.find((j) => j.kind === "video" && j.resolution === r)?.state ?? null;
-          slots.push({ topicId: topic.id, topic: topic.name.en, variant, lang, script, audio: mine.find((j) => j.kind === "audio")?.state ?? null, video540: video("540p"), video720: video("720p") });
+          const mine = jobs.filter((j) => j.topicId === topic.id && j.variant === variant && j.lang === lang && j.script === script && !j.retiredAt);
+          const video = async (r: string) => {
+            const j = mine.find((x) => x.kind === "video" && x.resolution === r);
+            return j ? { id: j._id, state: j.state, approved: !!j.approvedAt, url: j.storageId ? await ctx.storage.getUrl(j.storageId) : null } : null;
+          };
+          slots.push({ topicId: topic.id, topic: topic.name.en, variant, lang, script, audio: mine.find((j) => j.kind === "audio")?.state ?? null, video540: await video("540p"), video720: await video("720p") });
         }
     return {
       generationOn: process.env.HEDRA_GENERATION === "on",
@@ -41,7 +44,7 @@ export const overview = query({
       slots,
       jobs: jobs.slice(0, 40).map((j) => ({
         id: j._id, label: j.label, kind: j.kind, resolution: j.resolution ?? null, state: j.state, estimateMicros: j.estimateMicros,
-        costMicros: j.costMicros ?? null, costSource: j.costSource ?? null, etaAt: j.etaAt ?? null, submittedAt: j.submittedAt ?? null,
+        retired: !!j.retiredAt, costMicros: j.costMicros ?? null, costSource: j.costSource ?? null, etaAt: j.etaAt ?? null, submittedAt: j.submittedAt ?? null,
         webhookAt: j.webhookAt ?? null, readyAt: j.readyAt ?? null, durationMs: j.durationMs ?? null, error: j.error ?? null,
       })),
     };
@@ -55,6 +58,43 @@ export const setVoices = mutation({
     const row = await ctx.db.query("settings").first();
     if (row) await ctx.db.patch(row._id, voices);
     else await ctx.db.insert("settings", voices);
+  },
+});
+
+/** Someone on the team watched this clip from start to end. */
+export const approve = mutation({
+  args: { adminKey, id: v.id("jobs"), approved: v.boolean() },
+  handler: async (ctx, args) => {
+    requireAdmin(args.adminKey);
+    const job = await ctx.db.get(args.id);
+    if (job?.kind !== "video" || job.state !== "ready" || job.retiredAt) return fail("NOT_A_FINISHED_VIDEO");
+    await ctx.db.patch(job._id, { approvedAt: args.approved ? Date.now() : undefined });
+  },
+});
+
+/**
+ * Sets finished work aside so it can be made again. Making it again costs
+ * money and goes through the same limit; this step alone buys nothing.
+ */
+export const retire = mutation({
+  args: { adminKey, what: v.union(v.literal("portrait"), v.literal("video"), v.literal("voice")), id: v.optional(v.id("jobs")) },
+  handler: async (ctx, args) => {
+    requireAdmin(args.adminKey);
+    const now = Date.now();
+    if (args.what === "portrait") {
+      const ready = await ctx.db.query("jobs").withIndex("by_slot", (q) => q.eq("kind", "portrait")).collect();
+      for (const j of ready) if (j.state === "ready" && !j.retiredAt) await ctx.db.patch(j._id, { retiredAt: now });
+      return;
+    }
+    const job = args.id ? await ctx.db.get(args.id) : null;
+    if (job?.kind !== "video" || job.state !== "ready") return fail("NOT_A_FINISHED_VIDEO");
+    if (args.what === "video") return void (await ctx.db.patch(job._id, { retiredAt: now }));
+    // A new voice makes every video that used the old one wrong.
+    for (const kind of ["audio", "video"] as const) {
+      const rows = await ctx.db.query("jobs").withIndex("by_slot", (q) => q.eq("kind", kind).eq("topicId", job.topicId).eq("variant", job.variant).eq("lang", job.lang)).collect();
+      if (rows.some((j) => j.state !== "ready" && j.state !== "failed")) return fail("WAIT_FOR_RUNNING_JOBS");
+      for (const j of rows) if (j.state === "ready" && !j.retiredAt) await ctx.db.patch(j._id, { retiredAt: now });
+    }
   },
 });
 

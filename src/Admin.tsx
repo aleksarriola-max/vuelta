@@ -39,6 +39,8 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
   const makePortrait = useAction(api.admin.makePortrait);
   const resend = useAction(api.admin.resend);
   const discard = useMutation(api.admin.discard);
+  const approve = useMutation(api.admin.approve);
+  const retire = useMutation(api.admin.retire);
   const setVoices = useMutation(api.admin.setVoices);
   const createTest = useMutation(api.boards.createTest);
   const [info, setInfo] = useState<Awaited<ReturnType<typeof inspect>> | null>(null);
@@ -62,7 +64,7 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
   };
   const all = (lang: "en" | "es", resolution: Resolution) => attempt(`${lang.toUpperCase()} at ${resolution}`, async () => {
     const field = resolution === "540p" ? "video540" : "video720";
-    for (const s of o.slots.filter((x) => x.lang === lang && x[field] !== "ready")) {
+    for (const s of o.slots.filter((x) => x.lang === lang && x[field]?.state !== "ready")) {
       const r = await makeClip({ adminKey, topicId: s.topicId, variant: s.variant, lang, resolution });
       if (r.outcome === "refused" || r.outcome === "over_limit") return r;
     }
@@ -92,7 +94,10 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
       <section>
         <h2>2. Presenter and voices</h2>
         {o.portraitUrl && <img className="portrait" src={o.portraitUrl} alt="Fictional presenter" />}
-        <button className="ghost" disabled={busy} onClick={() => void attempt("Portrait", () => makePortrait({ adminKey }))}>{o.portraitUrl ? "Check portrait" : "Generate the portrait"}</button>
+        <button className="ghost" disabled={busy} onClick={() => {
+          if (o.portraitUrl && !confirm("Make a new presenter? It costs money again, and clips already made keep the old face.")) return;
+          void attempt("Portrait", async () => { if (o.portraitUrl) await retire({ adminKey, what: "portrait" }); return await makePortrait({ adminKey }); });
+        }}>{o.portraitUrl ? "Make a different presenter" : "Generate the portrait"}</button>
         {(["voiceEn", "voiceEs"] as const).map((f) => (
           <label key={f}>{f === "voiceEn" ? "English voice" : "Spanish voice"}
             {info ? (
@@ -109,7 +114,7 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
 
       <section>
         <h2>3. Clips</h2>
-        <p>Read every script before generating. Start with one clip.</p>
+        <p>Read every script before generating. Start with one clip. Patients only see a clip after you watch it and press “Show to patients”.</p>
         <div className="row-actions">
           {(["en", "es"] as const).flatMap((l) => (["540p", "720p"] as const).map((r) => <button key={l + r} className="ghost small" disabled={busy} onClick={() => void all(l, r)}>All {l.toUpperCase()} at {r}</button>))}
         </div>
@@ -119,8 +124,21 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
             <tr key={s.topicId + s.variant + s.lang}>
               <td>{s.topic}<br />{s.variant === "main" ? "first" : "second"}, {s.lang}</td><td>{s.script}</td><td>{s.audio ?? "none"}</td>
               {(["540p", "720p"] as const).map((r) => {
-                const state = r === "540p" ? s.video540 : s.video720;
-                return <td key={r}>{state && state !== "failed" ? state : <button className="ghost small" disabled={busy} onClick={() => void attempt(`${s.topic} ${r}`, () => makeClip({ adminKey, topicId: s.topicId, variant: s.variant, lang: s.lang, resolution: r }))}>{state === "failed" ? "Try again" : "Make"}</button>}</td>;
+                const v = r === "540p" ? s.video540 : s.video720;
+                const make = () => makeClip({ adminKey, topicId: s.topicId, variant: s.variant, lang: s.lang, resolution: r });
+                const redo = (what: "video" | "voice") => {
+                  if (!confirm(`Make this ${what} again? It costs money again.`)) return;
+                  void attempt(`Remake ${s.topic}`, async () => { await retire({ adminKey, what, id: v!.id }); return await make(); });
+                };
+                if (v?.state === "ready") return (
+                  <td key={r}><div className="thumb">
+                    {v.url && <video src={v.url} controls preload="metadata" />}
+                    <button className={v.approved ? "ghost small" : "primary small"} disabled={busy} onClick={() => void attempt(v.approved ? "Hidden from patients" : "Shown to patients", () => approve({ adminKey, id: v.id, approved: !v.approved }))}>{v.approved ? "Hide from patients" : "Show to patients"}</button>
+                    <button className="ghost small" disabled={busy} onClick={() => redo("video")}>Remake video</button>
+                    <button className="ghost small" disabled={busy} onClick={() => redo("voice")}>Remake voice too</button>
+                  </div></td>
+                );
+                return <td key={r}>{v && v.state !== "failed" ? v.state : <button className="ghost small" disabled={busy} onClick={() => void attempt(`${s.topic} ${r}`, make)}>{v ? "Try again" : "Make"}</button>}</td>;
               })}
             </tr>
           ))}</tbody>
@@ -134,7 +152,7 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
           <tbody>{o.jobs.map((j) => (
             <tr key={j.id}>
               <td>{j.label} {j.resolution}</td>
-              <td>{j.state}{j.error && <><br /><small>{j.error}</small></>}
+              <td>{j.state}{j.retired && ", replaced"}{j.error && <><br /><small>{j.error}</small></>}
                 {j.state === "uncertain" && <div className="row-actions">
                   <button className="ghost small" disabled={busy} onClick={() => void attempt("Resend", () => resend({ adminKey, id: j.id }))}>Resend safely</button>
                   <button className="ghost small" disabled={busy} onClick={() => void attempt("Discard", () => discard({ adminKey, id: j.id, wasCharged: true }))}>Discard, count as spent</button>

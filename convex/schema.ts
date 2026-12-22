@@ -81,6 +81,8 @@ export default defineSchema({
     error: v.optional(v.string()),
     storageId: v.optional(v.id("_storage")),
     durationMs: v.optional(v.number()),
+    approvedAt: v.optional(v.number()), // a person watched it; only then can patients see it
+    retiredAt: v.optional(v.number()), // replaced on purpose, so the cache ignores it
   })
     .index("by_cacheKey", ["cacheKey"])
     .index("by_state", ["state"])

@@ -39,6 +39,9 @@ test("two misses ask for a person, not a third video", async () => {
   await reply(patientToken, false);
   expect(await statuses(boardToken)).toEqual(["call", "pending", "pending"]);
   expect((await read(patientToken)).step!.topicIndex).toBe(1);
+  const { missed } = (await t.query(api.boards.get, { boardToken }))!.patients[0];
+  expect(missed.map((m) => [m.topicId, m.attempt])).toEqual([["dry", 1], ["dry", 2]]);
+  expect(missed[0].point.en).toContain("24 to 48 hours");
   await t.mutation(api.boards.markCalled, { boardToken, patientToken });
   expect((await t.query(api.boards.get, { boardToken }))!.patients[0].calledAt).toBeTypeOf("number");
 });

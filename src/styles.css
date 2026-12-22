@@ -15,6 +15,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: 0.6; }
 :focus-visible { outline: 3px solid var(--thread); outline-offset: 3px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .fine { font-size: 0.95rem; color: var(--soft); }
 .lead { font-size: 1.25rem; line-height: 1.45; }
 .notice { padding: 2rem; }
@@ -119,6 +120,13 @@ button:disabled { cursor: default; opacity: 0.6; }
 .topics .is-understood, .topics .is-recovered { background: #2b6b5d; }
 .topics .is-reteaching, .topics .is-call { background: #f3a283; color: var(--ink); }
 .score { font-weight: 600; }
+.missed { display: grid; gap: 0.6rem; animation: enter 0.4s ease-out; }
+.missed h4 { margin: 0; font-size: 1.1rem; }
+.missed dl { display: grid; grid-template-columns: auto 1fr; gap: 0.15rem 0.9rem; font-size: 1rem; background: #0d2b26; border-radius: 10px; padding: 0.75rem 0.9rem; }
+.missed dt { color: var(--mint); }
+.dot { display: block; font-size: 0.9rem; color: var(--alert); }
+.thumb { display: grid; gap: 0.4rem; width: 11rem; }
+.thumb video { width: 100%; aspect-ratio: 1; border-radius: 8px; background: #000; }
 .row-actions { display: flex; gap: 0.6rem; flex-wrap: wrap; }
 .row-actions:empty { display: none; }
 .board .primary { background: #fff; color: var(--scrub); }

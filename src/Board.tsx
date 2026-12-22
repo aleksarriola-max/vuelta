@@ -51,6 +51,19 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
               ))}
             </ol>
             <p className="score">{t.score(p.statuses.filter((s) => s === "understood").length, p.statuses.filter(ok).length)}</p>
+            {p.missed.length > 0 && (
+              <div className="missed">
+                <h4>{needsCall ? t.callAbout : t.missedTitle}</h4>
+                {/* For a call, only the topics that were missed twice. */}
+                {p.missed.filter((m) => !needsCall || p.statuses[board.topics.findIndex((x) => x.id === m.topicId)] === "call").map((m) => (
+                  <dl key={m.topicId + m.attempt}>
+                    <dt>{t.asked}</dt><dd>{m.prompt[lang]}</dd>
+                    <dt>{t.said}</dt><dd>{m.said[lang]}</dd>
+                    <dt>{t.point}</dt><dd><b>{m.point[lang]}</b></dd>
+                  </dl>
+                ))}
+              </div>
+            )}
             <div className="row-actions">
               {needsCall && <button className="primary small" onClick={() => attempt(markCalled({ boardToken: token, patientToken: p.token }))}>{t.markCalled}</button>}
               {p.token !== activePatient && (

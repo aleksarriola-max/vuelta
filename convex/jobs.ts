@@ -20,7 +20,7 @@ export const findLive = internalQuery({
   args: { cacheKey: v.string() },
   handler: async (ctx, a) => {
     const rows = await ctx.db.query("jobs").withIndex("by_cacheKey", (q) => q.eq("cacheKey", a.cacheKey)).order("desc").take(20);
-    return rows.find((r) => r.state !== "failed") ?? null;
+    return rows.find((r) => r.state !== "failed" && !r.retiredAt) ?? null;
   },
 });
 
@@ -56,7 +56,7 @@ export const reserve = internalMutation({
   },
   handler: async (ctx, args) => {
     const rows = await ctx.db.query("jobs").withIndex("by_cacheKey", (q) => q.eq("cacheKey", args.cacheKey)).collect();
-    const live = rows.find((r) => r.state !== "failed");
+    const live = rows.find((r) => r.state !== "failed" && !r.retiredAt);
     if (live) return { outcome: "exists" as const, id: live._id };
     if (!Number.isFinite(args.estimateMicros) || args.estimateMicros < 0) throw new Error("Bad estimate");
     const budget = await budgetRow(ctx);

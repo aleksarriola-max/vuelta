@@ -10,12 +10,14 @@ Built for [Build Break](https://buildbreak.sh), week 2.
 
 Open the live app and press **Try the demo**. No account. Press **See what happens after a wrong answer** to see the part that matters.
 
+![Split screen: the nurse sees what the patient missed and what to talk about](docs/demo.png)
+
 ## The loop
 
 1. The patient watches a short clip about one idea.
 2. They answer a question about a situation, not about the wording of the clip.
 3. If they miss it, that part opens on the nurse's board, a second clip explains the idea another way, and a new question follows.
-4. If they miss that too, the board says **Needs a call**. A person takes over; there is no third video.
+4. If they miss that too, the board says **Needs a call**. A person takes over, with the questions, the answers and the key points in front of them. There is no third video.
 
 The idea is borrowed from [teach-back](https://www.ahrq.gov/patient-safety/reports/engage/teachback.html). Real teach-back asks patients to explain in their own words; we use questions, so we don't claim to implement it. A [2026 pilot trial](https://periop.jmir.org/2026/1/e89277) with health care workers found that avatar videos felt clearer than a handout but did not raise knowledge scores, which is why the checking step exists.
 
@@ -30,7 +32,9 @@ The idea is borrowed from [teach-back](https://www.ahrq.gov/patient-safety/repor
 | Copy the file into Convex storage before Hedra's 48 hours run out | `convex/pipeline.ts` (`check`) |
 | Send every answer to the nurse's board as it happens | `convex/patient.ts`, `convex/boards.ts` |
 
-A clip is shown only if its words match today's script exactly. If a script changes, old videos stop showing and the patient reads the new words until a new video exists.
+Nobody sees a generated clip until a person on the team has watched and approved it. A clip is also shown only if its words match today's script exactly. If a script changes, old videos stop showing and the patient reads the new words until a new video exists.
+
+Our requests are checked at compile time against the types in Hedra's own SDK, `@hedra/sdk`.
 
 ## Run it
 

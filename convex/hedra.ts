@@ -1,3 +1,5 @@
+import type { Hedra } from "@hedra/sdk"; // types only
+
 /** Thin client for the Hedra v3 API: https://www.hedra.com/docs */
 const BASE = "https://api.hedra.com/v3";
 
@@ -11,14 +13,9 @@ export const VIDEO_MICROS_PER_SECOND = { "540p": 25_000, "720p": 50_000 } as con
 export type HedraError = { code: string; message: string; retryable: boolean };
 export type HedraReply<T> = { ok: true; data: T } | { ok: false; status: number; error: HedraError };
 
-export type SubmitReply = { job_id: string; status: string; estimated_completion_at?: string | null };
-export type StatusReply = { status: string; estimated_completion_at?: string | null };
-export type JobReply = {
-  status: string;
-  cost?: number | null;
-  error?: { code: string; message: string } | null;
-  outputs?: { status?: string; url?: string | null; content_type?: string | null; duration_ms?: number | null; error?: { code: string } | null }[];
-};
+export type SubmitReply = Pick<Hedra.SubmitResponse, "job_id" | "status" | "estimated_completion_at">;
+export type StatusReply = Pick<Hedra.StatusResponse, "status" | "estimated_completion_at">;
+export type JobReply = Pick<Hedra.ResultResponse, "status" | "cost" | "error" | "outputs">;
 
 function authHeader() {
   const key = process.env.HEDRA_API_KEY;
