@@ -13,6 +13,12 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 <sub>Recorded from the local preview. The presenter is an illustrated stand-in that speaks with the browser's voice, because no Hedra video has been generated yet.</sub>
 
+## A world of felt and yarn
+
+![The nurse and the patient, joined by one thread](docs/home.png)
+
+Understanding is sewn. Each patient has a band with three cuts. An idea they understand is stitched shut in violet, or in gold if it took a second explanation. One that needs a person stays open. Every scene is built by code in Blender, with no downloaded models: [how it's made](blender/README.md).
+
 ## It listens, even when the words come out wrong
 
 Patients answer out loud, in their own words. People who are nervous, have an accent, speak fast or mix two languages are exactly the ones a discharge sheet fails, so one rule comes first: **not hearing someone well is never counted as that person not understanding.**
