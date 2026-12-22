@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-22T07:46:33Z
+- **Last updated:** 2026-12-22T17:57:36Z
 
 ## Partner evidence
 
@@ -67,3 +67,10 @@ nurse, emergencies stop the questions, and patients' text is deleted after a day
 first run on unseen sentences got 29 of 40 as intended and accepted none of 15
 dangerous answers; we fixed the rest. We wrote those sentences ourselves, and no
 real voices have been scored yet (`convex/voice/`, `src/Talk.tsx`, `eval/LISTENING.md`).
+
+### 2026-12-22 - 63e7ccf
+Rebuilt every animation as a felt and yarn world, made by code in Blender. A needle
+sews each idea the patient understands, violet the first time and gold after a second
+explanation. The nurse is a puppet whose mouth follows the words, beside three animated
+scenes, and the home page is one looping film. People who ask for less motion get still
+frames (`blender/`, `src/Suture.tsx`, `src/Puppet.tsx`, `src/Scene.tsx`).
