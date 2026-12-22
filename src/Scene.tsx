@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useStill } from "./felt";
+import { art, useStill } from "./felt";
 
 /**
  * The first night at home, sewn in felt: the ward on the left, the patient on
@@ -14,7 +14,7 @@ export function Scene({ pause, play }: { pause: string; play: string }) {
     let url = "";
     let gone = false;
     // Safari only streams from servers that answer in ranges, so hand it the whole small file.
-    fetch("/felt/hero.mp4")
+    fetch(art("hero.mp4"))
       .then((r) => (r.ok ? r.blob() : Promise.reject(new Error("no film"))))
       .then((b) => {
         if (gone || !ref.current) return;
@@ -32,7 +32,7 @@ export function Scene({ pause, play }: { pause: string; play: string }) {
     <div className="scene">
       <video
         ref={ref}
-        poster="/felt/hero.webp"
+        poster={art("hero.webp")}
         width={1600}
         height={622}
         muted

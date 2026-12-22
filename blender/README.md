@@ -18,4 +18,4 @@ blender -b -P blender/hero.py -- --out frames/hero
 python blender/pack.py frames
 ```
 
-Add `--save scene.blend` to keep the last frame as a file you can open. `pip install bpy` works instead of a Blender install.
+After packing, raise `ART` in `src/felt.ts` so browsers fetch the new files. Add `--save scene.blend` to keep the last frame as a file you can open. `pip install bpy` works instead of a Blender install.
