@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-22T20:43:17Z
+- **Last updated:** 2026-12-22T21:21:36Z
 
 ## Partner evidence
 
@@ -81,3 +81,11 @@ with a threaded needle in her bun. She explains, listens, doesn't scold and cele
 and the app says she isn't a real nurse. The studio can use her portrait as the Hedra
 avatar without buying one. No Hedra job has run yet (`blender/nurse.py`,
 `src/Puppet.tsx`, `convex/admin.ts`).
+
+### 2026-12-22 - 55ae0d3
+The first screen now is the demo: pick an answer and watch it get sewn or left open.
+Thread runs under the exact words that decided each answer (`convex/voice/evidence.ts`).
+Looking for the right words would accept 9 of 33 dangerous sentences in our exam; the
+rules accept none (`eval/baseline.ts`). AssemblyAI is written in as Alma's ear and voice
+and tested against a fake; it hasn't run against the live service yet
+(`convex/voice/speech.ts`, `src/ear.ts`).
