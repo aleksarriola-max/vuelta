@@ -22,25 +22,25 @@
 
 ## Log
 
-### 2026-12-22 - 4b38b48
+### 2026-12-22 - ed81277
 Built the loop: watch, answer, second explanation, new question, or a call from a
 person. Added the Hedra pipeline with price estimates, an $8 limit reserved in one
 transaction, idempotent submits, signed webhooks and copies into Convex storage
 (`convex/patient.ts`, `convex/pipeline.ts`, `convex/jobs.ts`).
 
-### 2026-12-22 - 00deca0
+### 2026-12-22 - 92ccd87
 Added the split-screen demo, the patient's phone, the nurse's board and the team's
 studio in English and Spanish. A local preview runs the real functions with a fake
 Hedra (`src/Home.tsx`, `src/Patient.tsx`, `src/Admin.tsx`, `preview/server.mjs`).
 
-### 2026-12-22 - 08b2e5c
+### 2026-12-22 - 16ede3d
 A generated clip now stays hidden until someone on the team watches and approves
 it, and can be remade within the same spend limit. When a patient needs a call, the
 nurse sees each question, the answer given and the key point. Requests are checked
 against the types in Hedra's SDK (`convex/admin.ts`, `convex/boards.ts`,
 `convex/pipeline.ts`).
 
-### 2026-12-22 - 6cbc912
+### 2026-12-22 - 9fa360b
 Turned the demo into a full site. A crew of agents drafts each script, nine
 guardrails in plain code stop unsafe wording, and a person approves the exact
 words, which are then sealed. Visitors can plant mistakes or write their own. The
