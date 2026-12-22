@@ -35,6 +35,7 @@ En `/#/admin`, pulsa **Get prices and voices**. No cuesta nada. Si el total cabe
 
 1. Lee los 12 guiones de la tabla. Se cambian en `convex/content.ts`.
 2. Escucha y guarda una voz por idioma.
+2b. **Lo que hace única a la app:** en *A nurse's own voice*, sube un minuto de grabación de una persona real que haya dicho que sí (tú o tu compañero). Un cuarto silencioso, una sola voz, hablando natural. Alma hablará con esa voz en los dos idiomas, y ya no hace falta elegir voces. Escucha un clip en el idioma que esa persona **no** habla antes de hacer los demás: si no se parece a ella, usa una voz de la lista.
 3. Pulsa **Use Alma, our own character (free)**. No generes otro retrato: ese botón sí cuesta.
 4. Genera **un solo clip** a 540p. Revisa labios, voz, tiempo y costo final.
 5. Míralo en la tabla y pulsa **Show to patients**. Hasta entonces nadie más lo ve. Si salió mal: **Remake video**, o **Remake voice too** si falla la voz. Rehacer cuesta de nuevo.

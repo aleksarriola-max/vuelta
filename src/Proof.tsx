@@ -7,6 +7,7 @@ import { checkDraft } from "../convex/crew/guards";
 import { UI, type Lang } from "./i18n";
 import { Marked } from "./marks";
 import { SITE } from "./siteText";
+import { Versus } from "./Versus";
 
 const dollars = (micros: number) => `$${(micros / 1e6).toFixed(micros < 10_000 ? 4 : 2)}`;
 const span = (ms: number) => {
@@ -27,6 +28,7 @@ export function ProofPage({ lang }: { lang: Lang }) {
         <h1>{t.title}</h1>
         <p className="lead">{t.intro}</p>
       </header>
+      <Versus lang={lang} />
       <section>
         <h2>{t.examTitle}</h2>
         <div className="exam">
@@ -178,6 +180,7 @@ function Evidence({ lang }: { lang: Lang }) {
   const t = UI[lang];
   const test = useQuery(api.results.publicTest, {});
   const job = useQuery(api.results.publicJob, {});
+  const bench = useQuery(api.results.hedraBench, {});
   const pct = (n: number) => `${Math.round((n / test!.topics) * 100)}%`;
   return (
     <div className="evidence">
@@ -242,6 +245,25 @@ function Evidence({ lang }: { lang: Lang }) {
             <dt>{t.jobRows.saved}</dt>
             <dd>{t.after(span(job.readyAt - job.submittedAt))}</dd>
           </dl>
+        )}
+        {!!bench?.made && (
+          <>
+            <h3>{t.benchTitle(bench.made)}</h3>
+            <dl className="job">
+              <dt>{t.bench.median}</dt>
+              <dd>{span(bench.medianMs!)}</dd>
+              <dt>{t.bench.p90}</dt>
+              <dd>{span(bench.p90Ms!)}</dd>
+              {bench.microsPerSecond !== null && (
+                <>
+                  <dt>{t.bench.cost}</dt>
+                  <dd>{dollars(bench.microsPerSecond)}</dd>
+                </>
+              )}
+              <dt>{t.bench.failed}</dt>
+              <dd>{bench.failed}</dd>
+            </dl>
+          </>
         )}
       </section>
     </div>

@@ -50,6 +50,13 @@ export function fakeHedra(options: { price?: number } = {}) {
     }
     if (path.endsWith("/status")) return json({ status: state.jobStatus });
     if (path.startsWith("/jobs/")) {
+      const model = state.submits.find((s) => state.byKey.get(s.key!) === path.slice(6))?.model;
+      if (model === "elevenlabs-voice-clone" && state.jobStatus === "COMPLETED")
+        return json({
+          status: "COMPLETED",
+          cost: state.cost,
+          outputs: [{ status: "COMPLETED", voice_id: "voice_nurse", url: null }],
+        });
       return json({
         status: state.jobStatus,
         cost: state.cost,
