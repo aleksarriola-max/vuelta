@@ -5,7 +5,9 @@
 
 **Understood, before the first night home.** Vuelta turns approved discharge instructions into short [Hedra](https://www.hedra.com) avatar clips, asks what the patient would do, and explains again whatever they missed. The nurse sees it live on a [Convex](https://www.convex.dev) board.
 
-Built for [Build Break](https://buildbreak.sh), week 2 · **[Judge's guide: 3 minutes](JUDGE.md)**
+Built for [Build Break](https://buildbreak.sh), week 2
+
+**[Open Vuelta](https://rare-lion-544.convex.site)** · **[Try the demo](https://rare-lion-544.convex.site/#/demo)** · **[Watch the agents](https://rare-lion-544.convex.site/#/crew)** · **[Judge's guide: 3 minutes](JUDGE.md)**
 
 ![A patient misses a question, gets a second explanation, and the nurse sees it. Then the crew stops an unsafe draft.](docs/demo.gif)
 

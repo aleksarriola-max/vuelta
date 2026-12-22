@@ -1,11 +1,11 @@
 # Judge's guide
 
-Three minutes, no account. Links below are pages of the site; to run it on your machine, `npm install && npm run preview:local` and open http://localhost:5199.
+Three minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-lion-544.convex.site)**. To run it on your machine instead, `npm install && npm run preview:local` and open http://localhost:5199.
 
-1. **Fail as a patient** (`#/demo`, 90 seconds). Press *I'm ready for the question*, then *See what happens after a wrong answer*. Watch the nurse's board on the left. You get a different explanation and a new question. Miss that one too and the board tells the nurse what to talk about.
-2. **Sabotage the crew** (`#/crew`, 45 seconds). Leave the mistake on *Turn urgent advice into reassurance* and press *Run the crew*. The verifier stops the draft, the writer tries again, and the decision is yours. Approve it, then change one character and watch the seal break.
-3. **Attack the guardrails** (`#/guardrails`, 30 seconds). Write anything. Then press *One that gets through*: it's a real gap, and we'd rather show you.
-4. **Check the numbers** (`#/proof`, 15 seconds). The exam runs in your browser.
+1. **Fail as a patient** ([open](https://rare-lion-544.convex.site/#/demo), 90 seconds). Press *I'm ready for the question*, then *See what happens after a wrong answer*. Watch the nurse's board on the left. You get a different explanation and a new question. Miss that one too and the board tells the nurse what to talk about.
+2. **Sabotage the crew** ([open](https://rare-lion-544.convex.site/#/crew), 45 seconds). Leave the mistake on *Turn urgent advice into reassurance* and press *Run the crew*. The verifier stops the draft, the writer tries again, and the decision is yours. Approve it, then change one character and watch the seal break.
+3. **Attack the guardrails** ([open](https://rare-lion-544.convex.site/#/guardrails), 30 seconds). Write anything. Then press *One that gets through*: it's a real gap, and we'd rather show you.
+4. **Check the numbers** ([open](https://rare-lion-544.convex.site/#/proof), 15 seconds). The exam runs in your browser.
 
 ## Questions you might have
 

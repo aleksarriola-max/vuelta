@@ -9,16 +9,9 @@ npm run preview:local
 
 Abre http://localhost:5199. El estudio está en `/#/admin`, con la clave `preview-admin-key`. Hedra está simulado: no se gasta nada.
 
-## 2. Convex
+## 2. Convex: hecho
 
-```bash
-npx convex login
-npx convex dev --once
-npm run typecheck && npm test
-npm run deploy
-```
-
-`convex dev` regenera `convex/_generated`; guarda ese cambio en git. `deploy` muestra la URL pública. Ábrela en una ventana de incógnito: la demo ya funciona, con dibujo en lugar de video.
+El sitio está en https://rare-lion-544.convex.site. Cada push a `main` que pasa las pruebas se publica solo.
 
 ## 3. Claves, solo en producción
 
@@ -52,16 +45,12 @@ En `/#/admin`, pulsa **Get prices and voices**. No cuesta nada. Si el total cabe
 
 Si un job dice **uncertain**, Hedra no respondió. `Resend safely` no cobra dos veces.
 
-## 6. Publicación automática
-
-En el panel de Convex, crea una "Production deploy key". En GitHub: Settings, Secrets and variables, Actions, New repository secret, con el nombre `CONVEX_DEPLOY_KEY`. Desde entonces cada push a `main` que pase las pruebas publica el sitio. La clave la pegas tú en GitHub, no en un chat.
-
-## 7. Prueba con personas (26 dic)
+## 6. Prueba con personas (26 dic)
 
 En el estudio, **Create a test link**. Envíalo a 5–10 conocidos. No pide nombres. El resultado aparece solo en la portada.
 
-## 8. Entrega (27 dic)
+## 7. Entrega (27 dic)
 
-- Actualiza `hackathon.md` con la skill `/buildbreak`: agrega la URL y el repo.
+- Actualiza `hackathon.md` con la skill `/buildbreak`: agrega el trabajo nuevo.
 - Prueba la URL en otro teléfono.
 - Entrega en buildbreak.sh/submit y publica en X o LinkedIn, etiquetando a @convex y a Hedra.
