@@ -5,3 +5,4 @@ dist
 !.env.example
 .convex
 *.local
+__pycache__/

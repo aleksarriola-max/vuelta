@@ -1,0 +1,34 @@
+"""Packs rendered frames into what the site loads: sheets of frames, and one
+short film for the home page.   python blender/pack.py FRAMES_DIR"""
+import glob, os, subprocess, sys
+from PIL import Image
+
+src = sys.argv[1]
+out = os.path.join(os.path.dirname(__file__), "..", "public", "felt")
+os.makedirs(out, exist_ok=True)
+
+
+def sheet(name, cols, size, quality, crop=None):
+    files = sorted(glob.glob(f"{src}/{name}/{name}_*.png"))
+    if not files:
+        return print("missing", name)
+    rows = -(-len(files) // cols)
+    first = Image.open(files[0])
+    im = Image.new(first.mode, (cols * size[0], rows * size[1]))
+    for i, f in enumerate(files):
+        fr = Image.open(f)
+        im.paste(fr.crop(crop).resize(size, Image.LANCZOS) if crop else fr.resize(size, Image.LANCZOS), (i % cols * size[0], i // cols * size[1]))
+    p = f"{out}/{name}.webp"
+    im.save(p, quality=quality, method=6, alpha_quality=80)
+    print(name, len(files), im.size, os.path.getsize(p) // 1024, "KB")
+
+
+sheet("suture", 4, (840, 182), 62)
+sheet("nurse", 10, (440, 440), 74)
+for scene in ("dry", "signs", "call"):
+    sheet(scene, 6, (640, 480), 76)
+hero = sorted(glob.glob(f"{src}/hero/hero_*.png"))
+if hero:
+    Image.open(hero[0]).save(f"{out}/hero.webp", quality=84, method=6)
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "12", "-i", f"{src}/hero/hero_%03d.png", "-c:v", "libx264", "-preset", "veryslow", "-crf", "21", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", "-movflags", "+faststart", "-an", f"{out}/hero.mp4"], check=True)
+    print("hero", os.path.getsize(f"{out}/hero.mp4") // 1024, "KB")

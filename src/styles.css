@@ -198,46 +198,15 @@ button:disabled {
   color: #fff;
 }
 
-/* the suture */
+/* the suture: a felt band, rendered in Blender */
 .suture {
-  display: block;
+  display: flex;
   width: 100%;
-  height: auto;
-  overflow: visible;
+  aspect-ratio: 1200 / 260;
+  filter: drop-shadow(0 3px 5px #0c201c40);
 }
-.suture .cut {
-  fill: var(--rule);
-  stroke: var(--soft);
-  stroke-width: 1.5;
-  transition: d 0.7s ease;
-}
-.suture .is-reteaching .cut,
-.suture .is-call .cut {
-  fill: #e2683f;
-  stroke: var(--alert);
-}
-.suture .thread {
-  fill: none;
-  stroke: var(--thread);
-  stroke-width: 4;
-  stroke-linecap: round;
-}
-.suture .fresh {
-  stroke-dasharray: 1;
-  animation: sew 0.7s ease-out both;
-}
-.suture .is-understood .cut,
-.suture .is-recovered .cut {
-  stroke: var(--good);
-  stroke-width: 2.5;
-}
-@keyframes sew {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
+.suture i {
+  flex: 1;
 }
 
 /* home */
@@ -287,26 +256,27 @@ h2,
   color: var(--mint);
 }
 .scene {
-  display: block;
-  width: 100%;
-  height: clamp(230px, 38vw, 560px);
+  position: relative;
   margin-top: clamp(1rem, 3vw, 2rem);
 }
-.thread-line {
-  animation: travel 2.4s linear infinite;
+.scene video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1600 / 622;
 }
-@keyframes travel {
-  to {
-    stroke-dashoffset: -58;
-  }
-}
-.star {
-  animation: twinkle 4s ease-in-out infinite;
-}
-@keyframes twinkle {
-  50% {
-    opacity: 0.25;
-  }
+.scene button {
+  position: absolute;
+  right: 0.8rem;
+  bottom: 0.8rem;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: #fff;
 }
 .loop,
 .rule {
@@ -384,52 +354,6 @@ h2,
   outline-color: #fff;
 }
 
-.gap {
-  animation: heal 6s infinite;
-  transform-origin: 380px 292px;
-}
-@keyframes heal {
-  0%,
-  42% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-  50%,
-  92% {
-    transform: scaleY(0.05);
-    opacity: 0;
-  }
-  100% {
-    transform: scaleY(1);
-    opacity: 1;
-  }
-}
-.sewn {
-  opacity: 0;
-  animation: sewn 6s infinite;
-}
-@keyframes sewn {
-  0%,
-  46% {
-    opacity: 0;
-  }
-  54%,
-  92% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-.steam {
-  animation: steam 3.5s ease-in-out infinite;
-}
-@keyframes steam {
-  50% {
-    transform: translateY(-6px);
-    opacity: 0.15;
-  }
-}
 .lost {
   padding: clamp(3rem, 8vw, 7rem) clamp(1rem, 4vw, 3rem);
   background: var(--paper);
@@ -1014,119 +938,31 @@ code {
   overflow: hidden;
   background: #d3e6de;
 }
-.stage > svg {
-  display: block;
-  width: 100%;
-  height: 100%;
+.set,
+.puppet {
+  position: absolute;
+  background-repeat: no-repeat;
+  transition: transform 0.6s cubic-bezier(0.3, 1.3, 0.5, 1);
 }
-.stage text {
-  font:
-    800 14px "Atkinson Hyperlegible Next",
-    sans-serif;
-  fill: #fff;
+.set {
+  inset: 0;
+  transform-origin: 18% 62%;
 }
-.figure {
-  transform: translateX(62px);
-  transition: transform 0.6s;
+.puppet {
+  right: -7%;
+  bottom: -2%;
+  width: 62%;
+  aspect-ratio: 1;
+  transform-origin: 100% 100%;
+  filter: drop-shadow(-6px 4px 10px #1f463c55);
 }
-.second .figure {
-  transform: translate(140px, 74px) scale(0.76);
+.second .set {
+  transform: scale(1.18);
 }
-.second .prop {
-  transform: translate(2px, -30px) scale(1.42);
-}
-.sway {
-  animation: sway 5s ease-in-out infinite;
-  transform-origin: 200px 320px;
-}
-@keyframes sway {
-  50% {
-    transform: rotate(1.1deg) translateY(1.5px);
-  }
-}
-.nod {
-  animation: nod 3.3s ease-in-out infinite;
-  transform-origin: 200px 210px;
-}
-@keyframes nod {
-  30% {
-    transform: rotate(-1.6deg);
-  }
-  65% {
-    transform: rotate(1.4deg) translateY(1px);
-  }
-}
-.eyes {
-  animation: blink 4.3s infinite;
-  transform-origin: 200px 146px;
-}
-@keyframes blink {
-  0%,
-  94%,
-  100% {
-    transform: scaleY(1);
-  }
-  97% {
-    transform: scaleY(0.08);
-  }
-}
-.drops {
-  animation: drip 1.6s infinite linear;
-}
-@keyframes drip {
-  0% {
-    transform: translateY(-6px);
-    opacity: 0;
-  }
-  40% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(20px);
-    opacity: 0;
-  }
-}
-.strike {
-  stroke-dasharray: 1;
-  animation: sew 0.6s 0.8s both;
-}
-.flare {
-  animation: flare 1.8s ease-in-out infinite;
-  transform-origin: 76px 112px;
-}
-@keyframes flare {
-  50% {
-    transform: scale(1.18);
-    opacity: 0.8;
-  }
-}
-.ring {
-  animation: ring 1.5s infinite;
-  transform-origin: 76px 96px;
-}
-@keyframes ring {
-  0%,
-  45%,
-  100% {
-    transform: rotate(0);
-  }
-  8%,
-  24%,
-  40% {
-    transform: rotate(7deg);
-  }
-  16%,
-  32% {
-    transform: rotate(-7deg);
-  }
-}
-.waves {
-  animation: twinkle 1.5s infinite;
+.second .puppet {
+  transform: scale(0.82);
 }
 .stage-controls {
-  position: absolute;
-  left: 0.6rem;
-  bottom: 0.8rem;
   display: flex;
   gap: 0.4rem;
 }
@@ -1237,6 +1073,36 @@ code {
 .talk form {
   display: grid;
   gap: 0.7rem;
+}
+.says,
+.verdict {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.6rem;
+  align-items: end;
+}
+.verdict {
+  align-items: center;
+  justify-self: stretch;
+}
+.verdict h2 {
+  margin: 0;
+}
+.face {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #b9dccf;
+  flex: none;
+}
+.face i {
+  position: absolute;
+  width: 124px;
+  aspect-ratio: 1;
+  left: -27px;
+  top: -1px;
 }
 .nurse-says {
   position: relative;
@@ -1523,7 +1389,7 @@ code {
   font-size: 0.95rem;
 }
 .crowded .suture {
-  max-height: 44px;
+  width: min(100%, 340px);
 }
 .patient-row.needs-call {
   background: #0d2b26;
@@ -1746,9 +1612,6 @@ td {
   .controls select {
     width: 100%;
   }
-  .scene {
-    height: auto;
-  }
   .phone {
     border: 0;
     border-radius: 16px;
@@ -1883,4 +1746,25 @@ main {
   color: #fff;
   margin: 0;
   font-size: 1.05rem;
+}
+
+@media (min-width: 1000px) {
+  .hero-copy {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    column-gap: clamp(2rem, 5vw, 5rem);
+    align-items: end;
+    max-width: none;
+  }
+  .hero-copy h1 {
+    grid-row: span 2;
+    margin-bottom: 0;
+  }
+  .hero-copy .cta {
+    margin-top: 1rem;
+    align-self: start;
+  }
+  .hero-copy .lead {
+    margin-bottom: 0;
+  }
 }

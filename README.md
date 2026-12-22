@@ -88,7 +88,7 @@ Realtime board and crew trail, an evening shift of pretend patients answering on
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data and a fake Hedra: no account, no keys
-npm test                # 54 tests
+npm test                # 56 tests
 npm run eval            # the guardrail and listening exams
 ```
 
@@ -100,6 +100,7 @@ For a real deployment, create a Convex project, then `npx convex dev` and `npm r
 | `convex/voice/` | The ear, what each answer must contain, every default line |
 | `convex/` | Patients, boards, Hedra pipeline, spend limit |
 | `src/` | The site |
+| `blender/` | The felt world: every animation, built by code in Blender |
 | `eval/` | The exam and its report |
 | `preview/` | The offline preview |
 

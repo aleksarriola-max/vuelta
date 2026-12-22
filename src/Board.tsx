@@ -112,7 +112,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
               <h3>{p.name}</h3>
               <p className="doing">{doing(p)}</p>
             </div>
-            <Suture statuses={p.statuses} label={score} />
+            <Suture statuses={p.statuses} label={score} quiet={crowded && !needsCall} />
             {open && !(crowded && !mine) && (
               <ol className="topics">
                 {board.topics.map((topic, i) => (

@@ -1,4 +1,4 @@
-import type { Lang } from "./i18n";
+import { UI, type Lang } from "./i18n";
 import { Scene } from "./Scene";
 import { SITE } from "./siteText";
 
@@ -20,7 +20,7 @@ export function Home({ lang }: { lang: Lang }) {
             <p>{t.hint}</p>
           </div>
         </div>
-        <Scene />
+        <Scene pause={UI[lang].pause} play={UI[lang].play} />
       </section>
       <section className="loop">
         <h2>{t.loopTitle}</h2>

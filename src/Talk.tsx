@@ -5,6 +5,7 @@ import { LINES } from "../convex/voice/lines";
 import { disagree } from "../convex/voice/understand";
 import { UI, type Lang } from "./i18n";
 import { errorText } from "./Patient";
+import { Face } from "./Puppet";
 import { SAMPLES } from "./samples";
 import { useListener } from "./useListener";
 import { speak } from "./voice";
@@ -82,10 +83,12 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
     else setTyping(true);
   };
 
+  const line = ear.state === "denied" ? t.denied : ear.state === "offline" ? t.offline : nurse.text;
   if (ear.state === "listening" || (ear.state === "quiet" && ear.live)) {
     return (
       <div className="talk">
         <div className="hearing" role="status">
+          <Face />
           <i />
           <i />
           <i />
@@ -108,7 +111,10 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   if (options) {
     return (
       <div className="talk" ref={heard} tabIndex={-1}>
-        <p className="nurse-says">{pair ? LINES.which[lang] : LINES.readBack[lang]}</p>
+        <div className="says">
+          <Face text={pair ? LINES.which[lang] : LINES.readBack[lang]} />
+          <p className="nurse-says">{pair ? LINES.which[lang] : LINES.readBack[lang]}</p>
+        </div>
         {pair ? (
           pair.map((p) => (
             <button key={p} className="heard-option" disabled={busy} onClick={() => void send(p, true)}>
@@ -148,9 +154,12 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   }
   return (
     <div className="talk">
-      <p className={`nurse-says ${nurse.tone}`} role="status">
-        {ear.state === "denied" ? t.denied : ear.state === "offline" ? t.offline : nurse.text}
-      </p>
+      <div className="says">
+        <Face text={line} />
+        <p className={`nurse-says ${nurse.tone}`} role="status">
+          {line}
+        </p>
+      </div>
       {canHear && !typing && (
         <button className="mic" onClick={() => void ear.start()} disabled={busy}>
           <svg viewBox="0 0 48 48" width="40" height="40" aria-hidden="true">

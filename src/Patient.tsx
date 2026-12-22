@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Clip } from "./Clip";
 import { UI, type Lang, type Strings } from "./i18n";
+import { Face } from "./Puppet";
 import { Suture } from "./Suture";
 import { AskNurse, Talk, type Settled } from "./Talk";
 
@@ -87,9 +88,12 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
     const toPerson = !reply.correct && reply.next !== "reteach";
     body = (
       <>
-        <h2 ref={heading} tabIndex={-1} className={reply.correct ? "good" : "miss"}>
-          {reply.correct ? t.right : toPerson ? t.wrongSecond : t.wrongFirst}
-        </h2>
+        <div className="verdict">
+          <Face mood={reply.correct ? "wide" : "rest"} text={reply.why} />
+          <h2 ref={heading} tabIndex={-1} className={reply.correct ? "good" : "miss"}>
+            {reply.correct ? t.right : toPerson ? t.wrongSecond : t.wrongFirst}
+          </h2>
+        </div>
         <p className={`picked ${reply.correct ? "good" : "miss"}`}>
           {shown.own ? `“${shown.picked}”` : shown.picked}
         </p>
