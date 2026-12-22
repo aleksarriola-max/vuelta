@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-22T07:20:12Z
+- **Last updated:** 2026-12-22T07:46:33Z
 
 ## Partner evidence
 
@@ -58,3 +58,12 @@ Hedra video exists. Added an evening shift of pretend patients that answer on th
 Convex scheduler, a live feed, exact marks on the words a guardrail stops, and an
 exam you can read case by case (`src/Presenter.tsx`, `convex/boards.ts`,
 `src/marks.tsx`, `src/Proof.tsx`).
+
+### 2026-12-22 - f786e1e
+Patients now answer out loud in their own words. Plain code repairs fast speech,
+stutters, spelling by ear and mixed languages, reads back what it heard, and never
+counts a bad hearing as a wrong answer. Questions the sheet can't answer go to the
+nurse, emergencies stop the questions, and patients' text is deleted after a day. The
+first run on unseen sentences got 29 of 40 as intended and accepted none of 15
+dangerous answers; we fixed the rest. We wrote those sentences ourselves, and no
+real voices have been scored yet (`convex/voice/`, `src/Talk.tsx`, `eval/LISTENING.md`).
