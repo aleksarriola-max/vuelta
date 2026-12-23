@@ -314,3 +314,28 @@ def ease(x):
 def render(path):
     bpy.context.scene.render.filepath = path
     bpy.ops.render.render(write_still=True)
+
+
+def empty(loc, scale=1.0, rot=0.0):
+    e = bpy.data.objects.new("e", None)
+    e.location, e.scale, e.rotation_euler = loc, (scale,) * 3, (0, 0, rot)
+    bpy.context.collection.objects.link(e)
+    return e
+
+
+def slab(x0, x1, y0, y1, z0, z1, mat, puff=0.05, parent=None):
+    """A padded block."""
+    v = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
+    ob = mesh("slab", v, [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], mat)
+    ob.parent = parent
+    m = ob.modifiers.new("b", "BEVEL")
+    m.width, m.segments = min(puff * 1.3, 0.45 * min(x1 - x0, y1 - y0, z1 - z0)), 5
+    return ob
+
+
+def dashes(p0, p1, n, mat, r=0.016):
+    for i in range(n):
+        a, b = (i + 0.15) / n, (i + 0.7) / n
+        q = [Vector(p0).lerp(Vector(p1), k) for k in (a, (a + b) / 2, b)]
+        q[1].y -= 0.03
+        strand([tuple(v) for v in q], r, mat)

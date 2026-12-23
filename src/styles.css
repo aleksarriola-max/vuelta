@@ -1881,16 +1881,6 @@ main {
   font-size: 1.05rem;
 }
 
-@media (min-width: 1000px) {
-  .hero-copy {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    column-gap: clamp(2rem, 5vw, 5rem);
-    align-items: center;
-    max-width: none;
-  }
-}
-
 /* thread under the words that counted */
 .sewn mark {
   background: none;
@@ -1914,10 +1904,10 @@ main {
 .sewn.second mark.good {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23c98a00' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
-.board .sewn.second mark.good {
+.on-dark .sewn.second mark.good {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23f2c14e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
-.board .sewn mark.good {
+.on-dark .sewn mark.good {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23a99fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 @keyframes stitch {
@@ -1929,83 +1919,6 @@ main {
     clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.4em), 100% calc(100% - 0.4em), 100% 100%, 0 100%);
   }
 }
-.try {
-  background: #fbfdfc;
-  color: var(--ink);
-  border-radius: 22px;
-  padding: clamp(1rem, 2vw, 1.5rem);
-  margin-top: 1.5rem;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 0.8rem;
-}
-.try .nurse-says {
-  margin: 0;
-}
-.try-cut {
-  overflow: hidden;
-}
-.try-said {
-  margin: 0;
-  font-size: 1.25rem;
-  min-height: 2.9em;
-  line-height: 1.55;
-  overflow-wrap: anywhere;
-}
-.try-result {
-  margin: 0;
-  min-height: 3em;
-}
-.try-said .waiting {
-  color: var(--soft, #4c6b63);
-}
-.try form {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.4rem;
-}
-.try form label {
-  font-weight: 600;
-}
-.try form div {
-  display: flex;
-  gap: 0.5rem;
-}
-.try form input {
-  flex: 1;
-  min-width: 0;
-  min-height: 48px;
-}
-.try-ideas {
-  margin: 0;
-  line-height: 1.3;
-}
-.try .link {
-  background: none;
-  border: 0;
-  text-align: left;
-  padding: 0.4rem 0;
-  margin-right: 0.7rem;
-  color: var(--thread);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
-  cursor: pointer;
-}
-@media (min-width: 1000px) {
-  .try {
-    margin-top: 0;
-    min-height: 37rem;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sewn mark {
-    animation: none;
-  }
-}
-
 /* The comparison with simpler methods */
 .versus h3 {
   margin-top: 2rem;
@@ -2161,10 +2074,6 @@ main {
   .hero-copy > div {
     display: contents;
   }
-  .hero-copy .try {
-    order: 1;
-    margin-top: 1.1rem;
-  }
   .hero-copy .cta {
     order: 2;
   }
@@ -2187,16 +2096,285 @@ main {
   .hero h1 {
     font-size: 2.3rem;
   }
-  .try .says {
-    gap: 0.5rem;
+}
+
+/* The first screen: the scene is the page */
+.over-hero {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 6;
+  background: none;
+}
+.opening {
+  --alma: min(50svh, 30rem);
+  --band: min(100%, 38rem, 78svh);
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: min(100svh, 62rem);
+  background: #123a36;
+  color: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
+}
+.opening-street {
+  position: absolute;
+  inset: 0 0 9rem;
+  z-index: -2;
+}
+.opening-street img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 69% 40%;
+}
+.opening-street::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(48% 62% at 12% 24%, #10332f 45%, #10332f00);
+}
+.opening-street .on {
+  opacity: 0;
+  transition: opacity 1.4s 0.9s;
+}
+.opening.lit .opening-street .on {
+  opacity: 1;
+}
+.opening-words {
+  grid-area: 1 / 1;
+  padding: clamp(4.4rem, 11svh, 7rem) 0 0 clamp(1rem, 4vw, 3rem);
+}
+.opening h1 {
+  font-size: clamp(2.4rem, min(4.8vw, 7.6svh), 5rem);
+  letter-spacing: -0.045em;
+  line-height: 0.95;
+  max-width: 12ch;
+  margin: 0;
+  text-shadow: 0 2px 18px #0a2521a0;
+}
+.opening .lead {
+  max-width: 34ch;
+  margin: 0.7rem 0 0;
+  color: #e3f1eb;
+  text-shadow: 0 1px 10px #0a2521;
+}
+.opening-says {
+  grid-area: 2 / 1;
+  align-self: end;
+  justify-self: end;
+  position: relative;
+  z-index: 3;
+  max-width: 27rem;
+  margin: 1rem 0 1.3rem 1rem;
+  padding: 0.7rem 1.1rem;
+  border-radius: 20px;
+  background: #fffdf4;
+  color: var(--ink);
+  font-size: 1.08rem;
+  font-weight: 650;
+  line-height: 1.3;
+  animation: say 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.opening-says::after {
+  content: "";
+  position: absolute;
+  right: -1.5rem;
+  top: 1.1rem;
+  border: 0.8rem solid transparent;
+  border-left-color: #fffdf4;
+}
+@keyframes say {
+  from {
+    transform: scale(0.85);
+    opacity: 0;
   }
-  .try .face {
-    width: 60px;
-    height: 60px;
+}
+.opening-alma {
+  grid-area: 1 / 2 / 3;
+  align-self: end;
+  position: relative;
+  z-index: 1;
+  width: var(--alma);
+  margin: 3.4rem 0 -2.9rem calc(38% - var(--alma) / 2);
+}
+.opening-alma .face.big {
+  width: 100%;
+  display: block;
+}
+.opening-band {
+  grid-area: 3 / 1 / 4 / 3;
+  position: relative;
+  z-index: 2;
+  width: var(--band);
+  margin: 0 0 -1.4rem calc(69% + var(--alma) * 0.42 - var(--band));
+}
+.desk {
+  grid-area: 4 / 1 / 5 / 3;
+  position: relative;
+  z-index: 1;
+  background: #0b2521;
+  padding: 1.8rem clamp(1rem, 4vw, 3rem) 0.5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 0.5rem clamp(1.5rem, 4vw, 4rem);
+}
+.desk p {
+  margin: 0;
+}
+.desk-said {
+  font-family: "Bricolage Grotesque Variable", sans-serif;
+  font-size: clamp(1.35rem, 2.2vw, 1.85rem);
+  line-height: 1.45;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.desk-said .waiting {
+  color: var(--mint);
+}
+.desk-verdict {
+  padding-top: 0.45rem;
+  min-height: 2.9em;
+  color: #d5e8e0;
+}
+.desk-verdict b {
+  color: #fff;
+}
+.desk form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  align-content: start;
+}
+.desk label {
+  font-weight: 650;
+}
+.desk form div {
+  display: flex;
+  gap: 0.5rem;
+}
+.desk input {
+  flex: 1;
+  min-width: 0;
+  min-height: 52px;
+  background: #fffdf4;
+  color: var(--ink);
+}
+.desk .primary {
+  background: #f2c14e;
+  color: #1c1503;
+}
+.desk .primary:hover {
+  background: #ffd56b;
+}
+.desk .link {
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 0.35rem 0;
+  margin-right: 0.8rem;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+.desk :focus-visible {
+  outline-color: #fff;
+}
+.go {
+  background: #0b2521;
+  color: var(--mint);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.2rem;
+  padding: 0.6rem clamp(1rem, 4vw, 3rem) 2.2rem;
+}
+.go p {
+  margin: 0;
+}
+.go .primary {
+  background: #fff;
+  color: var(--scrub);
+  text-decoration: none;
+}
+.go + .scene {
+  margin-top: 0;
+}
+@media (max-width: 760px) {
+  .opening {
+    --alma: 13.5rem;
+    min-height: 100svh;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto auto auto auto;
   }
-  .try .nurse-says {
-    padding: 0.7rem 0.8rem;
+  .over-hero nav {
+    order: 3;
+    width: 100%;
+    margin: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .opening-words {
+    padding: 6.6rem 1rem 0;
+  }
+  .opening .lead {
     font-size: 1.05rem;
-    line-height: 1.35;
+    margin-top: 0.7rem;
+  }
+  .opening-says {
+    grid-area: 2 / 1;
+    justify-self: stretch;
+    max-width: none;
+    margin: 1rem 1rem 0;
+    font-size: 1.05rem;
+  }
+  .opening-says::after {
+    right: 30%;
+    top: 100%;
+    border-color: #fffdf4 transparent transparent;
+  }
+  .opening-alma {
+    grid-area: 3 / 1;
+    margin: 0.3rem 0 -1.9rem calc(66% - var(--alma) / 2);
+  }
+  .opening-band {
+    grid-area: 4 / 1;
+    width: 108%;
+    margin: 0 -4% -0.8rem;
+  }
+  .opening-street {
+    inset: 13rem 0 9rem;
+  }
+  .opening-street::after {
+    background: linear-gradient(#123a36, #123a3600 30%);
+  }
+  .opening .lead {
+    display: none;
+  }
+  .desk form {
+    order: -1;
+  }
+  .desk-said {
+    font-size: 1.25rem;
+  }
+  .desk {
+    grid-area: 5 / 1;
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 1.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-says {
+    animation: none;
+  }
+  .opening-street .on {
+    transition: none;
   }
 }
