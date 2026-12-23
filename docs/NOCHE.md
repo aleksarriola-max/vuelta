@@ -32,5 +32,6 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 - Al filmar apareció un error: el botón "Hablamos, ya quedó claro" no se leía al pasar el mouse. Arreglado.
 - Un letrero del video decía "cualquier idioma". Son dos. Corregido antes de publicar.
 - Aleks aprobó las cuatro frases nuevas de Alma.
+- En el sitio real, un navegador que ya había visto el video seguía mostrando el viejo hasta por 4 horas. El enlace ahora lleva versión (`?v=2`); hay que subirla cada vez que cambie el video.
 
 ## Para que Aleks revise
