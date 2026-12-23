@@ -189,3 +189,8 @@ Four new sets of trick answers about who to call, each committed before the rule
 8 of 12 and 8 of 14 got through the first time (`eval/who.ts`, `convex/voice/who.ts`). The hourly deletion could
 miss old words on a busy day and erasing a big board left rows; both fixed with tests. Each phone has its own limit
 now, and the app says when the internet is gone (`src/Safety.tsx`).
+
+### 2026-12-23 - ready to submit, not submitted
+A README half as long that says first what isn't real yet, a judge's guide with three steps that matter, every form
+field ready to copy (`docs/SUBMISSION.md`) and new pictures of today's app (`scripts/shots.py`). Walking the guide
+showed that the first screen let you skip the second explanation after a miss; now there is one button.

@@ -22,7 +22,7 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 | 2 | 01:45 | Investigación: qué dice la evidencia, quién más hace esto, qué entregaron hoy los rivales | Cifras con fuente en el README; ideas ordenadas por valor | Hecho |
 | 3 | 03:15 | Auditoría como jurado cansado: cada página, teléfono y compu, sin instrucciones | Lista de fallas y sus arreglos | Hecho |
 | 4 | 04:45 | Auditoría técnica: abuso, límites, sin conexión, lentitud, accesibilidad | Hallazgos arreglados, con prueba | Hecho |
-| 5 | 06:15 | Entrega: README más corto, texto del formulario, guía para jueces | Alguien ajeno la lee en 2 minutos | |
+| 5 | 06:15 | Entrega: README más corto, texto del formulario, guía para jueces | Alguien ajeno la lee en 2 minutos | Hecho |
 | 6 | 07:45 | Repaso final en el sitio real y reporte de la mañana | Reporte escrito para Aleks | |
 
 ## Bitácora
@@ -79,6 +79,16 @@ Recorrí todas las páginas en teléfono y compu, en español en una y en inglé
 - axe: solo marca el menú sobre la foto de fondo, y es falsa alarma: debajo hay verde oscuro. Todo se alcanza con el teclado.
 
 **Queda igual a propósito:** los tableros de demo (sin palabras) no se borran solos. Es una decisión tuya.
+
+### Ronda 5, 06:15
+- README: de 202 líneas a unas 105. Empieza por lo que hace, dice arriba qué no es real todavía y también dónde falla Alma.
+- `JUDGE.md`: tres pasos que importan y seis para quien tenga más tiempo.
+- [`docs/SUBMISSION.md`](SUBMISSION.md): cada campo del formulario, listo para copiar.
+- **Lo más urgente:** el formulario pide Convex **y al menos un partner**. Hoy ninguno funciona de verdad en el sitio. Falta la clave de AssemblyAI o un clip de Hedra.
+- El resumen que teníamos decía "Hedra avatars explain". No es cierto todavía. Cambiado.
+- El video solo se puede entregar como enlace de YouTube, Vimeo, Loom o Drive. Hay que subirlo.
+- Capturas nuevas de la app de hoy. `scripts/shots.py` las vuelve a tomar.
+- **Error encontrado al probar la guía:** en la portada, después de fallar, se podía volver a contestar la misma pregunta y pasar sin la segunda explicación. Ahora solo hay un botón: "Escucharlo de otra forma".
 
 ## Para que Aleks revise
 

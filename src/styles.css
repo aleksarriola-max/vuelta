@@ -3704,3 +3704,16 @@ main {
     transform: translateY(-0.6rem);
   }
 }
+/* As tall as the box it stands in for, so nothing jumps. */
+.desk-next {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: 6.6rem;
+}
+.desk-next .primary {
+  min-height: 3.2rem;
+  padding-inline: 1.6rem;
+  background: #f0bd4b;
+  color: #1c1503;
+}

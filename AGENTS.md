@@ -21,7 +21,7 @@ The current goal is VUELTA_GOAL.md. Work from its table, in order.
 - Medical wording lives only in `convex/content.ts` and `convex/care/` (`guides.ts`, `checks.ts`). Check every change against the page named in the plan, and ask the owner to approve it. No medicine names to take, no doses.
 - A question about a medicine never gets an answer from us, not even from the library. A person answers it.
 - The library (`convex/care/library.ts`) shows MedlinePlus's own words and link. Never rewrite them, and never call them the nurse's advice.
-- An empty promise ("maybe", "if I remember", "after dinner") is asked about, never counted as a miss (`convex/voice/promise.ts`). `FIRST_PROMISE` and `FIRST_AGAIN` in `eval/promise.ts` are never edited.
+- An empty promise ("maybe", "if I remember", "after dinner") is asked about, never counted as a miss (`convex/voice/promise.ts`). `FIRST_PROMISE` and `FIRST_AGAIN` in `eval/promise.ts`, and every `FIRST_WHO` in `eval/who.ts`, are never edited.
 - A new idea in a listening rule needs its name in both languages in `src/ideas.ts`. A test checks it.
 - `FIRST_CARE` in `eval/care.ts` is never edited. New answers get a new set.
 - Patients see a clip only after a person approves it in the studio. Never approve one yourself.

@@ -130,8 +130,16 @@ export function Stage({ lang, title, lead, short }: Words) {
     answer("", 2);
     setMine("");
     setExplaining(!heard);
-    if (heard) box.current?.focus();
   };
+  // After a miss there is one thing to do: hear it another way, then get the new question.
+  const goOn = !auto && (explaining || (!!outcome && attempt === 1 && status === "reteaching"));
+  const onward = useRef<HTMLButtonElement>(null);
+  const waited = useRef(false);
+  useEffect(() => {
+    if (goOn) onward.current?.focus({ preventScroll: true });
+    else if (waited.current && !auto) box.current?.focus({ preventScroll: true });
+    waited.current = goOn;
+  }, [goOn, explaining]);
   const asked = explaining ? round.reteach[lang] : round.ask[attempt - 1];
   const name = GUIDES.find((g) => g.id === plan)!.name[lang];
   return (
@@ -188,58 +196,58 @@ export function Stage({ lang, title, lead, short }: Words) {
             )}
           </p>
         </div>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            if (mine.trim()) answer(mine);
-            else box.current?.focus();
-          }}
-        >
-          <label htmlFor="opening-mine">{t.yours}</label>
-          <div>
-            <input
-              id="opening-mine"
-              ref={box}
-              value={mine}
-              maxLength={300}
-              autoComplete="off"
-              onFocus={() => setAuto(false)}
-              onChange={(e) => setMine(e.target.value)}
-            />
-            <button className="primary">{t.send}</button>
-          </div>
-          <p>
-            {explaining && !auto ? (
-              <button type="button" className="link" onClick={next}>
-                {t.next}
-              </button>
-            ) : outcome && !auto && attempt === 1 && status === "reteaching" ? (
-              <button type="button" className="link" onClick={next}>
-                {t.another}
-              </button>
-            ) : good && !auto ? (
-              <a className="link" href={`#/demo/${plan}`}>
-                {t.rest}
-              </a>
-            ) : (
-              <>
-                {t.or}{" "}
-                <button type="button" className="link" onClick={() => answer(sample.own)}>
-                  {round.topicId === "dry" && attempt === 1 ? t.mixedLabel : t.ownLabel}
-                </button>{" "}
-                {round.topicId === "dry" ? (
-                  <button type="button" className="link" onClick={() => answer(round.main[lang], 1)}>
-                    {t.parrotLabel}
-                  </button>
-                ) : (
-                  <button type="button" className="link" onClick={() => answer(sample.wrong)}>
-                    {t.wrongLabel}
-                  </button>
-                )}
-              </>
-            )}
+        {goOn ? (
+          <p className="desk-next">
+            <button type="button" className="primary" ref={onward} onClick={next}>
+              {explaining ? t.next : t.another}
+            </button>
           </p>
-        </form>
+        ) : (
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (mine.trim()) answer(mine);
+              else box.current?.focus();
+            }}
+          >
+            <label htmlFor="opening-mine">{t.yours}</label>
+            <div>
+              <input
+                id="opening-mine"
+                ref={box}
+                value={mine}
+                maxLength={300}
+                autoComplete="off"
+                onFocus={() => setAuto(false)}
+                onChange={(e) => setMine(e.target.value)}
+              />
+              <button className="primary">{t.send}</button>
+            </div>
+            <p>
+              {good && !auto ? (
+                <a className="link" href={`#/demo/${plan}`}>
+                  {t.rest}
+                </a>
+              ) : (
+                <>
+                  {t.or}{" "}
+                  <button type="button" className="link" onClick={() => answer(sample.own)}>
+                    {round.topicId === "dry" && attempt === 1 ? t.mixedLabel : t.ownLabel}
+                  </button>{" "}
+                  {round.topicId === "dry" ? (
+                    <button type="button" className="link" onClick={() => answer(round.main[lang], 1)}>
+                      {t.parrotLabel}
+                    </button>
+                  ) : (
+                    <button type="button" className="link" onClick={() => answer(sample.wrong)}>
+                      {t.wrongLabel}
+                    </button>
+                  )}
+                </>
+              )}
+            </p>
+          </form>
+        )}
       </div>
     </section>
   );
