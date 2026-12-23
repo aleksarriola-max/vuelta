@@ -27,14 +27,13 @@ Revisado el 23 de diciembre de 2026. Todo lo de aquí sale de la página enlazad
 
 ## Build Break, semana 2
 
-La galería tenía 21 entregas la madrugada del 23. Dos dicen usar Hedra:
+Revisado otra vez el 23 a las 9 a. m.: 23 entregas. Tres dicen usar Hedra, y el análisis completo está en [`GANAR.md`](GANAR.md).
 
-- **Toolbox Talk:** el que más se parece a Vuelta.
+- **[First Day](https://github.com/StephenSook/first-day):** el rival más fuerte. Su página dice que hizo 65 trabajos en Hedra por $8.18, con 31 clips. Los clips son de un personaje dibujado; su voz es de AssemblyAI.
+- **Toolbox Talk:** el que más se parece a Vuelta en la idea.
 - **[Cutroom](https://github.com/aliiqbal24/cutroom):** calcula cuánto costaría un video en Hedra. Su README dice que no manda trabajos.
 
-[Stampede](https://github.com/Chinteyley/stampede) también tiene Hedra en su código (entrevistas en video), pero no está en la galería de esta semana. Puede entrar después.
-
-**Qué significa:** el premio de Hedra sigue abierto. Un solo clip real de Alma pesaría más que cualquier función nueva.
+**Qué significa:** el premio de Hedra ya tiene un rival serio. Un clip cualquiera no basta. Lo que no vi en ninguno es una persona real hablando con su propia voz en un idioma que no sabe.
 
 ## Ideas, por valor
 

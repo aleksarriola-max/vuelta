@@ -125,6 +125,8 @@ Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
 
 ## Estado y siguiente paso
 
+**La meta de aquí al 15 de enero está en [`docs/GANAR.md`](docs/GANAR.md).** La misma app puede entrar en más de una semana.
+
 **23 dic, 9 a. m.:** el hilo entre paciente, familia, enfermera y doctor está publicado y probado en el sitio real (`docs/HILO.md`). Falta que Aleks apruebe sus frases, que el video lo enseñe y que lo use gente de verdad.
 
 | # | Resultado | Cómo se comprueba | Estado |

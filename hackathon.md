@@ -2,7 +2,7 @@
 
 - **Project:** Vuelta
 - **Event:** Build Break
-- **What it does:** Explains stitches care in short clips, listens to the patient explain it back in their own words, explains again what was missed, and shows it live to the nurse.
+- **What it does:** Explains discharge care for twelve reasons to go home, listens to the patient say it back in their own words, explains another way what was missed, and shows it live to the nurse. Days later, one link joins the patient, the family, the nurse and the doctor.
 - **Live app:** https://rare-lion-544.convex.site
 - **Repo:** https://github.com/aleksarriola-max/vuelta
 - **Frontend:** Convex static hosting
@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, elevenlabs-voice-clone, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-23T01:37:37Z
+- **Last updated:** 2026-12-23T14:10:00Z
 
 ## Partner evidence
 
