@@ -113,7 +113,7 @@ Without AssemblyAI, nobody can answer Alma out loud on most phones, and she has 
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data: no account, no keys
-npm test                # 142 tests
+npm test                # 143 tests
 npm run eval            # every exam above
 ```
 

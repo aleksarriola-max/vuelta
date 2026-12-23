@@ -74,6 +74,24 @@ Notas nuestras, con guía. No predicen premios.
 
 Convex: real 3, distintivo 2, presión 3, quiebre 3, medición 3, devuelto 2, visible 2. La prueba y los comentarios para su equipo están en [`load/README.md`](../load/README.md). Todavía no se les ha mandado nada.
 
+## Abogado del diablo, 23 de diciembre en la noche
+
+**La promesa:** Alma sabe si entendiste. **No aguantó.**
+
+> Una paciente contesta «no la reviento, nomás le saco el agüita». Alma la felicita, cose la herida y la enfermera ve «Entendido».
+
+| Ataque | Frente | Etiqueta | Salida |
+|---|---|---|---|
+| «No, pero…» y «sí, y además…»: 64 de 86 respuestas peligrosas aceptadas | A | Comprobado | Arreglado y volteado: ahora Alma pregunta «¿Y qué harías exactamente?» y la enfermera lee las dos respuestas (`eval/INSTEAD.md`) |
+| «Cerveza no, gracias» se marcaba como error | A | Comprobado | Arreglado |
+| Un juez que corre Vuelta en su computadora: se caía al contestar | A | Comprobado | Arreglado, y se revisa solo en cada cambio (`npm run check:preview`) |
+| La bitácora ponía a Hedra como socio y no a AssemblyAI | C | Comprobado | Arreglado |
+| La enfermera aprueba sin leer porque sale verde | B | Suposición | Falta verlo con una enfermera |
+
+**Lo que aguantó:** los avisos de urgencia, repetir el video, y las 142 respuestas buenas de los doce planes.
+
+**Lo que haría cambiar de opinión:** respuestas de personas reales. Todas estas frases las escribió una IA.
+
 ## Lo que se intentó romper
 
 | Intento | Resultado |
