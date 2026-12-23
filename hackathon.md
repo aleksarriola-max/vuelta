@@ -121,3 +121,9 @@ front of a felt moon and asks; the visitor answers right there. A wrong answer o
 cut, a right one sews it and the lights come on down the street. The street is modeled
 and rendered by code in Blender. Added a cover made to be read at gallery size
 (`blender/stage.py`, `src/Stage.tsx`, `docs/cover.png`).
+
+### 2026-12-22 - vuelta-film
+A 72-second film, made from the real app with a simulated microphone and a close-up of the
+cut being sewn. It says on screen that no Hedra clip exists yet. The code that films, titles,
+scores and joins it is in the repo. Phones now load a third of the art they did
+(`public/vuelta-film.mp4`, `blender/film/`, `blender/pack.py`).

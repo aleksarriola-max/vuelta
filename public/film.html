@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Vuelta, the 72-second film</title>
+    <meta name="description" content="Elena goes home with stitches. Alma asks what she'll do tonight." />
+    <link rel="icon" href="/icon.svg" />
+    <style>
+      body {
+        margin: 0;
+        min-height: 100svh;
+        display: grid;
+        place-content: center;
+        gap: 20px;
+        background: #0c2725;
+        color: #e3efe6;
+        font: 17px/1.5 system-ui, sans-serif;
+      }
+      video {
+        display: block;
+        width: min(100vw, calc((100svh - 110px) * 16 / 9));
+        aspect-ratio: 16/9;
+        background: #0c2725;
+      }
+      p {
+        margin: 0;
+        padding: 0 16px;
+      }
+      a {
+        color: #f2b632;
+        font-weight: 700;
+      }
+    </style>
+  </head>
+  <body>
+    <video src="/vuelta-film.mp4" poster="/film.jpg" controls playsinline preload="metadata"></video>
+    <p>
+      The real app, filmed with a simulated microphone. Alma's Hedra clips aren't made yet.
+      <a href="/">Try it yourself</a>
+    </p>
+    <script>
+      // Safari only plays files sent in pieces, and this host sends them whole. Then it loads the file first.
+      const video = document.querySelector("video");
+      video.addEventListener(
+        "error",
+        async () => {
+          const file = await fetch("/vuelta-film.mp4");
+          if (file.ok) video.src = URL.createObjectURL(await file.blob());
+        },
+        { once: true },
+      );
+    </script>
+  </body>
+</html>

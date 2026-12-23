@@ -21,3 +21,7 @@ python blender/pack.py frames
 ```
 
 After packing, raise `ART` in `src/felt.ts` so browsers fetch the new files. Add `--save scene.blend` to keep the last frame as a file you can open. `pip install bpy` works instead of a Blender install.
+
+## The film
+
+`suture.py -- --close 1 --only 8,33,…,58` renders the full-screen stitching. `film/shoot.py` films the real app from the local preview with a simulated microphone, `film/cards.py` sets the captions, `film/sound.py` makes every sound, and `film/build.py` joins them into `public/vuelta-film.mp4`.

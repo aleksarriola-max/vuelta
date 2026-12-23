@@ -68,7 +68,7 @@ def band(gap):
         m.thickness, m.offset = 0.045, -1
         b = ob.modifiers.new("soft", "BEVEL")
         b.width, b.segments, b.limit_method = 0.010, 3, "ANGLE"
-        fuzz(ob, "#c9ede1", 9000, 0.017, 0.0008, seed=3 + side)
+        fuzz(ob, "#c9ede1", 40000 if "close" in o else 9000, 0.017, 0.00035 if "close" in o else 0.0008, seed=3 + side)
 
 
 def lining(orange):
@@ -145,13 +145,19 @@ only = [int(x) for x in o["only"].split(",")] if o["only"] else range(len(FRAMES
 os.makedirs(o["out"], exist_ok=True)
 for i in only:
     kind, t = FRAMES[i]
-    s = reset(1200, 260, o)
+    close = "close" in o  # one part, full screen, for the video
+    s = reset(1920, 1080, o, not close) if close else reset(1200, 260, o)
     gap, prog, orange = state(kind, t)
     band(gap)
     lining(orange)
     if prog is not None:
         thread(route(gap), prog, "#4a3fe0" if kind == "first" else "#f0b43c")
-    camera((1.5, -2.1, 5), (1.5, 0.0, 0), ortho=3.06)
+    if close:
+        s.world.node_tree.nodes["Background"].inputs[0].default_value = hexc("#17463e")
+        mesh("table", [(-4, -4, -0.16), (6, -4, -0.16), (6, 4, -0.16), (-4, 4, -0.16)], [(0, 1, 2, 3)], felt("#17463e", 1.2))
+        camera((0.5, -2.1, 5), (0.5, 0.0, 0), ortho=1.13)
+    else:
+        camera((1.5, -2.1, 5), (1.5, 0.0, 0), ortho=3.06)
     light((0.2, 1.8, 2.6), (1.5, 0, 0), 78, 1.0, "#fff3e2")
     light((3.4, -2.2, 2.2), (1.5, 0, 0), 22, 2.5, "#dff2ff")
     render(os.path.join(o["out"], f"suture_{i:03d}.png"))

@@ -1,14 +1,16 @@
 # Judge's guide
 
+Short on time? [Watch 72 seconds](https://rare-lion-544.convex.site/film.html).
+
 Three minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-lion-544.convex.site)**. To run it on your machine instead, `npm install && npm run preview:local` and open http://localhost:5199.
 
-0. **Stay on the first screen** (20 seconds). A wrong answer opens the cut, Alma explains it another way, and a new question closes it in gold. Then answer yourself, or press *repeating the video word for word* and see that memory isn't enough.
-0. **Hold the patient's side in your hand** (optional, 10 seconds). On the demo page, press *Use your own phone* and scan the code. What you do there moves the board on your computer.
-1. **Fail as a patient** ([open](https://rare-lion-544.convex.site/#/demo), 90 seconds). Press *I'm ready for the question* and answer out loud, however it comes out. No microphone? Press *Very fast*, *Strong accent* or *A wrong answer*. Watch the nurse's board on the left. You get a different explanation and a new question. Miss that one too and the board tells the nurse what to talk about. Finish the three parts and you get a sheet to take home, with your own right answers on it. Then press *Fill the evening shift*: seven pretend patients answer by themselves, and whoever needs a call rises to the top.
-2. **Confuse the listener** ([open](https://rare-lion-544.convex.site/#/listening), 20 seconds). Mix languages, stutter, glue words together. Watch what it repairs, and that it asks again instead of guessing.
-3. **Sabotage the crew** ([open](https://rare-lion-544.convex.site/#/crew), 45 seconds). Leave the mistake on *Turn urgent advice into reassurance* and press *Run the crew*. The verifier stops the draft, the writer tries again, and the decision is yours. Approve it, then change one character and watch the seal break.
-4. **Attack the guardrails** ([open](https://rare-lion-544.convex.site/#/guardrails), 30 seconds). Write anything. Then press *One that gets through*: it's a real gap, and we'd rather show you.
-5. **Check the numbers** ([open](https://rare-lion-544.convex.site/#/proof), 15 seconds). First, Vuelta next to two simpler methods on the same 171 answers. Then the exams, which run in your browser.
+1. **Stay on the first screen** (20 seconds). A wrong answer opens the cut, Alma explains it another way, and a new question closes it in gold. Then answer yourself, or press *repeating the video word for word* and see that memory isn't enough.
+2. **Hold the patient's side in your hand** (optional, 10 seconds). On the demo page, press *Use your own phone* and scan the code. What you do there moves the board on your computer.
+3. **Fail as a patient** ([open](https://rare-lion-544.convex.site/#/demo), 90 seconds). Press *I'm ready for the question* and answer out loud, however it comes out. No microphone? Press *Very fast*, *Strong accent* or *A wrong answer*. Watch the nurse's board on the left. You get a different explanation and a new question. Miss that one too and the board tells the nurse what to talk about. Finish the three parts and you get a sheet to take home, with your own right answers on it. Then press *Fill the evening shift*: seven pretend patients answer by themselves, and whoever needs a call rises to the top.
+4. **Confuse the listener** ([open](https://rare-lion-544.convex.site/#/listening), 20 seconds). Mix languages, stutter, glue words together. Watch what it repairs, and that it asks again instead of guessing.
+5. **Sabotage the crew** ([open](https://rare-lion-544.convex.site/#/crew), 45 seconds). Leave the mistake on *Turn urgent advice into reassurance* and press *Run the crew*. The verifier stops the draft, the writer tries again, and the decision is yours. Approve it, then change one character and watch the seal break.
+6. **Attack the guardrails** ([open](https://rare-lion-544.convex.site/#/guardrails), 30 seconds). Write anything. Then press *One that gets through*: it's a real gap, and we'd rather show you.
+7. **Check the numbers** ([open](https://rare-lion-544.convex.site/#/proof), 15 seconds). First, Vuelta next to two simpler methods on the same 171 answers. Then the exams, which run in your browser.
 
 ## Questions you might have
 

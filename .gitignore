@@ -6,3 +6,5 @@ dist
 .convex
 *.local
 __pycache__/
+film-tmp/
+frames/
