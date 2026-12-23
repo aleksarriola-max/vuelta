@@ -35,10 +35,13 @@ export function Face({
   text = "",
   mood = "warm",
   big = false,
+  beat = 0,
 }: {
   text?: string;
   mood?: Mood;
   big?: boolean;
+  /** She nods each time this grows: she is following, and it says nothing about being right. */
+  beat?: number;
 }) {
   const still = useStill();
   const [at, setAt] = useState(0);
@@ -56,7 +59,10 @@ export function Face({
       : MOUTHS.indexOf(letter && /\p{L}/u.test(letter) ? shape(letter) : "rest") * 12 +
         (still ? 0 : pose(at));
   return (
-    <span className={big ? "face big" : "face"} aria-hidden="true">
+    <span
+      className={`face ${big ? "big" : ""} ${beat ? (beat % 2 ? "nod" : "nod nod-again") : ""}`}
+      aria-hidden="true"
+    >
       <i style={frameStyle(big ? "nurse" : "face", n, 10, 8)} />
     </span>
   );

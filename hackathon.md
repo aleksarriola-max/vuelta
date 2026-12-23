@@ -206,3 +206,8 @@ still know when to call come back to the nurse's board. The patient can give a l
 goes first (`convex/home.ts`, `src/AtHome.tsx`, `src/Family.tsx`, `src/Doctor.tsx`, `src/Web.tsx`). Walking it showed
 that leaving the demo to read the shift record lost the board; now it waits. No real patient, family, nurse or doctor
 has used this yet.
+
+### 2026-12-23 - ninety seconds, and a nod
+Compared the app with what experts in other fields publish (`docs/GANAR.md`). Two changes: a path for judges that gives
+one step at a time and ends with what really ran, including how long an answer took to reach the nurse, measured in the
+visitor's browser (`src/Judge.tsx`, `src/crossing.ts`); and Alma nods while someone talks, without hinting if they are right.

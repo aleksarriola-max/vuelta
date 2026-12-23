@@ -7,6 +7,8 @@ import { Family } from "./Family";
 import { UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
 import { PhoneCode } from "./PhoneCode";
+import { boardChanged, forgetTrips } from "./crossing";
+import { JudgeCard } from "./Judge";
 import { Thread } from "./Thread";
 import { THREAD } from "./threadText";
 import { art } from "./felt";
@@ -16,7 +18,18 @@ type Demo = { boardToken: string; patientToken: string; want: string };
 let last: Demo | null = null;
 
 /** Nurse and patient side by side. Every visit gets its own board. */
-export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: string; flags?: Flag[] }) {
+export function DemoPage({
+  lang,
+  plan: asked,
+  flags,
+  judge = false,
+}: {
+  lang: Lang;
+  plan?: string;
+  flags?: Flag[];
+  /** For someone with ninety seconds: one next step at a time. */
+  judge?: boolean;
+}) {
   // Stitches is the plan the demo opens with; it needs no name.
   const plan = GUIDES.find((g) => g.id === asked && g.id !== "stitches")?.id;
   const want = `${lang} ${plan ?? ""} ${flags?.join("+") ?? ""}`;
@@ -39,6 +52,10 @@ export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: stri
   const family = home?.family;
   const me = live?.patients.find((p) => p.token === demo?.patientToken);
   const missedOnce = !!me?.missed.length;
+  const mine = me ? `${me.statuses.join()} ${me.missed.length}` : "";
+  useEffect(() => {
+    boardChanged();
+  }, [mine]);
   const tour = [
     !!me && (me.phase !== "watch" || me.topicIndex > 0 || missedOnce),
     missedOnce,
@@ -59,6 +76,7 @@ export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: stri
         last = { ...d, want };
         setDemo(last);
         setHelping(false);
+        forgetTrips();
         setTab("phone");
         setSeen("");
       }
@@ -91,7 +109,7 @@ export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: stri
       </main>
     );
   return (
-    <main className="demo" ref={room}>
+    <main className={`demo ${judge ? "judged" : ""}`} ref={room}>
       <div className="walls" aria-hidden="true">
         <i style={{ backgroundImage: `url(${art("room-ward.webp")})` }} />
         <i style={{ backgroundImage: `url(${art("room-home.webp")})` }} />
@@ -105,13 +123,21 @@ export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: stri
         }
       />
       <h1 className="sr-only">Demo</h1>
-      <ol className="tour" aria-label={t.tourLabel}>
-        {t.tour.map((text, i) => (
-          <li key={text} className={tour[i] ? "did" : i === tour.indexOf(false) ? "now" : ""}>
-            {text}
-          </li>
-        ))}
-      </ol>
+      {judge ? (
+        <JudgeCard
+          lang={lang}
+          did={tour.with(2, !!me?.statuses.some((s) => s === "recovered" || s === "call"))}
+          patients={live?.patients.length ?? 1}
+        />
+      ) : (
+        <ol className="tour" aria-label={t.tourLabel}>
+          {t.tour.map((text, i) => (
+            <li key={text} className={tour[i] ? "did" : i === tour.indexOf(false) ? "now" : ""}>
+              {text}
+            </li>
+          ))}
+        </ol>
+      )}
       <div className="tabs">
         <button aria-pressed={tab === "phone"} onClick={() => setTab("phone")}>
           {t.phoneTab}

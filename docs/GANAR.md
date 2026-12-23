@@ -65,6 +65,19 @@ Antes de publicar algo grande, se revisa desde seis lugares. Cada uno tiene una 
 | Enfermera y paciente | ¿Esto me ayuda, o me puede hacer daño? |
 | Rival | ¿Qué parte puedo copiar en una tarde? |
 
+Estas sillas ya tienen una skill propia, `cerebro-de-expertos`: doce oficios, sus fuentes gratis y cómo ponerlos al día en cada concurso.
+
+### Primera revisión, 23 de diciembre
+
+| Oficio | Lo que vio | Fuente | Qué hicimos |
+|---|---|---|---|
+| Contarlo | Un juez tenía que elegir por dónde empezar | [Jueces de hackathon](https://blog.jetbrains.com/ai/2026/06/how-to-win-a-hackathon-notes-from-the-judging-table/): un solo recorrido, unos 90 segundos | `#/judge`: un paso a la vez, y al final qué corrió |
+| Voz | Alma se quedaba igual mientras hablabas | [Guía de voz](https://picovoice.ai/guide/voice-agents/voice-ux-latency-turn-taking/): avisar solo cuando de verdad pasa algo, y nunca hablar encima | Asiente cada pocas palabras. No dice si vas bien o mal |
+| Medir la IA | Nuestras respuestas de prueba las escribimos nosotros | [Hamel Husain](https://hamel.dev/blog/posts/evals-faq/): leer fallas reales, al menos 30 | **Falta.** Solo se arregla con gente real |
+| Seguridad | El modelo nunca habla con el paciente sin pasar por código y por una persona | [OWASP 2026](https://www.helpnetsecurity.com/2026/08/06/owasp-2026-llm-top-10-released/): limitar el daño | Bien |
+| Servidor | Entradas validadas, con índices | [Convex](https://docs.convex.dev/understanding/best-practices/) | Bien. No se revisó todo |
+| IA local | La voz podría quedarse en el teléfono | Un modelo de voz pesa de 77 a 206 MB | No ahora: pesa mucho para un teléfono con mala señal |
+
 ## El plan
 
 ### Primera entrega: domingo 27
@@ -72,8 +85,8 @@ Antes de publicar algo grande, se revisa desde seis lugares. Cada uno tiene una 
 | # | Qué | Quién | Listo cuando |
 |---|---|---|---|
 | 1 | **AssemblyAI funcionando.** $50 gratis, sin tarjeta | Aleks pone la llave, Claude prueba | Alma oye una voz real en un iPhone |
-| 2 | Alma reacciona mientras hablas | Claude | Se nota que te oye antes de que termines |
-| 3 | Página para jueces: un botón, 90 segundos, y al final qué corrió de verdad | Claude | Alguien ajeno la termina solo |
+| 2 | Alma reacciona mientras hablas | Claude | **Hecho.** Falta verlo con una voz real |
+| 3 | Página para jueces: 90 segundos, y al final qué corrió de verdad | Claude | **Hecha.** Falta que alguien ajeno la termine solo |
 | 4 | Sentry para enterarnos si algo se rompe, sin mandar palabras de pacientes. Plan gratis | Aleks crea la cuenta, Claude conecta | Llega un error de prueba, sin texto del paciente |
 | 5 | De 5 a 10 personas ajenas, en voz alta | Aleks y Héctor | Se anotó dónde se atoró cada una |
 | 6 | Video nuevo con el hilo y una voz real | Claude lo hace, Aleks lo sube | Se ve sin iniciar sesión |

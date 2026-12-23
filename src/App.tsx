@@ -64,6 +64,7 @@ function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
     const s = SITE[lang];
     const names: Record<string, string> = {
       demo: s.nav.demo,
+      judge: s.nav.demo,
       care: s.nav.care,
       proof: s.nav.proof,
       listening: s.listen.title,
@@ -164,7 +165,9 @@ function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
           </button>
         </div>
       </header>
-      {page === "demo" ? (
+      {page === "judge" ? (
+        <DemoPage lang={lang} judge />
+      ) : page === "demo" ? (
         <DemoPage lang={lang} plan={token} flags={extra?.split("+").filter(isFlag)} />
       ) : page === "care" ? (
         <CarePage lang={lang} plan={token} />

@@ -4033,3 +4033,104 @@ main {
 .tabs button[aria-pressed="false"] .dot {
   color: #ffc4ae;
 }
+
+/* She follows while you talk */
+.hearing .face {
+  width: 96px;
+  height: 96px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .face.nod i {
+    animation: nod 0.55s ease-in-out;
+    transform-origin: 50% 90%;
+  }
+  .face.nod-again i {
+    animation-name: nod-again;
+  }
+  @keyframes nod {
+    35% {
+      transform: translateY(5%) rotate(1.5deg);
+    }
+    65% {
+      transform: translateY(-1.5%);
+    }
+  }
+  @keyframes nod-again {
+    35% {
+      transform: translateY(5%) rotate(-1.5deg);
+    }
+    65% {
+      transform: translateY(-1.5%);
+    }
+  }
+}
+
+/* Ninety seconds for a judge */
+.judge {
+  position: sticky;
+  top: 0.6rem;
+  z-index: 6;
+  grid-column: 1 / -1;
+  background: #f0bd4b;
+  color: #1c1503;
+  border-radius: 14px;
+  padding: 0.9rem 1.2rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.2rem 1.2rem;
+  align-items: baseline;
+  box-shadow: 0 8px 24px #0005;
+}
+.judge p {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.judge progress {
+  grid-column: 1 / -1;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
+  background: #1c150326;
+}
+.judge progress::-webkit-progress-bar {
+  background: #1c150326;
+}
+.judge progress::-webkit-progress-value {
+  background: #1c1503;
+}
+.judge progress::-moz-progress-bar {
+  background: #1c1503;
+}
+.judge.ran {
+  position: static;
+  grid-template-columns: 1fr;
+  gap: 0.7rem;
+  padding: 1.2rem 1.4rem;
+}
+.judge.ran ul {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.3rem;
+}
+.judge.ran .ghost {
+  border-color: #1c1503;
+}
+@media (max-width: 760px) {
+  .judge {
+    grid-template-columns: 1fr;
+    padding: 0.7rem 1rem;
+  }
+  .judge p {
+    font-size: 1.05rem;
+  }
+}
+.judge a {
+  text-decoration: none;
+}
+.judged h2 {
+  scroll-margin-top: 9rem;
+}

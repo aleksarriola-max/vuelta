@@ -7,7 +7,7 @@
 
 **You leave the hospital with a list. Vuelta checks that you understood it.** Alma, a wool nurse, explains your care and asks what you would do. You answer in your own words. If something isn't clear, she explains it another way. Miss it twice and your real nurse sees it live, and calls.
 
-**[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 85 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
+**[Try it in 90 seconds](https://rare-lion-544.convex.site/#/judge)** · **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 85 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
 
 ![Someone touches the doll's head and Alma asks about a knock to the head. A wrong answer opens the cut. She explains it another way and asks something new. A right answer sews the cut in gold and the lights come on down the street.](docs/demo.gif)
 

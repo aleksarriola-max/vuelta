@@ -4,6 +4,7 @@ import { api } from "../convex/_generated/api";
 import { LINES } from "../convex/voice/lines";
 import { disagree } from "../convex/voice/understand";
 import { CARE_SAMPLES } from "./careSamples";
+import { answerLeft, answerStayed } from "./crossing";
 import { UI, type Lang } from "./i18n";
 import { Library } from "./Library";
 import { errorText } from "./Patient";
@@ -74,6 +75,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
     setBusy(true);
     onSending(true);
     setError("");
+    answerLeft();
     try {
       const r = await reply({ token, topicIndex: step.topicIndex, attempt: step.attempt, text, spoken });
       setOptions(null);
@@ -88,6 +90,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
     } catch (e) {
       setError(errorText(e, UI[lang]));
     } finally {
+      answerStayed();
       onSending(false);
       setBusy(false);
     }
@@ -106,7 +109,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
     return (
       <div className="talk">
         <div className={`hearing ${ear.cloud ? "real" : ""}`} role="status" ref={ear.meter}>
-          <Face mood="listen" />
+          <Face mood="listen" beat={Math.ceil(ear.live.split(/\s+/).filter(Boolean).length / 3)} />
           <i />
           <i />
           <i />
