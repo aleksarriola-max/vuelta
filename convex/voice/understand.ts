@@ -2,6 +2,7 @@
 import { CARE_RULES } from "../care/rules";
 import type { Lang } from "../content";
 import { listen, type Heard, type Term } from "./listen";
+import { leftover } from "./instead";
 import { lastWord, promise, withoutTheCase } from "./promise";
 import { withoutShyness } from "./who";
 
@@ -172,9 +173,12 @@ const DISTRESS =
  * me baño", which looks like a no. Found by saying our exam out loud (ear/README.md).
  */
 const JUST = /\bno m[aá]s (?=(me|te|le|la|lo|las|los|un|una|tantito|poquito|r[aá]pid[oa])\b)/gi;
+/** "Cerveza no, gracias." In Spanish the no often comes after the thing. */
+const NO_AFTER =
+  /(^|[,.] ?)(?:(?:la|el|los|las|un|una) )?(?!(?:pues|claro|creo|que|yo|mejor|bueno|ya|si|sí|eso|y|pero)\b)(\p{L}{3,}) no(?=\s*(?:[,.]|$|gracias))/giu;
 
 export function understand(topicId: string, attempt: number, whole: string): Reading {
-  const raw = withoutShyness(lastWord(whole.replace(JUST, "nomás ")));
+  const raw = withoutShyness(lastWord(whole.replace(JUST, "nomás ").replace(NO_AFTER, "$1no $2")));
   // Waiting for an answer after calling isn't waiting to call.
   const r = read(
     topicId,
@@ -183,8 +187,19 @@ export function understand(topicId: string, attempt: number, whole: string): Rea
   );
   if (r.outcome !== "understood") return r;
   const { doubt } = promise(topicId, attempt, raw, r.changed.length ? r.clean : "");
-  return doubt ? { ...r, outcome: "partial", missing: [doubt] } : r;
+  if (doubt) return { ...r, outcome: "partial", missing: [doubt] };
+  // A right no, and then something else.
+  return leftover(topicId, attempt, repaired(raw, r.changed)).length
+    ? { ...r, outcome: "partial", missing: ["exactly"] }
+    : r;
 }
+
+/** The answer with the misspelled or glued words put right: "ceca → seca". */
+const repaired = (raw: string, changed: string[]) =>
+  changed.reduce((text, c) => {
+    const [from, to] = c.split(" → ");
+    return to ? text.replace(from, to) : text;
+  }, raw.toLowerCase());
 
 function read(topicId: string, attempt: number, raw: string): Reading {
   const plain = raw

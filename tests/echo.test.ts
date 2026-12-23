@@ -21,7 +21,7 @@ const CLIPS = TOPICS.flatMap((t) =>
 test("reciting a clip is noticed, and people's own words never are", () => {
   // Without this check, most recitals would pass as understanding.
   const passed = CLIPS.flatMap((c) => [1, 2].map((n) => understand(c.topicId, n, c.said).outcome));
-  expect(passed.filter((o) => o === "understood").length).toBeGreaterThan(12);
+  expect(passed.filter((o) => o === "understood").length).toBeGreaterThan(8);
   for (const c of CLIPS) {
     expect([c.said, echoes(c.said)]).toEqual([c.said, true]);
     expect(echoes(`um, ${c.said.toUpperCase().replace(/[.,]/g, "")} okay`)).toBe(true);

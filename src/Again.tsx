@@ -50,7 +50,8 @@ export function Again({
 
   const judge = (words: string) => {
     const read = understand(round.topicId, attempt, words);
-    const echo = read.outcome === "understood" && echoes(words, { main: round.main, reteach: round.reteach });
+    const right = read.outcome === "understood" || read.missing[0] === "exactly";
+    const echo = right && echoes(words, { main: round.main, reteach: round.reteach });
     return { missing: read.missing, outcome: echo ? ("echo" as const) : read.outcome };
   };
   const read = said ? judge(said) : null;

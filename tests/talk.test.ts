@@ -10,6 +10,7 @@ import { FOLLOW_UPS, LINES, OPEN_QUESTIONS } from "../convex/voice/lines";
 import { disagree, RULES, understand } from "../convex/voice/understand";
 import { HELD_OUT, scoreSpoken } from "../eval/spoken";
 import { SAMPLES } from "../src/samples";
+import { FIRST_SET, scoreInstead, SECOND_SET } from "../eval/instead";
 import { modules } from "./modules";
 
 let t: TestConvex<typeof schema>;
@@ -266,4 +267,23 @@ test("nomás written as no más is an only, not a no", () => {
     expect(said(1, x)).toBe("misunderstood");
   for (const x of ["ya no más baños por hoy", "hoy no más regadera", "no me baño más hoy"])
     expect(said(1, x)).toBe("understood");
+});
+
+test("a no with something else behind it gets one more question, and the nurse reads both answers", async () => {
+  const { patientToken, boardToken } = await t.mutation(api.boards.startDemo, { lang: "en", plan: "burn" });
+  const say = (text: string) =>
+    t.mutation(api.voice.talk.reply, { token: patientToken, topicIndex: 0, attempt: 1, text, spoken: false });
+  const first = await say("I won't pop it, I just drain it with a needle");
+  expect(first).toMatchObject({ outcome: "partial", settled: null, say: FOLLOW_UPS.exactly.en });
+  const next = await say("OK, I leave it alone");
+  expect(next).toMatchObject({ outcome: "understood", settled: { correct: true } });
+  const board = (await t.query(api.boards.get, { boardToken }))!;
+  expect(board.patients[0].told[0].said).toContain("needle");
+});
+test("the closed set of noes that hide a yes stays closed", () => {
+  for (const set of [FIRST_SET, SECOND_SET]) {
+    const s = scoreInstead(set);
+    expect(s.accepted).toBe(0);
+    expect(s.passed).toBe(s.safe);
+  }
 });

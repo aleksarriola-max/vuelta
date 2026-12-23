@@ -44,7 +44,7 @@ Nothing from home reaches the nurse until the patient says yes. Only results tra
 
 - **A miss gets a different explanation and a new question.** Never the same thing twice.
 - **Not hearing you is never your mistake.** Nerves, accents, fast speech and two languages at once are repaired in plain code, and nothing is judged until you say "yes, that's it".
-- **Repeating the video isn't enough.** Of 24 recitals, 22 would have passed without that check. None do now.
+- **Repeating the video isn't enough.** Of the 24 ways to recite a clip, none passes now.
 - **Twelve reasons for going home**, from stitches to a C-section, each with what to do every day and when to call. Anything else is searched live in the public library, [MedlinePlus](https://medlineplus.gov). Questions about medicines always wait for a person.
 
 | Eight people going home at once | Touch where it hurts |

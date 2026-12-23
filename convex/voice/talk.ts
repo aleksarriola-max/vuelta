@@ -63,7 +63,8 @@ export async function hear(ctx: MutationCtx, s: Doc<"sessions">, raw: string, sp
 
   // The first half of an answer still counts when the second half arrives.
   const before = turns
-    .filter((t) => t.outcome === "partial")
+    // "And what exactly would you do?" starts over: the next answer has to be right by itself.
+    .filter((t) => t.outcome === "partial" && !t.missing.includes("exactly"))
     // They were asked about the "maybe" or the "after dinner". The new answer replaces that part.
     .map((t) => promise(topic.id, s.attempt, t.said).firm);
   // "Yes, for sure" answers Alma's question. It says nothing new by itself.
@@ -83,7 +84,8 @@ export async function hear(ctx: MutationCtx, s: Doc<"sessions">, raw: string, sp
       : alone;
   const heard = alone.outcome === "unclear" ? "unclear" : whole.outcome;
   // The clip's own words back to us: ask for theirs. It isn't a miss.
-  const outcome = heard === "understood" && echoes(text, s.plan ? topic.scripts : undefined) ? "echo" : heard;
+  const right = heard === "understood" || whole.missing[0] === "exactly";
+  const outcome = right && echoes(text, s.plan ? topic.scripts : undefined) ? "echo" : heard;
 
   await quiet(ctx, s._id);
   await ctx.db.insert("turns", {
@@ -99,7 +101,9 @@ export async function hear(ctx: MutationCtx, s: Doc<"sessions">, raw: string, sp
   });
 
   // What the decision was made from: this turn, or this turn together with the halves before it.
-  const words = whole === alone ? text : [...before, text].join(". ");
+  // If Alma asked "what exactly?", the nurse also reads what made her ask.
+  const asked = turns.filter((t) => t.missing.includes("exactly")).map((t) => t.said);
+  const words = [...asked, ...(whole === alone ? [] : before), text].filter(Boolean).join(". ");
   const base = { outcome, words, heard: whole.clean, ideas: whole.ideas, repaired: whole.changed };
   const settle = async (correct: boolean, lead?: LineId) => {
     const result = await settleAnswer(ctx, s, {
