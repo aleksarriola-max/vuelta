@@ -1,0 +1,83 @@
+"""From a mouth to the nurse, on the live site. A browser with a recorded voice for a microphone
+answers Alma out loud. Everything else is real: AssemblyAI's ear and voice, Convex, the board.
+
+    ASSEMBLYAI_API_KEY=... python ear/live.py
+"""
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.request
+
+from playwright.sync_api import sync_playwright
+
+SITE = "https://rare-lion-544.convex.site"
+KEY = os.environ.get("ASSEMBLYAI_API_KEY")
+if not KEY:
+    sys.exit(print("No key, nothing to do."))
+SAY = [
+    ("wrong", "aai-nancy", "English", "I'll take a shower tonight like always.", "Not yet"),
+    ("mixed", "aai-malvina", "Spanish", "No me voy a bañar hoy, I'll keep it dry.", None),
+]
+os.makedirs("/tmp/live", exist_ok=True)
+
+
+def record(name, voice, language, text):
+    body = json.dumps({"text": text, "voice_id": voice, "language": language, "encoding": "mp3", "stream": False})
+    ask = urllib.request.Request(
+        "https://tts.us.assemblyai.com/v1/speech",
+        body.encode(),
+        {"authorization": KEY, "content-type": "application/json"},
+    )
+    open(f"/tmp/live/{name}.mp3", "wb").write(urllib.request.urlopen(ask).read())
+    # A second of room before and after, as when a person takes a breath.
+    subprocess.run(
+        ["ffmpeg", "-y", "-v", "error", "-i", f"/tmp/live/{name}.mp3", "-af", "adelay=1200,apad=pad_dur=20"]
+        + ["-ar", "48000", "-ac", "1", f"/tmp/live/{name}.wav"],
+        check=True,
+    )
+
+
+bad = 0
+with sync_playwright() as p:
+    for name, voice, language, text, _ in SAY:
+        record(name, voice, language, text)
+        b = p.chromium.launch(
+            args=[
+                "--use-fake-device-for-media-stream",
+                "--use-fake-ui-for-media-stream",
+                f"--use-file-for-fake-audio-capture=/tmp/live/{name}.wav%noloop",
+                "--autoplay-policy=no-user-gesture-required",
+            ]
+        )
+        g = b.new_context(viewport={"width": 1440, "height": 900}, locale="en-US").new_page()
+        errors, heard_by, played = [], [], []
+        g.on("console", lambda m: m.type == "error" and errors.append(m.text[:200]))
+        g.on("websocket", lambda w: "assemblyai" in w.url and heard_by.append("AssemblyAI"))
+        g.on("response", lambda r: "/api/storage/" in r.url and played.append(r.status))
+        g.goto(f"{SITE}/#/judge")
+        g.wait_for_selector(".to-question", timeout=30000)
+        g.get_by_role("button", name="Turn on sound").click()
+        g.wait_for_timeout(4000)
+        g.click(".to-question")
+        g.wait_for_selector(".mic")
+        t = time.time()
+        g.click(".mic")
+        g.wait_for_timeout(6500)
+        g.screenshot(path=f"/tmp/live/{name}-1.png")
+        on_board = g.locator(".board").inner_text()
+        g.locator(".talk .primary").first.click()
+        g.get_by_text("Yes, that's it").first.wait_for(timeout=15000)
+        words = g.locator(".talk").inner_text()
+        g.get_by_text("Yes, that's it").first.click()
+        g.wait_for_selector(".says-verdict", timeout=15000)
+        verdict = g.locator(".says-verdict").inner_text()
+        g.wait_for_timeout(1500)
+        g.screenshot(path=f"/tmp/live/{name}-2.png")
+        out = dict(said=text, screen=words[:200], verdict=verdict[:120], heard_by=heard_by, alma=played, errors=errors)
+        out["board_while_speaking"] = [x for x in on_board.split("\n") if len(x) > 20][:4]
+        print(json.dumps(out, ensure_ascii=False))
+        bad += not heard_by or not played
+        b.close()
+sys.exit(bad)

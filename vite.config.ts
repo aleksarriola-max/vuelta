@@ -13,7 +13,7 @@ function rules(convex: string | undefined, ...scripts: string[]) {
     "style-src 'self' 'unsafe-inline'",
     "font-src 'self'",
     ["img-src 'self' data: blob:", ...server].join(" "),
-    ["media-src 'self' blob:", ...server].join(" "),
+    ["media-src 'self' data: blob:", ...server].join(" "),
     ["connect-src 'self' wss://streaming.assemblyai.com", ...server].join(" "),
     "worker-src 'self' blob:",
     "object-src 'none'",
