@@ -191,7 +191,7 @@ function unglue({ vocab }: Ear, w: string): string[] | null {
 }
 
 /** Fixed phrases whose words mean something different on their own. */
-const PHRASES: [RegExp, string][] = [
+export const PHRASES: [RegExp, string][] = [
   // "I don't let the water touch it": the no belongs to the water, not to the letting.
   [
     /\b(agua|water) (no|doesnt|dont|cant|wont|never)( (se|me|la|le|lo))? (get|touch|reach|toque|toca|llegue|llega|entre|entra|caiga|cae)\b/g,
@@ -269,7 +269,7 @@ export function listen(raw: string, ear: Ear = EAR): Listened {
       out.push("|");
       continue;
     }
-    if (FILLER.has(w)) continue;
+    if (FILLER.has(w) && !ear.terms.has(w)) continue;
     const parts = ear.vocab.has(w) ? null : unglue(ear, w);
     if (parts) {
       changed.push(`${w} → ${parts.join(" ")}`);

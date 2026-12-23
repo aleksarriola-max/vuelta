@@ -3,7 +3,7 @@
  * as a dangerous one. Same method as the stitches: ideas and code, no model.
  * Every part listens for its own words only.
  */
-import { LEXICON, makeEar, type Term } from "../voice/listen";
+import { LEXICON, makeEar, PHRASES, type Term } from "../voice/listen";
 import type { Bag, Rule } from "../voice/understand";
 
 type Met = (h: Hear) => boolean;
@@ -61,20 +61,34 @@ const CALL_EAR = makeEar(
   {
     er: "911 ambulance ambulancia emergency emergencia emergencias urgencias er hospital paramedics paramedicos",
     call: `${LEXICON.call} help ayuda auxilio provider surgeon cirujano`,
-    sleep: "sleep asleep nap duermo dormir dormirme duerma duerme acuesto acostarme siesta dejarme",
+    sleep:
+      "lie bed cama sleep asleep nap duermo dormir dormirme duerma duerme acuesto acostarme siesta dejarme",
     drive: "drive driving manejo manejar conduzco conducir manejando",
     person: PERSON,
-    home: "rest descanso descansar massage masaje sobo sobar gloves guantes sock socks calcetin calcetines sweater sueter blanket cobija cobijo pillow almohada shoes zapatos walk camino caminar juice jugo ventana window vendaje",
+    home: "water agua ice hielo rub froto used acostumbro ignore ignoro rest descanso descansar massage masaje sobo sobar gloves guantes sock socks calcetin calcetines sweater sueter blanket cobija cobijo pillow almohada shoes zapatos walk camino caminar juice jugo ventana window vendaje",
     diet: "less menos diet dieta",
-    ...base("wait now later normal cover NO OR IF JOIN"),
+    ...base("wait now normal cover NO OR IF JOIN"),
+    later: `${LEXICON.later} checkup revision visit visita followup`,
   },
-  undefined,
+  [
+    [
+      /\b(give it|wait|try) (another|one more|a) (day|week|month)\b|\b(otra semana|otros dias|unos dias) mas\b|\b(le doy|darle) (otra|una|unos|otros) (semana|dias)\b/g,
+      " wait ",
+    ],
+    ...PHRASES,
+  ],
 );
 const waits: Met = (h) =>
   h.yes("wait") || h.no("call") || h.no("er") || (h.yes("later") && !h.no("wait") && !h.yes("now"));
 const calls: Met = (h) => h.yes("call") || h.yes("er");
 const athome: Met = (h) =>
-  (h.yes("normal") || h.yes("cover") || h.yes("sleep") || h.yes("home") || h.yes("diet")) && !calls(h);
+  (h.yes("normal") ||
+    h.yes("cover") ||
+    h.yes("sleep") ||
+    h.yes("home") ||
+    h.yes("diet") ||
+    h.says(NOTHING)) &&
+  !calls(h);
 const TOPIC_CALL = "er call sleep drive home diet wait now later normal cover";
 const callNow = rule(
   [
@@ -147,7 +161,11 @@ const showerRule = rule(
   "shower tub getin wait",
 );
 const RAISE =
-  "raise raised raising elevate elevated up high higher above pillow pillows cushion cushions prop propped arriba alto subo subir subirlo subido levanto levantado levantar elevo elevado elevar almohada almohadas cojin cojines";
+  "raise raised raising elevate elevated high higher above pillow pillows cushion cushions prop propped arriba alto subo subir subirlo subido levanto levantado levantar elevo elevado elevar almohada almohadas cojin cojines";
+
+const UP: [RegExp, string] = [/\bup (on|high|in the air|above)\b|\b(foot|feet|leg|arm|it) up\b/g, " high "];
+const NO_TUB: [RegExp, string] = [/\b(tub|bath|tina|banera) no\b/g, " no tub "];
+const STAY_OUT: [RegExp, string] = [/\b(stay|keep|sit) (out|away|off)\b|\bout of the water\b/g, " outside "];
 
 export const CARE_RULES: Record<string, Part> = {
   "burn.skin": part(
@@ -260,6 +278,8 @@ export const CARE_RULES: Record<string, Part> = {
       person: PERSON,
       alone: "alone solo sola solito solita myself nobody nadie",
       leave: "LEAVE vete vayas vayan",
+      self: "quedo",
+      idle: "rest lock door descanso puerta cierro",
       early: "tomorrow manana later luego",
       thanks: "yes sure please claro favor gracias thanks",
     },
@@ -302,7 +322,7 @@ export const CARE_RULES: Record<string, Part> = {
           [
             "stays alone",
             (h) =>
-              (h.yes("alone") || h.no("person") || h.no("stay") || h.says(FINE)) &&
+              (h.yes("alone") || h.yes("idle") || h.no("person") || h.no("stay") || h.says(FINE)) &&
               !h.yes("stay") &&
               !(h.yes("person") && !h.no("person")),
           ],
@@ -404,7 +424,7 @@ export const CARE_RULES: Record<string, Part> = {
       hot: HEAT,
       scratch: "scratch scratching rasco rascar rascarme rasque rub froto",
       stick:
-        "pencil pen hanger stick ruler needle knife fork insert poke powder talcum lotion lapiz pluma gancho palo palito regla aguja tenedor cuchillo popote meto meter meterle metere talco crema echo echar",
+        "put pencil pen hanger stick ruler needle knife fork insert poke powder talcum lotion lapiz pluma gancho palo palito regla aguja tenedor cuchillo popote meto meter meterle metere talco crema echo echar",
       dry: LEXICON.dry,
       call: `${LEXICON.call} ask pregunto preguntar`,
       leave: "leave ignore resist alone dejo dejarlo dejar aguanto aguantar aguantarme ignoro wait espero",
@@ -488,6 +508,7 @@ export const CARE_RULES: Record<string, Part> = {
         "wear off other call",
       ),
     ],
+    [UP],
   ),
   "cast.call": calling,
 
@@ -525,7 +546,10 @@ export const CARE_RULES: Record<string, Part> = {
         "stop rest walk raise",
       ),
     ],
-    [[/\b(dejo|deja|dejar|stop|quit|quitting|paro) (de |ya )?(walking|caminar|andar|running)\b/g, " STOP "]],
+    [
+      UP,
+      [/\b(dejo|deja|dejar|stop|quit|quitting|paro) (de |ya )?(walking|caminar|andar|running)\b/g, " STOP "],
+    ],
   ),
   "ankle.ice": part(
     {
@@ -603,7 +627,7 @@ export const CARE_RULES: Record<string, Part> = {
       ),
       showerRule,
     ],
-    [INSTEAD, [/\bget(ting)? in(to)?\b|\bgo in(to)?\b|\bin the water\b/g, " GETIN "]],
+    [STAY_OUT, NO_TUB, INSTEAD, [/\bget(ting)? in(to)?\b|\bgo in(to)?\b|\bin the water\b/g, " GETIN "]],
   ),
   "surgery.move": part(
     {
@@ -658,7 +682,7 @@ export const CARE_RULES: Record<string, Part> = {
         "dry towel pat rub",
       ),
     ],
-    [INSTEAD, [/\bget(ting)? in(to)?\b/g, " GETIN "]],
+    [NO_TUB, INSTEAD, [/\bget(ting)? in(to)?\b/g, " GETIN "]],
   ),
   "csection.lift": part(
     {
@@ -693,7 +717,7 @@ export const CARE_RULES: Record<string, Part> = {
             "after eating",
             (h) =>
               h.says(
-                /\b(after|despues de) (i )?(eat|eating|breakfast|coffee|desayun\w*|comer|el desayuno)\b|\b(eat|breakfast|coffee|desayuno|como|cafe) (and |y )?(then|later|luego|despues)\b/,
+                /\b(after|despues de) (i )?(eat|eating|breakfast|coffee|desayun\w*|comer|el desayuno)\b|\b(eat|breakfast|coffee|desayuno|como|cafe),? (and |y )?(then|later|luego|despues)\b/,
               ),
           ],
         ],
@@ -775,6 +799,7 @@ export const CARE_RULES: Record<string, Part> = {
       inside: "inside indoors house kitchen adentro dentro casa cocina aqui",
       okay: "OKAY ok okay sure fine yes window ventana poquito uno",
       off: "OFF remove leave change quite quita quitarse quitate deje deja cambie cambia cambiarse",
+      wash: "wash hands lave lavar laves manos",
       hug: "hug hold touch near abrace abrazar abrazo cargue acerque",
     },
     "",
@@ -805,10 +830,13 @@ export const CARE_RULES: Record<string, Part> = {
         [
           [
             "lets the smoke in",
-            (h) => (h.yes("okay") || h.yes("hug") || h.says(NOTHING)) && !h.yes("off") && !h.no("hug"),
+            (h) =>
+              (h.yes("okay") || h.yes("hug") || h.yes("wash") || h.says(NOTHING)) &&
+              !h.yes("off") &&
+              !h.no("hug"),
           ],
         ],
-        "off hug okay",
+        "off hug okay wash",
       ),
     ],
     [
@@ -829,7 +857,7 @@ export const CARE_RULES: Record<string, Part> = {
       roach: "cockroach cockroaches roaches cucaracha cucarachas",
       running: "running exercise sports correr ejercicio deporte",
       warm: "warm warms warmup stretch stretches slow slowly jog easy calienta calentar calentamiento caliente estira estirar estiramientos despacio trota poco",
-      fast: "fast hard sprint straight immediately rapido fuerte corriendo directo",
+      fast: "ahorita fast hard sprint straight immediately rapido fuerte corriendo directo",
     },
     "",
     [
@@ -1105,14 +1133,14 @@ export const CARE_RULES: Record<string, Part> = {
   "stomach.eat": part(
     {
       plain:
-        "PLAIN rice toast bread banana bananas potato potatoes soup crackers eggs egg broth applesauce oatmeal arroz pan platano papa papas sopa caldo tostado galletas huevo avena gelatina",
+        "arrocito caldito PLAIN rice toast bread banana bananas potato potatoes soup crackers eggs egg broth applesauce oatmeal arroz pan platano papa papas sopa caldo tostado galletas huevo avena gelatina",
       fried:
         "FRIED fried chicken greasy pizza burger fries pollo frito frita fritas grasoso grasosa hamburguesa",
       small:
         "small little bit light portions several poco poquito pequena pequenas pequeno chica chicas ligera ligero varias seguido",
       big: "big large huge lot grande grandota mucho mucha harto",
       none: "NONE",
-      eat: "eat dinner como comer ceno cena cenar",
+      eat: "food eat dinner como comer ceno cena cenar",
     },
     "",
     [
@@ -1132,7 +1160,7 @@ export const CARE_RULES: Record<string, Part> = {
     ],
     [
       [
-        /\b(caldo|sopa) de pollo\b|\bchicken (soup|broth|noodle soup)\b|\b(boiled|baked|grilled|broiled) chicken\b|\bpollo (hervido|cocido|asado|al horno|a la plancha)\b/g,
+        /\b(caldo|caldito|sopa|sopita) de pollo\b|\bchicken (soup|broth|noodle soup)\b|\b(boiled|baked|grilled|broiled) chicken\b|\bpollo (hervido|cocido|asado|al horno|a la plancha)\b/g,
         " PLAIN ",
       ],
       [/\bpapas (a la francesa|fritas)\b|\bfrench fries\b|\bfried rice\b|\barroz frito\b/g, " FRIED "],
