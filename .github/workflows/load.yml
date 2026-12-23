@@ -1,0 +1,35 @@
+# Many patients at once, against a real Convex engine that runs on this machine.
+# It never touches the public site and needs no key.
+name: load
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "load/**"]
+    paths: ["load/run.mjs", ".github/workflows/load.yml"]
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CONVEX_AGENT_MODE: anonymous
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: start the engine
+        run: |
+          npx convex dev --tail-logs disable > /tmp/convex.log 2>&1 &
+          for i in $(seq 90); do grep -q "functions ready" /tmp/convex.log && break; sleep 2; done
+          tail -20 /tmp/convex.log
+          grep -E "^(VITE_)?CONVEX_URL" .env.local
+      - name: load
+        run: |
+          URL=$(grep -m1 -oE "http://127.0.0.1:[0-9]+" .env.local)
+          node load/run.mjs "$URL" "ci"
+      - if: always()
+        run: cat load/results/*.json; tail -40 /tmp/convex.log
