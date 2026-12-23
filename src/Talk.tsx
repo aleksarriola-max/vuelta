@@ -7,7 +7,7 @@ import { CARE_SAMPLES } from "./careSamples";
 import { answerLeft, answerStayed } from "./crossing";
 import { UI, type Lang } from "./i18n";
 import { Library } from "./Library";
-import { errorText } from "./Patient";
+import { errorText } from "./errorText";
 import { Face } from "./Puppet";
 import { SAMPLES } from "./samples";
 import { useListener } from "./useListener";

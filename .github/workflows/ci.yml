@@ -24,3 +24,5 @@ jobs:
       - run: npm run build
         env:
           VITE_CONVEX_URL: https://example.convex.cloud
+      - name: Light enough for a slow phone, with its security rules
+        run: npm run check:weight

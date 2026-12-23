@@ -4134,3 +4134,8 @@ main {
 .judged h2 {
   scroll-margin-top: 9rem;
 }
+
+/* While a page's own code arrives */
+.coming {
+  min-height: 100svh;
+}

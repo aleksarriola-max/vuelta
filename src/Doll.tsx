@@ -28,7 +28,14 @@ export function Doll({
   const shown = GUIDES.find((g) => g.id === (near ?? picked));
   return (
     <div className={`doll sews-${thread}`} role="group" aria-label={label}>
-      <img src={art("doll.webp")} alt="" width="1080" height="1440" />
+      <img
+        src={art("doll.webp")}
+        srcSet={`${art("doll-small.webp")} 600w, ${art("doll.webp")} 1080w`}
+        sizes="(max-width: 760px) 45vw, 34vw"
+        alt=""
+        width="1080"
+        height="1440"
+      />
       {GUIDES.map((g) => (
         <button
           key={g.id}

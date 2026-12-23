@@ -1,0 +1,3 @@
+# Boards, patients and families are private links.
+User-agent: *
+Allow: /

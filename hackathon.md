@@ -211,3 +211,9 @@ has used this yet.
 Compared the app with what experts in other fields publish (`docs/GANAR.md`). Two changes: a path for judges that gives
 one step at a time and ends with what really ran, including how long an answer took to reach the nurse, measured in the
 visitor's browser (`src/Judge.tsx`, `src/crossing.ts`); and Alma nods while someone talks, without hinting if they are right.
+
+### 2026-12-23 - audit: slow phones, shaky hands
+Measured the production build on a slow phone and tried to break it (`docs/AUDITORIA.md`). The demo's main picture went
+from 7.7 to 2.7 seconds and the home page's from 8.1 to 4.8, by showing light stills before the animation and loading
+each page's code alone. A second quick tap could press the button that had just appeared; now it can't (`src/steady.ts`).
+The page can only talk to our server and AssemblyAI, and CI fails if the first screen gets heavy.

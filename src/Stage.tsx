@@ -8,7 +8,7 @@ import { OPEN_QUESTIONS } from "../convex/voice/lines";
 import { understand } from "../convex/voice/understand";
 import { CARE_SAMPLES } from "./careSamples";
 import { Doll } from "./Doll";
-import { art, useStill } from "./felt";
+import { lightArt, useStill, whenIdle } from "./felt";
 import type { Lang } from "./i18n";
 import { Face, type Mood } from "./Puppet";
 import { Sewn } from "./Sewn";
@@ -38,6 +38,8 @@ export function Stage({ lang, title, lead, short }: Words) {
   const [auto, setAuto] = useState(true);
   const [explaining, setExplaining] = useState(false);
   const box = useRef<HTMLInputElement>(null);
+  const [lamps, setLamps] = useState(false); // the lit street can wait until everything else is here
+  useEffect(() => whenIdle(() => setLamps(true)), []);
   // The words for the other eleven plans come from the database, without the right answers.
   const rounds = useQuery(api.care.round.all, { lang });
   const ready = !!rounds;
@@ -145,8 +147,8 @@ export function Stage({ lang, title, lead, short }: Words) {
   return (
     <section className={`opening ${good ? "lit" : ""}`} aria-label={t.label}>
       <div className="opening-street" aria-hidden="true">
-        <img src={art("street-off.webp")} alt="" />
-        <img className="on" src={art("street-on.webp")} alt="" />
+        <img src={lightArt("street-off")} alt="" fetchPriority="high" />
+        {(lamps || good) && <img className="on" src={lightArt("street-on")} alt="" />}
       </div>
       <div className="opening-words">
         <h1>{title}</h1>

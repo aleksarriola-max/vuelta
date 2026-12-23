@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, Strings } from "./i18n";
 import { guideOf } from "../convex/care/guides";
-import { art, frameStyle, useStill } from "./felt";
+import { art, frameStyle, useSheet, useStill } from "./felt";
 import { pose, puppet, shape, type Mouth } from "./Puppet";
 import { audioPlayer, hasVoice, setVoice, voiceOf, voiceOn } from "./voice";
 
@@ -207,6 +207,9 @@ export function Presenter({
   while (from > 0 && !/[.?!]$/.test(words[from - 1])) from--;
   let to = index;
   while (to < words.length - 1 && !/[.?!]$/.test(words[to])) to++;
+
+  useSheet("nurse");
+  useSheet(set);
 
   const toggle = () => {
     if (done) {

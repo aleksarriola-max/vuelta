@@ -4,12 +4,10 @@ import { api } from "../convex/_generated/api";
 import type { Flag } from "../convex/care/guides";
 import { Again } from "./Again";
 import { dayAtHome, HowIsIt, Signs, Today, type Feel } from "./Day";
+import { errorText } from "./errorText";
 import { UI, type Lang } from "./i18n";
 import { CARE } from "./careText";
 import { THREAD } from "./threadText";
-
-const errorText = (e: unknown, lang: Lang) =>
-  (e as { data?: { code?: string } })?.data?.code === "TOO_BUSY" ? UI[lang].busy : UI[lang].offline;
 
 /** The patient's one link, after the hospital: first a question about sharing, then each day at home. */
 export function AtHome({
@@ -38,7 +36,7 @@ export function AtHome({
   const [copied, setCopied] = useState(false);
   const attempt = (work: Promise<unknown>) => {
     setNote("");
-    work.catch((e) => setNote(errorText(e, lang)));
+    work.catch((e) => setNote(errorText(e, UI[lang])));
   };
   if (home === undefined) return null;
   const trouble = note && (

@@ -12,6 +12,7 @@
     "test": "vitest run",
     "eval": "node scripts/eval.mjs",
     "format": "prettier --check convex src tests eval preview scripts",
+    "check:weight": "node scripts/check-weight.mjs",
     "check:secrets": "node scripts/check-secrets.mjs",
     "deploy": "npx @convex-dev/static-hosting deploy"
   },

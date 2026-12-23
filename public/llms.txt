@@ -1,0 +1,19 @@
+# Vuelta
+
+> Teach-back for people going home from the hospital. Alma, a wool nurse, explains the care, asks what you would do, listens to your own words, explains another way what you missed, and shows a real nurse who needs a call. In English and Spanish. Built for Build Break, week 2.
+
+- Try it in 90 seconds, no account: https://rare-lion-544.convex.site/#/judge
+- Code (MIT): https://github.com/aleksarriola-max/vuelta
+- Judge's guide: https://github.com/aleksarriola-max/vuelta/blob/main/JUDGE.md
+- Build log: https://github.com/aleksarriola-max/vuelta/blob/main/hackathon.md
+
+## How it works
+
+- Answers are judged by plain code (convex/voice/understand.ts), not by a model. Tests and first scores are in eval/.
+- Convex runs all of it: the live board, the words arriving on it, scheduled pretend patients, limits, deletion of patients' words after a day, file storage and hosting.
+- Agents may propose clip scripts. Nine code guardrails and a person decide (convex/crew/).
+
+## What isn't real yet
+
+- No Hedra clip has been made. The code is written and tested against a stand-in.
+- Patients are invented. No clinician has reviewed the wording. It hasn't been tested with patients.

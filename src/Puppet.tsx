@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { frameStyle, useStill } from "./felt";
+import { frameStyle, useSheet, useStill } from "./felt";
 
 /** Five replacement mouths and twelve poses, in the order blender/nurse.py renders them. */
 const MOUTHS = ["rest", "closed", "open", "wide", "round"] as const;
@@ -44,6 +44,7 @@ export function Face({
   beat?: number;
 }) {
   const still = useStill();
+  useSheet(big ? "nurse" : "face");
   const [at, setAt] = useState(0);
   useEffect(() => {
     setAt(0);

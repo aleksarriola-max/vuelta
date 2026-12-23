@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { frameStyle, useStill } from "./felt";
+import { frameStyle, useSheet, useStill } from "./felt";
 
 export type TopicStatus = "pending" | "understood" | "reteaching" | "recovered" | "call" | "helped";
 
@@ -38,6 +38,7 @@ function Part({
   alive: boolean;
 }) {
   const still = useStill();
+  useSheet("suture");
   const before = useRef(status);
   const [frame, setFrame] = useState(REST[status]);
   const [queue, setQueue] = useState<number[]>([]);

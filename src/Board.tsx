@@ -7,7 +7,7 @@ import { CARE } from "./careText";
 import { dayAtHome } from "./Day";
 import { UI, type Lang } from "./i18n";
 import { IDEAS } from "./ideas";
-import { errorText } from "./Patient";
+import { errorText } from "./errorText";
 import { Sewn } from "./Sewn";
 import { Suture } from "./Suture";
 import { THREAD } from "./threadText";

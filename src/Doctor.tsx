@@ -2,7 +2,7 @@ import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { UI, type Lang } from "./i18n";
-import { errorText } from "./Patient";
+import { errorText } from "./errorText";
 import { THREAD } from "./threadText";
 import { art } from "./felt";
 

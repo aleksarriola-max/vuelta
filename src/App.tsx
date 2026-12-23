@@ -2,24 +2,28 @@ import { useAction, useMutation, useQuery } from "convex/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Flag } from "../convex/care/guides";
-import { Board } from "./Board";
-import { CarePage } from "./Care";
-import { CrewPage, GuardrailsPage } from "./Crew";
-import { DemoPage } from "./Demo";
-import { DoctorPage } from "./Doctor";
-import { Family } from "./Family";
-import { Home } from "./Home";
-import { ListeningPage } from "./Listening";
 import { browserLang, UI, type Lang } from "./i18n";
-import { errorText, Patient } from "./Patient";
-import { ProofPage } from "./Proof";
-import { ShiftPage } from "./Shift";
+import { whenIdle } from "./felt";
+import { errorText } from "./errorText";
 import { Offline } from "./Safety";
 import { SITE } from "./siteText";
 import { setSound, soundOn } from "./sound";
 import { connectVoice } from "./voice";
 
+/** Each page brings its own code, so a patient's phone never loads the studio or the exams. */
 const Admin = lazy(() => import("./Admin"));
+const Board = lazy(() => import("./Board").then((m) => ({ default: m.Board })));
+const CarePage = lazy(() => import("./Care").then((m) => ({ default: m.CarePage })));
+const CrewPage = lazy(() => import("./Crew").then((m) => ({ default: m.CrewPage })));
+const GuardrailsPage = lazy(() => import("./Crew").then((m) => ({ default: m.GuardrailsPage })));
+const DemoPage = lazy(() => import("./Demo").then((m) => ({ default: m.DemoPage })));
+const DoctorPage = lazy(() => import("./Doctor").then((m) => ({ default: m.DoctorPage })));
+const Family = lazy(() => import("./Family").then((m) => ({ default: m.Family })));
+const Home = lazy(() => import("./Home").then((m) => ({ default: m.Home })));
+const ListeningPage = lazy(() => import("./Listening").then((m) => ({ default: m.ListeningPage })));
+const Patient = lazy(() => import("./Patient").then((m) => ({ default: m.Patient })));
+const ProofPage = lazy(() => import("./Proof").then((m) => ({ default: m.ProofPage })));
+const ShiftPage = lazy(() => import("./Shift").then((m) => ({ default: m.ShiftPage })));
 
 const isFlag = (f: string): f is Flag => ["diabetes", "thinner", "alone"].includes(f);
 
@@ -41,7 +45,9 @@ export function App() {
   return (
     <>
       <Offline lang={lang} />
-      <Pages lang={lang} setLang={setLang} />
+      <Suspense fallback={<main className="coming" aria-busy="true" />}>
+        <Pages lang={lang} setLang={setLang} />
+      </Suspense>
     </>
   );
 }
@@ -59,6 +65,11 @@ function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   }, [lang]);
   useEffect(() => {
     scrollTo(0, 0);
+  }, [page]);
+  // Someone reading the home page usually goes to one of these two next.
+  useEffect(() => {
+    if (page) return;
+    whenIdle(() => void Promise.all([import("./Demo"), import("./Care")]).catch(() => {}));
   }, [page]);
   useEffect(() => {
     const s = SITE[lang];
@@ -165,23 +176,25 @@ function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
           </button>
         </div>
       </header>
-      {page === "judge" ? (
-        <DemoPage lang={lang} judge />
-      ) : page === "demo" ? (
-        <DemoPage lang={lang} plan={token} flags={extra?.split("+").filter(isFlag)} />
-      ) : page === "care" ? (
-        <CarePage lang={lang} plan={token} />
-      ) : page === "listening" ? (
-        <ListeningPage lang={lang} />
-      ) : page === "crew" ? (
-        <CrewPage lang={lang} />
-      ) : page === "guardrails" ? (
-        <GuardrailsPage lang={lang} />
-      ) : page === "proof" ? (
-        <ProofPage lang={lang} />
-      ) : (
-        <Home lang={lang} />
-      )}
+      <Suspense fallback={<main className="coming" aria-busy="true" />}>
+        {page === "judge" ? (
+          <DemoPage lang={lang} judge />
+        ) : page === "demo" ? (
+          <DemoPage lang={lang} plan={token} flags={extra?.split("+").filter(isFlag)} />
+        ) : page === "care" ? (
+          <CarePage lang={lang} plan={token} />
+        ) : page === "listening" ? (
+          <ListeningPage lang={lang} />
+        ) : page === "crew" ? (
+          <CrewPage lang={lang} />
+        ) : page === "guardrails" ? (
+          <GuardrailsPage lang={lang} />
+        ) : page === "proof" ? (
+          <ProofPage lang={lang} />
+        ) : (
+          <Home lang={lang} />
+        )}
+      </Suspense>
       <footer className="site-foot">
         <p>{UI[lang].disclaimer}</p>
       </footer>

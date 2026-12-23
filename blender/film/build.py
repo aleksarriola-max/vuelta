@@ -29,7 +29,7 @@ add("j",app("j",m["sew"]+2,m["sewn"],"j"))
 add("l",app("l",m["shift"]+2,m["shift"]+30,"l",2.8))
 add("n",app("n",m["call"]-.5,m["end"]-.6,"n",1,"crop=1500:750:210:0,"))
 run("k",["-framerate","30","-loop","1","-i",R+"/stat.png","-vf","format=yuv420p"],7); add("k",7)
-run("m",["-stream_loop","3","-i","./public/felt/hero.mp4","-framerate","30","-loop","1","-i",R+"/end.png","-filter_complex","color=0x0a2521:s=1920x1080:r=30[bg];[0]fps=30,scale=1920:-2:flags=lanczos[h];[bg][h]overlay=0:270[v];[1]format=rgba[c];[v][c]overlay=0:0:shortest=0,fade=out:st=5.6:d=0.9"],6.5); add("m",6.5)
+run("m",["-stream_loop","3","-i","./blender/film/art/hero.mp4","-framerate","30","-loop","1","-i",R+"/end.png","-filter_complex","color=0x0a2521:s=1920x1080:r=30[bg];[0]fps=30,scale=1920:-2:flags=lanczos[h];[bg][h]overlay=0:270[v];[1]format=rgba[c];[v][c]overlay=0:0:shortest=0,fade=out:st=5.6:d=0.9"],6.5); add("m",6.5)
 st={};x=0
 for n,d in L: st[n]=x; x+=d
 print({k:round(v,1) for k,v in st.items()},round(x,1))

@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { AtHome } from "./AtHome";
 import { Clip } from "./Clip";
-import { UI, type Lang, type Strings } from "./i18n";
+import { errorText } from "./errorText";
+import { UI, type Lang } from "./i18n";
 import { HomeSheet } from "./HomeSheet";
 import { Face } from "./Puppet";
 import { Sewn } from "./Sewn";
@@ -19,9 +20,6 @@ type Shown = {
   own: boolean;
   at?: { topicId: string; attempt: number };
 };
-
-export const errorText = (e: unknown, t: Strings) =>
-  (e as { data?: { code?: string } })?.data?.code === "TOO_BUSY" ? t.busy : t.offline;
 
 export function Patient({ token, fallbackLang }: { token: string; fallbackLang: Lang }) {
   const data = useQuery(api.patient.get, { token });

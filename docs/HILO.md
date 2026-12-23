@@ -40,6 +40,8 @@ Ninguna persona real ha usado esto. Los cuatro puntos de vista salen de estudios
 
 ## Frases nuevas para que Aleks revise
 
+**Cambió el 23 a las 10 a. m.:** cuando alguien falla, antes decía "Vamos a verlo de otra forma". Ahora dice "Te lo explico de otra forma" ("I'll explain it another way"). La guía de AHRQ pide que quien explica se haga cargo, porque [no es un examen del paciente](https://www.ahrq.gov/health-literacy/improve/precautions/tool5.html).
+
 Todas están en `src/threadText.ts`, en los dos idiomas. Las que más pesan:
 
 | Dónde | Español | Inglés |
