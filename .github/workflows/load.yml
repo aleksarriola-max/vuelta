@@ -16,7 +16,7 @@ jobs:
       fail-fast: false
       matrix:
         # In how many parts the shared count is split. "none" takes the count away, to see what is left.
-        shards: ["40", "1", "5", "10", "20", "80", "160", "none"]
+        shards: ["40"]
     env:
       CONVEX_AGENT_MODE: anonymous
     steps:
