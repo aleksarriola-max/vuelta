@@ -4187,3 +4187,159 @@ main {
 #first ~ #root {
   display: none;
 }
+
+/* The other end of the thread: what the nurse gets, while you answer. */
+.nurse-sees {
+  grid-area: 3 / 1 / 4 / 3;
+  align-self: end;
+  justify-self: start;
+  z-index: 2;
+  position: relative;
+  width: min(17rem, 25vw);
+  margin: 0 0 1.1rem clamp(1rem, 4vw, 3rem);
+  padding: 0.7rem 1rem 0.8rem;
+  border-radius: 12px;
+  background: #143c37;
+  outline: 1px dashed #7fb5a4;
+  outline-offset: -5px;
+  box-shadow: 0 8px 20px #04110e80;
+  display: grid;
+}
+/* The thread that goes from the cuts to her. */
+.nurse-sees::after {
+  content: "";
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 12vw;
+  border-top: 4px dashed #8d84ff;
+}
+.nurse-sees span {
+  color: var(--mint);
+}
+.nurse-sees b {
+  font-size: 1.15rem;
+  line-height: 1.25;
+  animation: say 0.35s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.nurse-sees.is-call {
+  background: #a83218;
+  outline-color: #ffd9cc;
+}
+.nurse-sees.is-call span {
+  color: #fff;
+}
+.nurse-sees.is-understood b {
+  color: #c3bdff;
+}
+.nurse-sees.is-recovered b {
+  color: #ffd56b;
+}
+.opening-touch {
+  background: #fffdf4;
+}
+.opening-touch::after {
+  border-top-color: #fffdf4;
+}
+@media (max-width: 1100px) {
+  .nurse-sees {
+    grid-area: 4 / 1 / 5 / 3;
+    justify-self: stretch;
+    width: auto;
+    margin: 0;
+    padding: 1.7rem clamp(1rem, 4vw, 3rem) 0.6rem;
+    border-radius: 0;
+    outline: 0;
+    box-shadow: none;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem;
+    align-items: baseline;
+    z-index: 1;
+  }
+  .nurse-sees::after {
+    display: none;
+  }
+  .nurse-sees b {
+    font-size: 1.05rem;
+  }
+  .opening {
+    grid-template-rows: auto 1fr auto auto auto;
+  }
+  .desk {
+    grid-area: 5 / 1 / 6 / 3;
+    padding-top: 0.8rem;
+  }
+}
+@media (max-width: 760px) {
+  .opening {
+    --alma: 10.5rem;
+    grid-template-rows: repeat(6, auto);
+  }
+  .nurse-sees {
+    grid-area: 5 / 1;
+    padding-top: 1.2rem;
+  }
+  .desk {
+    grid-area: 6 / 1;
+    padding-top: 0.6rem;
+  }
+  .opening-words {
+    padding-top: 6rem;
+  }
+  .opening h1 {
+    font-size: clamp(1.7rem, 8.6vw, 2.3rem);
+    max-width: none;
+    text-wrap: balance;
+  }
+  .opening-says {
+    margin-top: 0.7rem;
+    padding: 0.6rem 1rem;
+    min-height: 6.7rem; /* four lines, so a longer one doesn't push the scene */
+  }
+  .opening-doll {
+    width: 7.6rem;
+    margin-top: 1.9rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nurse-sees b {
+    animation: none;
+  }
+}
+.demo-wait video {
+  display: block;
+  width: min(100%, 52rem);
+  margin-top: 1.2rem;
+  border-radius: 14px;
+}
+/* On the guided path there is one thing to press. */
+.judged .pane-board > .pane-label,
+.judged .pane-phone > .pane-label {
+  display: none;
+}
+/* The button the step asks for is always in sight. "clip" cuts the corners without stopping the sticky button. */
+.judged .phone {
+  overflow: clip;
+}
+.judged .phone .to-question {
+  position: sticky;
+  bottom: 0.8rem;
+  z-index: 3;
+  box-shadow: 0 0 0 0.6rem var(--paper);
+}
+.judged .stage {
+  aspect-ratio: 16 / 10;
+}
+/* Words come and go here. On a phone the room for them is always there, so the scene above stays still. */
+@media (max-width: 760px) {
+  .desk-said {
+    min-height: 2.9em;
+  }
+  .desk-verdict {
+    min-height: 3.5em;
+  }
+  .opening-street {
+    bottom: auto;
+    height: 40rem;
+  }
+}

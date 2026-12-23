@@ -8,10 +8,10 @@ Prueba de laboratorio (Lighthouse) con teléfono lento y la red frenada de verda
 
 | Aparece lo principal | Antes | Después |
 |---|---|---|
-| Portada | 5.6 a 5.9 s | 2.6 a 2.8 s |
-| Demo | 5.5 a 5.7 s | 4.7 a 5.3 s |
+| Portada | 5.6 a 5.9 s | 2.4 a 2.6 s casi siempre, hasta 5.1 s |
+| Demo | 5.5 a 5.7 s | 4.6 a 5.1 s |
 
-En los dos casos «antes» es la versión publicada a mediodía del 23, medida igual. Una primera medición de este mismo día decía 8.1 → 4.8 y 7.7 → 2.7; era una simulación que contaba mal las animaciones, así que esta tabla la reemplaza. Lo recomendado es menos de 2.5 s: la portada casi llega, la demo no, porque espera a que el servidor cree un paciente nuevo.
+En los dos casos «antes» es la versión publicada a mediodía del 23, medida igual. Una primera medición de este mismo día decía 8.1 → 4.8 y 7.7 → 2.7; era una simulación que contaba mal las animaciones, así que esta tabla la reemplaza. Lo recomendado es menos de 2.5 s: la portada llega algunas veces, la demo no, porque espera a que el servidor cree un paciente nuevo.
 
 **Qué se hizo:** la portada ya viene escrita en la página (`src/first/`, `vite.config.ts`), así que se ve antes de que baje el código, en inglés o español. Primero salen dibujos ligeros y la animación llega después (`src/felt.ts`, `blender/stills.py`). Cada página baja solo su código. Una prueba en cada cambio evita que vuelva a engordar (`scripts/check-weight.mjs`).
 
@@ -33,6 +33,20 @@ Diez áreas, del 1 al 5. La nota es nuestra, viendo las pantallas en teléfono, 
 | Teléfono y tableta | 3 | 4 | En tableta se cortaba un letrero y el menú se partía en dos |
 
 No tocar: la luna, Alma, el muñeco con cruces y el hilo morado.
+
+## Las tres puertas del juez
+
+Con la skill `visual-quality-hackathon`, mirando pantallas de 1440×900 y 390×844. Lo primero es una simulación: ningún extraño lo ha leído todavía.
+
+| Puerta | Antes | Después |
+|---|---|---|
+| Se entiende en 10 segundos | A medias: en computadora no decía «hospital» | «Sales del hospital con una lista. Alma revisa que la entendiste.» |
+| La imagen es lo que hace el producto | A medias: el corte sí, la enfermera solo en palabras | Un hilo va del corte a «Tu enfermera ve», y cambia con cada respuesta. Dos fallas: «Necesita una llamada» |
+| El juez causa algo en 60 segundos | Pasa, con demasiadas salidas y en teléfono el resultado quedaba fuera de la pantalla | Todo cabe en 390×844. «Probar la demo» abre el camino guiado, con su botón siempre a la vista |
+
+- **Lo que fallaba de verdad:** si el servidor no contesta, la demo decía «Empezando…» para siempre. Ahora, a los 6 segundos, lo dice y enseña una grabación.
+- **Lo que se quitó:** la opción de repetir el video, que en la portada no se entendía (ahí no hay video), y del camino guiado los botones para cambiar de paciente y usar otro teléfono.
+- **Sin comprobar:** con una persona ajena, con cronómetro, y en un teléfono real de gama media.
 
 ## Lo que se intentó romper
 

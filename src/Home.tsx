@@ -15,7 +15,7 @@ export function Home({ lang }: { lang: Lang }) {
     <main>
       <Stage lang={lang} title={t.title} lead={t.lead} short={t.short} />
       <section className="go">
-        <a className="primary big" href="#/demo">
+        <a className="primary big" href="#/judge">
           {t.demo}
         </a>
         <p>{t.hint}</p>

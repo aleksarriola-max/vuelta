@@ -9,7 +9,7 @@ import { understand } from "../convex/voice/understand";
 import { CARE_SAMPLES } from "./careSamples";
 import { Doll } from "./Doll";
 import { lightArt, useStill, whenIdle } from "./felt";
-import type { Lang } from "./i18n";
+import { UI, type Lang } from "./i18n";
 import { Face, type Mood } from "./Puppet";
 import { Sewn } from "./Sewn";
 import { SITE } from "./siteText";
@@ -109,13 +109,16 @@ export function Stage({ lang, title, lead, short }: Words) {
     if (good) sewn(attempt === 2);
     else if (outcome === "misunderstood") cutOpens();
   }, [heard]);
+  const missed = outcome === "misunderstood" || outcome === "unsure";
   const status: TopicStatus = good
     ? attempt === 2
       ? "recovered"
       : "understood"
-    : outcome === "misunderstood" || outcome === "unsure" || attempt === 2
-      ? "reteaching"
-      : "pending";
+    : missed && attempt === 2
+      ? "call"
+      : missed || attempt === 2
+        ? "reteaching"
+        : "pending";
   const answer = (text: string, to: 1 | 2 = attempt) => {
     setAuto(false);
     setAttempt(to);
@@ -181,6 +184,16 @@ export function Stage({ lang, title, lead, short }: Words) {
       <div className="opening-band">
         <Suture key={plan} statuses={[status, "pending", "pending"]} label="" />
       </div>
+      <p className={`nurse-sees is-${status}`} aria-live={auto ? undefined : "polite"}>
+        <span>{t.nurse}</span>
+        <b key={status}>
+          {!missed && !good && outcome && outcome !== "partial"
+            ? t.asksAgain
+            : status === "pending"
+              ? t.waiting
+              : UI[lang].status[status]}
+        </b>
+      </p>
       <div className="desk on-dark">
         <div>
           <p className="desk-said">
@@ -197,11 +210,10 @@ export function Stage({ lang, title, lead, short }: Words) {
           <p className="desk-verdict" role={auto ? undefined : "status"}>
             {outcome ? (
               <>
-                <b>{t.verdict[outcome]}</b> {good && attempt === 2 ? t.gold : t.why[outcome]}
+                <b>{t.verdict[outcome]}</b>{" "}
+                {good && attempt === 2 ? t.gold : status === "call" ? t.twice : t.why[outcome]}
               </>
-            ) : (
-              !said && !explaining && t.waiting
-            )}
+            ) : null}
           </p>
         </div>
         {goOn ? (
@@ -242,15 +254,9 @@ export function Stage({ lang, title, lead, short }: Words) {
                   <button type="button" className="link" onClick={() => answer(sample.own)}>
                     {round.topicId === "dry" && attempt === 1 ? t.mixedLabel : t.ownLabel}
                   </button>{" "}
-                  {round.topicId === "dry" ? (
-                    <button type="button" className="link" onClick={() => answer(round.main[lang], 1)}>
-                      {t.parrotLabel}
-                    </button>
-                  ) : (
-                    <button type="button" className="link" onClick={() => answer(sample.wrong)}>
-                      {t.wrongLabel}
-                    </button>
-                  )}
+                  <button type="button" className="link" onClick={() => answer(sample.wrong)}>
+                    {t.wrongLabel}
+                  </button>
                 </>
               )}
             </p>

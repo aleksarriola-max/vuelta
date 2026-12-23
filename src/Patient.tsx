@@ -160,7 +160,7 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           t={t}
           onEnded={() => void go("ask")}
         />
-        <button className="primary" onClick={() => void go("ask")}>
+        <button className="primary to-question" onClick={() => void go("ask")}>
           {t.ready}
         </button>
       </>

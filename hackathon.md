@@ -224,3 +224,9 @@ Scored ten visual areas from screenshots at three sizes, by our own judgment, an
 no longer cut the label. The home page is written ahead at build time (`src/first/`), so on a slow phone its main picture
 shows in 2.6 to 2.8 seconds instead of 5.6 to 5.9 in the lab. That replaces the simulated numbers in the entry above. The
 demo still takes about 5 seconds there.
+
+### 2026-12-23 - audit: the judge's first minute
+Checked the first screen against three questions: is it clear in ten seconds, is the picture the mechanism, does the
+visitor cause something (`docs/AUDITORIA.md`). Now it says who it's for, a thread runs from the cut to what the nurse sees,
+and missing twice shows "Needs a call". On a phone it all fits on one screen. "Try the demo" opens the guided path. If the
+server doesn't answer, the demo says so and shows a recording instead of waiting forever. No outsider has timed it yet.

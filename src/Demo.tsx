@@ -41,6 +41,7 @@ export function DemoPage({
   const [tab, setTab] = useState<"phone" | "board">("phone");
   const [error, setError] = useState("");
   const [seen, setSeen] = useState("");
+  const [slow, setSlow] = useState(false);
   const wanted = useRef<string | null>(demo?.want ?? null);
   const room = useRef<HTMLElement>(null);
   useEffect(() => askFor("room-home.webp", "dry", "nurse", "suture"), []);
@@ -92,6 +93,13 @@ export function DemoPage({
     if (wanted.current !== want || (live === null && last === demo)) void start();
   });
 
+  const waiting = !demo || demo.want !== want;
+  useEffect(() => {
+    if (!waiting) return setSlow(false);
+    const id = setTimeout(() => setSlow(true), 6000);
+    return () => clearTimeout(id);
+  }, [waiting]);
+
   if (!demo || demo.want !== want)
     return (
       <main className="page demo-wait">
@@ -106,7 +114,10 @@ export function DemoPage({
             </button>
           </>
         ) : (
-          <p>{t.starting}</p>
+          <p role="status">{slow ? t.slow : t.starting}</p>
+        )}
+        {(slow || error) && (
+          <video src="/vuelta-film.mp4?v=2" poster="/film.jpg?v=2" controls playsInline preload="none" />
         )}
       </main>
     );
