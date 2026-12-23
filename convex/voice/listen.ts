@@ -44,7 +44,7 @@ const LEXICON: Record<Term, string> = {
   OR: "or nor o ni",
   IF: "if when unless si cuando",
   JOIN: "but then so and pero luego entonces y pues",
-  wet: "wet water splash splashed mojo mojar moja mojarla mojarlos mojarme mojado mojada mojados moje mojen agua",
+  wet: "wet water splash splashed mojo mojar moja mojarla mojarlos mojarme mojado mojada mojados moje mojen agua aguita",
   wash: "wash washing shower showering bath bathe tub tina banera soak soaking rinse scrubbing soap lavo lavar lavarla lavarme lavarlos lave ducho duchar ducharme duche bano banar banarme remojo remojar enjuago jabon regadera",
   dry: "dry drying seca seco secar secarla secarlos secarme seque secas secos secandola secandolos",
   cover: "cover covered plastic bandage bandaid curita bolsa tapo tapar cubro cubrir cubierta plastico venda",
@@ -61,7 +61,7 @@ const LEXICON: Record<Term, string> = {
   swelling: "swollen swelling swells hinchada hinchado hinchazon inflamada inflamado inflamacion",
   infection: "infection infected infeccion infectada infectado infecto infectando",
   bad: "bad wrong worse serious mal malo grave peor",
-  normal: "NORMAL normal fine okay ok healing good bien sanando sana sanar",
+  normal: "NORMAL normal fine okay ok healing good bien sanando sana sanar curando cicatrizando",
   call: "call calling called phone contact clinic doctor nurse hospital emergency ring ringing hablo hablarles llamo llamar llamaria llame llamarles llamarlos llamada telefono marco marcar aviso avisar aviso clinica doctora medico enfermera urgencias consultorio",
   wait: "wait waiting espero esperar esperaria espere aguanto aguantar aguardo",
   now: "NOW today now immediately tonight straightaway ahora ahorita hoy inmediatamente enseguida ya pronto rapido soon quickly friday viernes",
@@ -175,6 +175,26 @@ function unglue(w: string): string[] | null {
 
 /** Fixed phrases whose words mean something different on their own. */
 const PHRASES: [RegExp, string][] = [
+  // "I don't let the water touch it": the no belongs to the water, not to the letting.
+  [
+    /\b(agua|water) (no|doesnt|dont|cant|wont|never)( (se|me|la|le|lo))? (get|touch|reach|toque|toca|llegue|llega|entre|entra|caiga|cae)\b/g,
+    " no wet ",
+  ],
+  [/\bno (dejo|dejar|dejare|dejaria|voy a dejar) que\b|\b(dont|wont|not|never) (let|letting)\b/g, " no "],
+  [/\b(stay|staying|keep|keeping) away from\b|\bsponge bath\b|\bbano de esponja\b/g, " no wet "],
+  [/\bya (el|la) (?=(lunes|martes|semana|cita)\b)/g, " "],
+  [/\bde una vez\b|\bthis minute\b/g, " NOW "],
+  [/\bgo in (?=(today|now|tonight|right)\b)|\bget (it|this) (looked at|checked|seen)\b/g, " call "],
+  [/\bque me la (revisen|vean|chequen)\b|\b(tell them|les digo|les aviso)\b/g, " call "],
+  [/\b(dont|not) (want to )?bother (them|anyone|the clinic)\b|\bno (quiero|voy a) molestar\w*/g, " no call "],
+  [/\bgive it (a |some )?(few |couple |couple of )?(more )?(days|time)\b/g, " wait "],
+  [
+    /\bnothing (would |really )?worr(y|ies) me\b|\bnot going to look\b|\bno la voy a (ver|mirar|revisar)\b/g,
+    " wait ",
+  ],
+  [/\bits nothing\b|\bnothing serious\b|\bno es nada\b/g, " NORMAL "],
+  [/\bwip(e|ing) (it |them )?(hard|fast)\b/g, " rub "],
+  [/\bbutterfly (strip|bandage)s?\b|\b(tape|glue) it\b/g, " cover "],
   [
     /\b(right|straight) (away|now)\b|\bas soon as( possible)?\b|\bde inmediato\b|\bya mismo\b|\ben (este )?(mismo )?momento\b|\ben ese momento\b|\blo antes posible\b/g,
     " NOW ",
@@ -216,7 +236,8 @@ const UNSURE =
 
 export function listen(raw: string): Listened {
   const changed: string[] = [];
-  const base = strip(raw.slice(0, 600));
+  // Said twice it means "right now" in Mexico. Repeats are dropped below, so this comes first.
+  const base = strip(raw.slice(0, 600)).replace(/\bluego luego\b/g, "ahorita");
   // Marks survive as breaks; a microphone usually sends none.
   const tokens = base
     .replace(/[.,;:?!¿¡]+/g, " | ")

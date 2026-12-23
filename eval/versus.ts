@@ -9,6 +9,7 @@
 import { understand, type Outcome } from "../convex/voice/understand";
 import { CASES } from "./cases";
 import embedding from "./embedding.json";
+import { SECOND } from "./second";
 import similarity from "./similarity.json";
 
 type Topic = "dry" | "signs" | "call";
@@ -170,6 +171,24 @@ const passes: Record<Method, (a: Answer) => boolean> = {
  * is the one to quote. Kept by hand on purpose.
  */
 export const FIRST = { right: 68, of: 74, dangerAccepted: 1, wrongs: 32, goodHeldBack: 5, goods: 31 };
+/**
+ * First run of the second set, before any rule changed. It accepted "I'll take
+ * a quick shower and pat it dry after". Three good answers are still held back
+ * on purpose: heat, smell and chills aren't on the patient's sheet, so Alma
+ * asks for another sign.
+ */
+export const FIRST_SECOND = {
+  right: 86,
+  of: 97,
+  dangerAccepted: 1,
+  wrongs: 41,
+  goodHeldBack: 10,
+  goods: 43,
+};
+export const FIRST_RUNS = Object.fromEntries(
+  Object.entries(FIRST).map(([k, x]) => [k, x + FIRST_SECOND[k as keyof typeof FIRST]]),
+) as typeof FIRST;
+export const ALL = [...ANSWERS, ...SECOND];
 
 export type Tally = {
   right: number;
@@ -181,7 +200,7 @@ export type Tally = {
 };
 export function versus(
   method: Method,
-  list = ANSWERS,
+  list = ALL,
 ): Tally & { rows: (Answer & { passed: boolean; outcome?: Outcome })[] } {
   const rows = list.map((a) => ({
     ...a,

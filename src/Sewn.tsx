@@ -5,7 +5,7 @@ import { evidence } from "../convex/voice/evidence";
 export function Sewn({ text, topicId, attempt }: { text: string; topicId: string; attempt: number }) {
   const pieces = useMemo(() => evidence(topicId, attempt, text), [text, topicId, attempt]);
   return (
-    <span className="sewn">
+    <span className={`sewn ${attempt === 2 ? "second" : ""}`}>
       “
       {pieces.map((p, i) => (
         <span key={`${text}${i}`}>

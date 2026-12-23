@@ -1832,6 +1832,12 @@ main {
 .sewn mark.bad {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 6q3.750-5 7.500 0t7.500 0' fill='none' stroke='%23ee6a3c' stroke-width='2.4'/%3E%3C/svg%3E");
 }
+.sewn.second mark.good {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23c98a00' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
+.board .sewn.second mark.good {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23f2c14e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+}
 .board .sewn mark.good {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23a99fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
@@ -1850,30 +1856,12 @@ main {
   padding: clamp(1rem, 2vw, 1.5rem);
   margin-top: 1.5rem;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 0.8rem;
 }
 .try .nurse-says {
   margin: 0;
-}
-.try-answers {
-  display: grid;
-  gap: 0.5rem;
-}
-.try-answers button {
-  min-height: 48px;
-  padding: 0.6rem 1rem;
-  border: 2px solid var(--scrub);
-  border-radius: 12px;
-  background: none;
-  color: inherit;
-  font: inherit;
-  font-weight: 600;
-  text-align: left;
-  overflow-wrap: anywhere;
-}
-.try-answers button[aria-pressed="true"] {
-  background: var(--scrub);
-  color: #fff;
 }
 .try-cut {
   overflow: hidden;
@@ -1889,21 +1877,53 @@ main {
   margin: 0;
   min-height: 3em;
 }
+.try-said .waiting {
+  color: var(--soft, #4c6b63);
+}
+.try form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+}
+.try form label {
+  font-weight: 600;
+}
+.try form div {
+  display: flex;
+  gap: 0.5rem;
+}
+.try form input {
+  flex: 1;
+  min-width: 0;
+  min-height: 48px;
+}
+.try-ideas {
+  margin: 0;
+  line-height: 1.3;
+}
+.try .link {
+  background: none;
+  border: 0;
+  text-align: left;
+  padding: 0.4rem 0;
+  margin-right: 0.7rem;
+  color: var(--thread);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
 @media (min-width: 1000px) {
   .try {
     margin-top: 0;
+    min-height: 37rem;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .sewn mark {
     animation: none;
   }
-}
-
-.try-answers small {
-  display: block;
-  font-weight: 400;
-  font-size: 0.95rem;
 }
 
 /* The comparison with simpler methods */
@@ -2022,4 +2042,28 @@ main {
 .nurse-voice .check input {
   width: auto;
   margin-top: 0.3rem;
+}
+
+.told h4 {
+  margin: 0.9rem 0 0.2rem;
+}
+.told p {
+  margin: 0.25rem 0;
+}
+
+.speaking {
+  margin: 0.6rem 0;
+  padding: 0.7rem 1rem;
+  border-radius: 12px;
+  background: #ffffff1a;
+}
+.speaking p {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.speaking small {
+  color: var(--mint);
+  font-size: 0.95rem;
 }

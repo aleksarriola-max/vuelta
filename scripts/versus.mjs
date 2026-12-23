@@ -1,7 +1,7 @@
 /** --list prints what scripts/embedding.py needs. Without it, prints the comparison. */
 import { createServer } from "vite";
 const vite = await createServer({ configFile: false, server: { middlewareMode: true }, logLevel: "error" });
-const { ANSWERS, versus } = await vite.ssrLoadModule("/eval/versus.ts");
+const { ALL, versus } = await vite.ssrLoadModule("/eval/versus.ts");
 const { TOPICS } = await vite.ssrLoadModule("/convex/content.ts");
 const { CASES } = await vite.ssrLoadModule("/eval/cases.ts");
 await vite.close();
@@ -11,7 +11,7 @@ if (process.argv.includes("--list")) {
     !/\b(the|it|I|is|my|to)\b/.test(s);
   console.log(
     JSON.stringify({
-      answers: ANSWERS.map((a) => {
+      answers: ALL.map((a) => {
         const q = TOPICS.find((t) => t.id === a.topicId).questions[a.attempt - 1];
         const lang = spanish(a.said) ? "es" : "en";
         return {

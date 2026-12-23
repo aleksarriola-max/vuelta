@@ -8,9 +8,21 @@ import { Suture } from "./Suture";
 
 const ok = (s: string) => s === "understood" || s === "recovered";
 
+/** Words as they arrive. Nothing is judged until the patient confirms them. */
+function Speaking({ text, checking, lang }: { text: string; checking: boolean; lang: Lang }) {
+  const t = UI[lang];
+  return (
+    <div className="speaking">
+      <p>{checking ? `“${text}”` : `“${text.replace(/[.,…]+$/, "")}…`}</p>
+      <small>{checking ? t.checkingWords : t.speakingNow}</small>
+    </div>
+  );
+}
+
 export function Board({ token, lang, activePatient }: { token: string; lang: Lang; activePatient?: string }) {
   const t = UI[lang];
   const board = useQuery(api.boards.get, { boardToken: token });
+  const speaking = useQuery(api.voice.live.onBoard, { boardToken: token });
   const add = useMutation(api.boards.addPatient);
   const evening = useMutation(api.boards.busyEvening);
   const markCalled = useMutation(api.boards.markCalled);
@@ -113,6 +125,9 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
               <h3>{p.name}</h3>
               <p className="doing">{doing(p)}</p>
             </div>
+            {speaking?.find((s) => s.patient === p.token) && (
+              <Speaking {...speaking.find((s) => s.patient === p.token)!} lang={lang} />
+            )}
             <Suture statuses={p.statuses} label={score} quiet={crowded && !needsCall} />
             {open && !(crowded && !mine) && (
               <ol className="topics">
@@ -125,6 +140,16 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
               </ol>
             )}
             {!crowded && <p className="score">{score}</p>}
+            {p.told.length > 0 && !crowded && (
+              <div className="told">
+                <h4>{t.told}</h4>
+                {p.told.map((a) => (
+                  <p key={a.topicId}>
+                    <Sewn text={a.said} topicId={a.topicId} attempt={a.attempt} />
+                  </p>
+                ))}
+              </div>
+            )}
             {p.alert && (
               <p className="alarm" role="alert">
                 {t.alert[p.alert]}

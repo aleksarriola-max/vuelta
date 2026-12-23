@@ -78,6 +78,16 @@ export default defineSchema({
     missing: v.array(v.string()),
   }).index("by_session", ["sessionId"]),
 
+  // What a patient is saying right now. Gone as soon as they confirm it.
+  speaking: defineTable({
+    sessionId: v.id("sessions"),
+    boardId: v.id("boards"),
+    text: v.string(),
+    checking: v.boolean(),
+  })
+    .index("by_session", ["sessionId"])
+    .index("by_board", ["boardId"]),
+
   // Questions the approved sheet doesn't answer. A person has to.
   nurseNotes: defineTable({ sessionId: v.id("sessions"), text: v.string() }).index("by_session", [
     "sessionId",

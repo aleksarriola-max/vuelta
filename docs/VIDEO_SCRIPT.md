@@ -26,7 +26,7 @@ One patient, one question, one thread. Record in English at 1440 × 900 with the
 - **0:42** Answer again, fast, nervous, half in Spanish. The words come out glued together. Alma reads them back: "Is this what you meant?" Yes.
 - **0:55** Silence. The needle sews the cut in gold, and the thread runs under the exact words that did it.
 - **1:05** "If she can't hear you, she asks. It never counts against you."
-- **1:12** "On 74 new answers, looking for keywords accepted ten dangerous ones, a text model nine. Vuelta accepted one on its first run, and that one is closed."
+- **1:12** "On 171 new answers, looking for keywords accepted twenty dangerous ones. So did a text model. Vuelta accepted two on its first runs, and both are closed."
 - **1:22** The nurse's board: one patient sewn, one left open. "The one still open is the one she calls."
 - **1:28** "Vuelta. Understood, before the first night home."
 

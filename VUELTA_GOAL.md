@@ -54,6 +54,8 @@ Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
 
 **Lo que cambió:** la semana 1 tuvo **un solo ganador** entre 62: [Aloud](https://github.com/HamdanEsmail/aloud), un examen oral que marca tus palabras exactas. Usa 4 servicios, todos probados en vivo, tiene un video de 91 segundos y se compara contra un método simple. En la semana 2, ninguna de las primeras 17 entregas usa Hedra. No está publicado que la Mac mini sea para el mejor uso de Hedra: puede ser para el ganador general.
 
+**Actualización, 22 dic, noche: hay un rival casi igual.** [Toolbox Talk](https://github.com/chinesepowered/hack-buildbreak2) ya entregó: avatar explica, el trabajador contesta en voz alta y el supervisor lo ve en vivo. Tiene AssemblyAI corriendo, video, nueve idiomas y 160 respuestas escritas a ciegas. Lo que no tiene, según su propio código y README: ningún trabajo real de Hedra, y cuando alguien falla repite el mismo clip con la misma pregunta. Ahí se gana: Hedra de verdad, otra explicación con otra pregunta, y que no baste repetir de memoria.
+
 | # | Qué falta | Quién | Puntos | Listo cuando |
 |---|---|---|---|---|
 | 1 | Un clip real de Hedra con Alma | Aleks, con guía | +8 junto con el 2 | Se ve en el sitio |

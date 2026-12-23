@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, elevenlabs-voice-clone, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-22T21:21:36Z
+- **Last updated:** 2026-12-22T23:58:31Z
 
 ## Partner evidence
 
@@ -98,3 +98,12 @@ Thread runs under the exact words that decided each answer (`convex/voice/eviden
 AssemblyAI is written in as Alma's ear and voice
 and tested against a fake; it hasn't run against the live service yet
 (`convex/voice/speech.ts`, `src/ear.ts`).
+
+### 2026-12-22 - aa760f0
+Reciting a clip word for word no longer passes: Alma asks what the patient would do,
+and it isn't a miss (22 of 24 recitals passed before, none now). The nurse's board shows
+words as they are spoken and judges nothing until the patient confirms them. The first
+screen plays a whole round: wrong answer, another explanation, new question, gold thread.
+Wrote and committed 97 more answers before running them: 86 judged right, 1 of 41
+dangerous ones accepted. Then fixed what that showed (`convex/voice/echo.ts`,
+`convex/voice/live.ts`, `src/Try.tsx`, `eval/second.ts`, `eval/VERSUS.md`).

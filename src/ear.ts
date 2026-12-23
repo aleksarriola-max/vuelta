@@ -60,12 +60,14 @@ export async function openEar(
         .filter(Boolean)
         .join(" ");
     let ended = () => {};
+    let opened = false; // a line that never opened isn't a lost one: the browser's ear takes over
     socket = new WebSocket(url);
     const line = socket;
     await new Promise<void>((ok, no) => {
       const late = setTimeout(() => no(new Error("late")), 6000);
       line.onopen = () => {
         clearTimeout(late);
+        opened = true;
         for (const x of waiting.splice(0)) line.send(x);
         ok();
       };
@@ -80,7 +82,7 @@ export async function openEar(
         clearTimeout(late);
         no(new Error("closed"));
         ended();
-        if (!over) {
+        if (opened && !over) {
           drop();
           on.lost();
         }

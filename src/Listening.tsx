@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { FOLLOW_UPS, LINES, OPEN_QUESTIONS } from "../convex/voice/lines";
 import { listen } from "../convex/voice/listen";
+import { echoes } from "../convex/voice/echo";
 import { understand } from "../convex/voice/understand";
 import type { Lang } from "./i18n";
 import { SITE } from "./siteText";
@@ -20,15 +21,16 @@ export function ListeningPage({ lang }: { lang: Lang }) {
   const text = hearing ? ear.live : said;
   const l = listen(text);
   const r = understand(at.topicId, at.attempt, text);
+  const outcome = r.outcome === "understood" && echoes(text) ? "echo" : r.outcome;
   const tone =
-    r.outcome === "understood"
+    outcome === "understood"
       ? "good"
-      : r.outcome === "unclear" || r.outcome === "partial" || r.outcome === "unsure"
+      : outcome === "echo" || r.outcome === "unclear" || r.outcome === "partial" || r.outcome === "unsure"
         ? "calm"
         : "bad";
   const says =
-    r.outcome === "partial"
-      ? FOLLOW_UPS[r.missing[0]][lang]
+    r.outcome === "partial" || outcome === "echo"
+      ? FOLLOW_UPS[r.missing[0] ?? "gently"][lang]
       : r.outcome === "unclear"
         ? LINES.again[lang]
         : r.outcome === "unsure" || r.outcome === "misunderstood"
@@ -47,7 +49,7 @@ export function ListeningPage({ lang }: { lang: Lang }) {
     l.changed.length ? l.changed.join(", ") : t.nothing,
     ideas.length ? <>{ideas}</> : t.noIdeas,
     <b key="d" className={`verdict ${tone}`}>
-      {t.outcomes[r.outcome]}
+      {t.outcomes[outcome]}
     </b>,
     ...(says ? [`“${says}”`] : []),
   ];
