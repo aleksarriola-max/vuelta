@@ -174,3 +174,8 @@ couldn't be read under the mouse; fixed (`public/vuelta-film.mp4`, `blender/film
 Every sentence a patient reads or hears was measured in both languages, and the hard ones rewritten
 and compared with their MedlinePlus pages (`eval/READING.md`, `docs/FRASES.md`). It showed a gap: the
 C-section plan never said when bleeding is too much. Now it does. The owner still has to approve the changes.
+
+### 2026-12-23 - evidence, and asking again
+Read the studies on teach-back and the projects closest to ours (`docs/MERCADO.md`). The home page now shows
+one study as a hundred homes with the lights on or off (`src/Homes.tsx`). The same study shows people forget
+within days, so the care history asks again from day 2 (`src/Again.tsx`, `convex/care/round.ts`).

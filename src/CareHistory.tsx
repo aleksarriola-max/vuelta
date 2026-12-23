@@ -1,11 +1,19 @@
 import { useSyncExternalStore, useState } from "react";
 import { GUIDES, type Flag } from "../convex/care/guides";
+import { Again } from "./Again";
 import { CARE } from "./careText";
 import type { Lang } from "./i18n";
 
 type Feel = "better" | "same" | "worse";
 /** `home` and the days in `felt` are dates like 2026-12-22, in the person's own time. */
-type Entry = { key: string; plan: string; home: string; flags: Flag[]; felt: Record<string, Feel> };
+type Entry = {
+  key: string;
+  plan: string;
+  home: string;
+  flags: Flag[];
+  felt: Record<string, Feel>;
+  again?: string;
+};
 
 const PLACE = "vuelta-care";
 const EVENT = "vuelta-care";
@@ -153,6 +161,9 @@ function One({
           </ul>
         </div>
       )}
+      {n >= 2 && n < 60 && !e.again && (
+        <Again plan={g.id} lang={lang} done={() => change({ again: today() })} />
+      )}
       <div className="one-foot">
         <label>
           {t.when}
@@ -160,7 +171,11 @@ function One({
             type="date"
             value={e.home}
             max={today()}
-            onChange={(x) => x.target.value && x.target.value <= today() && change({ home: x.target.value })}
+            onChange={(x) =>
+              x.target.value &&
+              x.target.value <= today() &&
+              change({ home: x.target.value, again: undefined })
+            }
           />
         </label>
         <button className="ghost small" onClick={remove}>

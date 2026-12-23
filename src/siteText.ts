@@ -118,6 +118,19 @@ const en = {
         distress: "In the app, Alma tells you to call for help and alerts the nurse.",
       } as Record<string, string>,
     },
+    homes: {
+      title: "Did they go home knowing what to do?",
+      told: "of 100 people went home without part of it clear.",
+      asked: "of 100, when someone asked them to say it back.",
+      toldLabel: "They were only told",
+      askedLabel: "They said it back",
+      picture: (n: number) => `A hundred homes at night. ${n} of them are dark.`,
+      later:
+        "Days later, some of it had faded: 34 of 100, against 53. That's why Alma sends you home with a sheet and asks again.",
+      limits:
+        "One hospital in the Netherlands, 483 people. Staff asked the questions, not Alma. The groups weren't chosen at random, and people who didn't speak Dutch were left out. Vuelta hasn't been tested with patients.",
+      source: "Read the study",
+    },
     loopTitle: "A video isn't enough",
     loop: [
       ["Explain", "A Hedra avatar explains one idea in about ten seconds."],
@@ -447,6 +460,19 @@ export const SITE: Record<"en" | "es", typeof en> = {
           urgent: "En la app, Alma te dice que pidas ayuda y avisa a la enfermera.",
           distress: "En la app, Alma te dice que pidas ayuda y avisa a la enfermera.",
         } as Record<string, string>,
+      },
+      homes: {
+        title: "¿Se fueron a casa sabiendo qué hacer?",
+        told: "de cada 100 personas se fueron sin tener clara una parte.",
+        asked: "de cada 100, cuando alguien les pidió que lo contaran.",
+        toldLabel: "Solo se lo dijeron",
+        askedLabel: "Lo contaron",
+        picture: (n: number) => `Cien casas de noche. ${n} están a oscuras.`,
+        later:
+          "Días después, una parte se olvidó: 34 de cada 100, contra 53. Por eso Alma te manda a casa con una hoja y te vuelve a preguntar.",
+        limits:
+          "Un hospital de Países Bajos, 483 personas. Preguntó el personal, no Alma. Los grupos no se eligieron al azar y quedó fuera quien no hablaba neerlandés. Vuelta no se ha probado con pacientes.",
+        source: "Leer el estudio",
       },
       loopTitle: "Un video no basta",
       loop: [

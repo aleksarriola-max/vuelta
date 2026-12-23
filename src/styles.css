@@ -1893,7 +1893,7 @@ main {
   background-size: 0.62em 0.42em;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
-  animation: stitch 0.9s steps(12) both;
+  animation: stitch 0.5s ease-out both;
 }
 .sewn mark.good {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%234a3fe0' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -1911,12 +1911,9 @@ main {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23a99fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 @keyframes stitch {
-  /* Only the thread is hidden while it's being sewn. The words always show. */
+  /* Only the thread moves. A clip here hides whole words when the phrase wraps onto a second line. */
   from {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.4em), 0 calc(100% - 0.4em), 0 100%, 0 100%);
-  }
-  to {
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.4em), 100% calc(100% - 0.4em), 100% 100%, 0 100%);
+    background-position: 0 calc(100% + 0.5em);
   }
 }
 /* The comparison with simpler methods */
@@ -3505,4 +3502,159 @@ main {
 .board .primary:hover:not(:disabled) {
   background: #dff3ea;
   color: #12332c;
+}
+
+/* A hundred homes. Dark means part of it wasn't clear. */
+.homes {
+  background: #0d2723;
+  color: #fff;
+  padding: clamp(2.8rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
+}
+.homes h2 {
+  font-size: clamp(1.9rem, 4vw, 3.2rem);
+  letter-spacing: -0.03em;
+  max-width: 20ch;
+}
+.homes-words {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.6rem 2rem;
+  align-items: end;
+}
+.homes-words h2 {
+  grid-column: 1 / -1;
+}
+.homes-count {
+  font-size: 1.25rem;
+  max-width: 34ch;
+}
+.homes-count b {
+  display: block;
+  font:
+    750 clamp(4rem, 9vw, 7rem)/0.95 "Bricolage Grotesque Variable",
+    sans-serif;
+  letter-spacing: -0.05em;
+  color: #f0bd4b;
+}
+.homes-pick {
+  display: flex;
+  border: 1px solid #a9d3c580;
+  border-radius: 0.7rem;
+  padding: 0.25rem;
+}
+.homes-pick button {
+  border: 0;
+  background: none;
+  color: #fff;
+  min-height: 2.75rem;
+  padding: 0.4rem 1rem;
+  border-radius: 0.5rem;
+  font-weight: 700;
+}
+.homes-pick [aria-pressed="true"] {
+  background: #f0bd4b;
+  color: #1c1503;
+}
+.homes-street {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 0.7rem clamp(0.3rem, 1vw, 1rem);
+  margin: 2rem 0 1.6rem;
+}
+.homes-street svg {
+  width: 100%;
+  overflow: visible;
+  transition-delay: inherit;
+}
+.homes-street path {
+  stroke-linejoin: round;
+  stroke-width: 2;
+  transition: fill 0.5s;
+  transition-delay: inherit;
+}
+.homes-street .wall {
+  fill: #1b403a;
+}
+.homes-street .roof {
+  fill: #2b564e;
+}
+.homes-street .pane {
+  fill: #081a17;
+}
+.homes-street .on .wall {
+  fill: #a9583a;
+}
+.homes-street .on:nth-child(3n) .wall {
+  fill: #4a55a8;
+}
+.homes-street .on:nth-child(4n) .wall {
+  fill: #35806c;
+}
+.homes-street .on .roof {
+  fill: #e3dcc4;
+}
+.homes-street .on .pane {
+  fill: #ffd668;
+}
+.homes-later {
+  font-size: 1.25rem;
+  max-width: 60ch;
+}
+.homes .fine {
+  margin-top: 0.8rem;
+  color: #c4dad2;
+  max-width: 80ch;
+}
+@media (max-width: 700px) {
+  .homes-words {
+    grid-template-columns: 1fr;
+  }
+  .homes-pick button {
+    flex: 1;
+    padding-inline: 0.4rem;
+  }
+  .homes-street {
+    grid-template-columns: repeat(10, 1fr);
+    gap: 0.5rem 0.6rem;
+  }
+}
+
+/* Days later, Alma asks once more. */
+.one-again {
+  background: #e2dffb;
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+  display: grid;
+  gap: 0.7rem;
+  justify-items: start;
+}
+.one-again > p,
+.one-ask {
+  font-weight: 700;
+}
+.one-again form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+.one-again input {
+  flex: 1 1 12rem;
+  min-width: 0;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.7rem;
+  border: 1px solid var(--soft);
+  border-radius: 0.5rem;
+  background: #fff;
+}
+.one-again [role="status"] {
+  display: grid;
+  gap: 0.5rem;
+}
+.one-again ul {
+  padding-left: 1.2rem;
+}
+.one-stop {
+  color: var(--alert);
+  font-weight: 700;
 }

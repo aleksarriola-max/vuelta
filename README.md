@@ -19,6 +19,17 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 <sub>The first screen of the site, recorded from the local preview. In the demo, Alma is still an animated stand-in: no Hedra video has been generated yet.</sub>
 
+## Why say it back
+
+![A hundred homes at night. With the button "They said it back" pressed, twelve are dark](docs/homes.png)
+
+- **Being told isn't enough.** In one emergency room, 49 of 100 people left with part of their instructions unclear. When staff asked them to say it back, it was 12 of 100. What they missed most was when to come back. ([EM-TeBa, 483 people, not randomized](https://pmc.ncbi.nlm.nih.gov/articles/PMC7513274/))
+- **"Did you understand?" doesn't work.** People who hadn't understood noticed it only 20% of the time. ([Engel et al., 140 people](https://researchconnect.stonybrook.edu/en/publications/patient-comprehension-of-emergency-department-care-and-instructio/))
+- **It rarely happens.** In 47 recorded visits with Spanish-speaking families, nobody was asked to say it back. ([Gutman et al.](https://pmc.ncbi.nlm.nih.gov/articles/PMC6855246))
+- **It fades.** A few days later it was 34 of 100, against 53. So the care history asks again from day 2, about when to call (`src/Again.tsx`).
+
+Those studies are about people asking, not about Vuelta, which hasn't been tested with patients. Others have built teach-back too: [who, and what's different](docs/MERCADO.md) (in Spanish).
+
 ## A whole evening, out loud
 
 | Eight people answering at once | The record the nurse keeps |

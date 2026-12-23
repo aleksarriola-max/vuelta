@@ -199,3 +199,17 @@ test("the first screen can ask about every plan, and never gets the right answer
     }
   }
 });
+
+test("days later Alma asks about when to call, and never sends the answers", async () => {
+  const t = convexTest(schema, modules);
+  for (const lang of ["en", "es"] as const)
+    for (const plan of PLAN_IDS) {
+      const r = (await t.query(api.care.round.last, { lang, plan }))!;
+      const topic = topicsOf(plan).at(-1)!;
+      expect(r.topicId).toBe(topic.id);
+      expect(topic.scripts.main.en, plan).toMatch(/call|help|emergency/i);
+      for (const q of topic.questions) expect(JSON.stringify(r), plan).not.toContain(q.why[lang]);
+      expect(JSON.stringify(r)).not.toContain('"correct"');
+    }
+  expect(await t.query(api.care.round.last, { lang: "en", plan: "nope" })).toBeNull();
+});

@@ -2,6 +2,7 @@ import { useState } from "react";
 import { guideOf } from "../convex/care/guides";
 import { Face, type Mood } from "./Puppet";
 import { UI, type Lang } from "./i18n";
+import { Homes } from "./Homes";
 import { Scene } from "./Scene";
 import { Stage } from "./Stage";
 import { SITE } from "./siteText";
@@ -20,6 +21,7 @@ export function Home({ lang }: { lang: Lang }) {
         <p>{t.hint}</p>
       </section>
       <Scene pause={UI[lang].pause} play={UI[lang].play} />
+      <Homes lang={lang} />
       <section className="loop">
         <h2>{t.loopTitle}</h2>
         <ol>
