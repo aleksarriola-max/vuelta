@@ -119,6 +119,8 @@ function line() {
     },
   };
 }
+/** Some lines go before the server hears anything, some just before its answer arrives. */
+const DROP_WITHIN_MS = 400;
 const NOTE = "Can I get on a plane tomorrow?";
 const board = (boardToken) => http.query(api.boards.get, { boardToken });
 
@@ -130,7 +132,7 @@ async function hallway(n, how) {
   await Promise.all(
     phones.map(async (p, i) => {
       const args = { token: p.token, text: NOTE };
-      const wait = (i / n) * 60;
+      const wait = (i / n) * DROP_WITHIN_MS;
       try {
         if (how === "convex") {
           const l = line();
@@ -155,12 +157,19 @@ async function hallway(n, how) {
               headers: { "content-type": "application/json" },
               body,
               signal,
-            }).then((r) => r.json());
+            })
+              .then((r) => r.json())
+              .then((r) =>
+                r.status === "success"
+                  ? r
+                  : Promise.reject({ data: r.errorData ?? { code: r.errorMessage } }),
+              );
           const stop = new AbortController();
           setTimeout(() => stop.abort(), wait);
           try {
             await post(stop.signal);
-          } catch {
+          } catch (e) {
+            if (!stop.signal.aborted) throw e;
             dropped++;
             await sleep(1000);
             await post();
@@ -198,6 +207,7 @@ for (const n of SIZES) {
   console.log(JSON.stringify(r));
 }
 for (const how of ["convex", "http"]) {
+  await sleep(61_000); // a fresh minute, so our own limit on questions doesn't count against either way
   const r = await hallway(Number(process.env.PHONES ?? 120), how);
   out.hallway.push(r);
   console.log(JSON.stringify(r));

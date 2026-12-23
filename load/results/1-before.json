@@ -1,0 +1,68 @@
+{
+  "label": "one shared count",
+  "day": "2026-12-23",
+  "machine": "4 \u00d7 INTEL(R) XEON(R) PLATINUM 8573C",
+  "atOnce": [
+    {
+      "phones": 8,
+      "boards": 1,
+      "saved": 8,
+      "seen": 8,
+      "nurseMiddleMs": 307,
+      "nurse95Ms": 556,
+      "nurseLastMs": 556,
+      "errors": {}
+    },
+    {
+      "phones": 32,
+      "boards": 4,
+      "saved": 32,
+      "seen": 32,
+      "nurseMiddleMs": 1668,
+      "nurse95Ms": 3227,
+      "nurseLastMs": 3381,
+      "errors": {}
+    },
+    {
+      "phones": 64,
+      "boards": 8,
+      "saved": 64,
+      "seen": 64,
+      "nurseMiddleMs": 3439,
+      "nurse95Ms": 5249,
+      "nurseLastMs": 6945,
+      "errors": {}
+    },
+    {
+      "phones": 128,
+      "boards": 16,
+      "saved": 128,
+      "seen": 128,
+      "nurseMiddleMs": 9808,
+      "nurse95Ms": 19502,
+      "nurseLastMs": 20411,
+      "errors": {}
+    },
+    {
+      "phones": 256,
+      "boards": 32,
+      "saved": 256,
+      "seen": 256,
+      "nurseMiddleMs": 21488,
+      "nurse95Ms": 30430,
+      "nurseLastMs": 38044,
+      "errors": {}
+    }
+  ],
+  "hallway": [
+    {
+      "how": "convex",
+      "phones": 120,
+      "droppedBeforeTheAnswer": 120,
+      "once": 120,
+      "twiceOrMore": 0,
+      "never": 0,
+      "errors": {}
+    }
+  ]
+}

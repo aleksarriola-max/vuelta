@@ -30,6 +30,6 @@ jobs:
       - name: load
         run: |
           URL=$(grep -m1 -oE "http://127.0.0.1:[0-9]+" .env.local)
-          node load/run.mjs "$URL" "ci"
+          node load/run.mjs "$URL" "${GITHUB_REF_NAME//\//-}"
       - if: always()
         run: cat load/results/*.json; tail -40 /tmp/convex.log
