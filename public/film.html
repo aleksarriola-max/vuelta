@@ -40,7 +40,7 @@
       <a href="/">Try it yourself</a>
     </p>
     <script>
-      // Safari only plays files sent in pieces, and this host sends them whole. Then it loads the file first.
+      // If a browser refuses to stream the file, load all of it first.
       const video = document.querySelector("video");
       video.addEventListener(
         "error",

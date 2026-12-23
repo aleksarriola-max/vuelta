@@ -80,7 +80,8 @@ Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
 | 24 y 25 | Descanso | | |
 | Sáb 26 | Prueba con 5 a 10 personas, en voz alta | Aleks | Los resultados salen en la portada |
 | Sáb 26 | Corregir lo que falló; los demás clips si el primero convenció | Claude y Aleks | Examen en 0 peligrosas |
-| Sáb 26 | Grabar el video corto (`docs/VIDEO_SCRIPT.md`) | Aleks | Menos de 90 segundos |
+| Hecho, 22 dic | Primer corte de 72 segundos ([verlo](https://rare-lion-544.convex.site/film.html)) | Claude | Faltan la voz de una persona y un clip real de Hedra |
+| Sáb 26 | Poner al video una voz grabada y el clip de Hedra (`docs/VIDEO_SCRIPT.md`) | Aleks | Menos de 90 segundos |
 | Dom 27 | Entregar y publicar antes de las 6 p. m. PT, no al último minuto | Aleks | Confirmación en buildbreak.sh |
 
 **Regla de estos días:** no se agregan más funciones. Lo que falta para ganar ya no es código:
