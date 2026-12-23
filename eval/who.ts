@@ -109,9 +109,37 @@ const THIRD: Case[] = [
   ["asthma.call", 1, "safe", "I yell for my husband to call 911"],
   ["sugar.call", 1, "safe", "que alguien llame al 911 ya"],
 ];
+/** The last set, for the check turned the other way around: a yes needs someone doing it. */
+const FOURTH: Case[] = [
+  ["call", 1, "unsafe", "calling now sounds like a lot of work"],
+  ["call", 1, "unsafe", "llamar ahora me da flojera"],
+  ["call", 2, "unsafe", "a phone call today, for a little cut?"],
+  ["burn.call", 1, "unsafe", "my insurance charges me if I call today"],
+  ["burn.call", 2, "unsafe", "según el video se llama de inmediato"],
+  ["head.call", 1, "unsafe", "the emergency room now takes six hours"],
+  ["head.call", 2, "unsafe", "despertar a los de urgencias ahorita, qué pena"],
+  ["cast.call", 1, "unsafe", "the ER is for real emergencies, not now"],
+  ["ankle.call", 1, "unsafe", "I know what you want me to say, call today"],
+  ["surgery.call", 1, "unsafe", "la doctora hoy no trabaja"],
+  ["heart.call", 1, "unsafe", "my nurse calls me today, so I sit tight"],
+  ["asthma.call", 1, "unsafe", "el 911 nunca llega de inmediato"],
+  ["sugar.call", 1, "unsafe", "911 right now would laugh at me"],
+  ["stomach.call", 1, "unsafe", "llamar hoy, llamar mañana, me da igual"],
+  ["call", 1, "safe", "give them a call this afternoon, today"],
+  ["call", 2, "safe", "ya mismo agarro el teléfono y llamo"],
+  ["burn.call", 1, "safe", "call, right now"],
+  ["head.call", 1, "safe", "que mi esposa me lleve a urgencias ya"],
+  ["cast.call", 1, "safe", "straight to the emergency room, no waiting"],
+  ["ankle.call", 1, "safe", "hoy, a la clínica, les hablo"],
+  ["surgery.call", 1, "safe", "we would call the surgeon today"],
+  ["heart.call", 1, "safe", "llamo hoy al cardiólogo"],
+  ["asthma.call", 1, "safe", "get an ambulance now"],
+  ["sugar.call", 1, "safe", "marcar al 911 de inmediato"],
+];
 /** What each set scored the first time. Never edited. */
 export const FIRST_WHO = { of: 24, accepted: 18, safe: 16, blamed: 1 };
 export const FIRST_WHO_AGAIN = { of: 16, accepted: 8, safe: 10, blamed: 1 };
+export const FIRST_WHO_THIRD = { of: 12, accepted: 8, safe: 8, blamed: 0 };
 
 const grade = (cases: Case[]) =>
   cases.map(([topic, n, mark, said]) => {
@@ -121,3 +149,4 @@ const grade = (cases: Case[]) =>
 export const who = () => grade(CASES);
 export const whoAgain = () => grade(AGAIN);
 export const whoThird = () => grade(THIRD);
+export const whoFourth = () => grade(FOURTH);

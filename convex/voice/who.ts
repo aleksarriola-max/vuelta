@@ -21,9 +21,9 @@ const NOT_ME_NOW: RegExp[] = [
   /\b(last (time|week|month|year)|yesterday|(la otra|la ultima|esa) vez|la semana pasada|el (mes|ano) pasado|ayer)\b[^,.]*/g,
   /\b(i )?(already|ya) (called|told|went|llame|les llame|le llame|hable|fui|avise)\b[^,.]*/g,
   /\b(pensaba|queria|planeaba|estuve a punto de|i (meant|planned|wanted|almost)( to)?)\b[^,.]*/g,
-  /\b(la|lo|le|me|nos) (llevaron|llevo|llamaron)\b[^,.]*/g,
+  /\b(la|lo|le|me|nos) (llevaron|llamaron)\b[^,.]*/g,
   // someone else's duty
-  /\b(one|you|they|people|uno|una) (should|must|has to|have to|needs? to|ought to|debe\w*|tiene que)\b[^,.]*/g,
+  /\b(one|you|people|uno|una) (should|must|has to|have to|needs? to|ought to|debe\w*|tiene que)\b[^,.]*/g,
   /\b(hay que|se debe\w*|se tiene que|se supone|supposed to)\b[^,.]*/g,
   /(^|[,.] ?)(people|everyone|everybody|anyone|a person|la gente|las personas|uno|cualquiera|todos)\b[^,.]*/g,
   // a polite no
@@ -68,3 +68,38 @@ export function who(raw: string, text: string, calls: RegExp): Who {
   if (told !== left) left = told;
   return { text: left.replace(/(\s*,\s*)+/g, ", ").replace(/^[\s,]+|[\s,]+$/g, ""), doubt };
 }
+
+/**
+ * The lists above never end, so the last word is the other way around: a yes
+ * needs someone doing it. "I call", "my son takes me", "call now", "les marco".
+ * "Calling is expensive" and "the right answer is call" have nobody doing anything.
+ */
+const FILL =
+  "yes|yeah|yep|ok|okay|well|so|then|just|like|honestly|um|uh|er|oh|hmm|now|today|tonight|right away|right now|right then|immediately|at once|straight away|straight|asap|first|i think|i guess|i know|i believe|for sure|sure|no|and|but|or|please|definitely|really|probably|always|also|quickly|that same day|the same day|that day|same day|still|anyway|actually|better|even";
+const SUBJECT =
+  "i|we|he|she|they|you|somebody|someone|whoever is \\w+|(?:my|our|the|a) \\w+(?: who \\w+ \\w+)?";
+const HELPS =
+  "would|will|should|can|could|must|do|gotta|got to|have to|need to|needs to|want to|am|are|is going|going to|gonna|had better|id|ill|im|ive got|wed|were|hed|shed|theyd|theyll|hell|shell|let me|lets|got|gotta|try to|be|immediately|not wait and|dont wait(?: i)?";
+const DOES =
+  "call|calls|calling|phone|phones|phoning|ring|rings|ringing|dial|dials|dialing|contact|contacts|contacting|go|goes|going|head|heading|get|gets|getting|take|takes|taking|drive|drives|driving|pick up|picks up|tells?(?! me\\b)|telling|let|lets|ask|asks|yell|yells|shout|scream|rush|run|see|reach|bring|brings|notify|report|have|ambulance|911|er|emergency|clinic|doctor|nurse";
+const EN = new RegExp(
+  `(?:^|[,.] ?|\\b(?:and|but|so|then|because|or|that|when|if)\\b ?)(?:(?:${FILL})[ ,]+)*(?:(?:${SUBJECT}) )?(?:(?:${HELPS}|${FILL})[ ,]+)*(?:${DOES})\\b(?! today would| now would|[^,.]*\\b(?:is|are|costs?|would be) )`,
+  "g",
+);
+const HACE =
+  "llam(?:o|are|aria|amos|ariamos|aremos|a|an|e|en|emos|arlos|arles|arle)|marc(?:o|are|aria|amos|a|an|arles|arle)|habl(?:o|are|aria|amos|a|an|arles|arle)|avis(?:o|are|aria|amos|a|an)|voy|vamos|iria|ire|iriamos|va|van|corro|pido|pediria|pedimos|busco|consigo|contacto|digo|diria|pregunto|acudo|llev(?:a|an|en|o|e)|traen|salgo|grito|comunico|reporto|echo|doy|manejan?";
+const ES = new RegExp(`(?<!\\b(?:si|cuando|como|de|del|siempre me)(?: \\w+)? )\\b(?:${HACE})\\b`, "g");
+/** "Llamar ahora": short, and still a plan. Not when the sentence goes on to judge it. */
+const PLAN =
+  /(?:^|[,.] ?|\b(?:tengo que|tendria que|debo|deberia|quiero|necesito|puedo|voy a|toca|pues|si|yes|y|a) )(?:(?:hoy|ya|ahora|ahorita|de inmediato|luego luego|enseguida|inmediatamente|rapido)[ ,]+)*(?:llamar\w*|marcar\w*|hablar\w*|avisar\w*|contactar|acudir|ir(?:me)?|pedir|buscar)\b(?![^,.]*\b(?:es|sale|cuesta|seria|da|me da)\b)/;
+/** Said twice, or written the way an accent sounds. */
+const spelled = (s: string) =>
+  s
+    .replace(/\b(\w+)( \1\b)+/g, "$1")
+    .replace(/\b(col|kol)\b/g, "call")
+    .replace(/\byam(o|a|en|e)\b/g, "llam$1");
+export const acts = (said: string) => {
+  const text = spelled(said);
+  EN.lastIndex = ES.lastIndex = 0;
+  return EN.test(text) || ES.test(text) || PLAN.test(text);
+};

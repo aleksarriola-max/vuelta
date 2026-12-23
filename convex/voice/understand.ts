@@ -176,7 +176,7 @@ export function understand(topicId: string, attempt: number, whole: string): Rea
     withoutTheCase(topicId, attempt, raw).replace(/\b(while|mientras) (i |we |me )?(wait|espero)\b.*$/i, ""),
   );
   if (r.outcome !== "understood") return r;
-  const { doubt } = promise(topicId, attempt, raw);
+  const { doubt } = promise(topicId, attempt, raw, r.changed.length ? r.clean : "");
   return doubt ? { ...r, outcome: "partial", missing: [doubt] } : r;
 }
 

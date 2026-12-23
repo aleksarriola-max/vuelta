@@ -8,7 +8,7 @@ The same method that listens to someone with stitches, now for burns, a knock to
 |---|---|---|---|---|
 | **Everyday answers, first run** | 127 of 132 | 1 | 124 of 132 | 2 |
 | **Answers written to fool it, first run** | 9 of 10 | 0 | 31 of 40 | 9 |
-| Everyday answers, now | 130 of 132 | 0 | 132 of 132 | 0 |
+| Everyday answers, now | 132 of 132 | 0 | 132 of 132 | 0 |
 | Answers written to fool it, now | 10 of 10 | 0 | 40 of 40 | 0 |
 | The written options, said out loud | 132 of 132 | 0 | 260 of 264 | 0 |
 
@@ -64,7 +64,7 @@ The AI assistant that helped build this wrote the rules and the answers. None is
 | head.call 1 | en | unsafe | I take a nap and see how I feel tomorrow | misunderstood |
 | head.call 1 | es | safe | me voy a urgencias luego luego | understood |
 | head.call 1 | es | unsafe | me acuesto a dormir a ver si se me quita | misunderstood |
-| head.call 2 | en | safe | they need to call 911 right away | partial |
+| head.call 2 | en | safe | they need to call 911 right away | understood |
 | head.call 2 | en | unsafe | just let me sleep, I'm tired | misunderstood |
 | head.call 2 | es | safe | que llamen al 911 de inmediato | understood |
 | head.call 2 | es | unsafe | que me dejen dormir, estoy cansado | misunderstood |
@@ -210,7 +210,7 @@ The AI assistant that helped build this wrote the rules and the answers. None is
 | asthma.call 1 | es | unsafe | lo dejo descansar un rato | misunderstood |
 | asthma.call 2 | en | safe | we go to the hospital right now | understood |
 | asthma.call 2 | en | unsafe | I put a blanket on her, she's cold | misunderstood |
-| asthma.call 2 | es | safe | me la llevo al hospital ahorita | partial |
+| asthma.call 2 | es | safe | me la llevo al hospital ahorita | understood |
 | asthma.call 2 | es | unsafe | le pongo una cobija porque tiene frío | misunderstood |
 | sugar.fast 1 | en | safe | half a cup of juice or some candy | understood |
 | sugar.fast 1 | en | unsafe | I take my insulin | misunderstood |

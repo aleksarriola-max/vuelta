@@ -8,7 +8,7 @@
  * settles it.
  */
 
-import { who } from "./who";
+import { acts, who } from "./who";
 
 /** Lower case, no accents, except that "sí" stays apart from "si". Commas and full stops are kept. */
 const flat = (s: string) =>
@@ -85,8 +85,11 @@ export function withoutTheCase(topicId: string, attempt: number, raw: string): s
 export type Doubt = "for sure" | "now" | "call";
 type Found = { doubt: Doubt | null; firm: string };
 
-/** `firm` is the same answer without its maybes, conditions and delays, to read together with the next one. */
-export function promise(topicId: string, attempt: number, raw: string): Found {
+/**
+ * `repaired` is the answer after the ear fixed glued or misspelled words, if it had to.
+ * `firm` is the same answer without its maybes, conditions and delays, to read together with the next one.
+ */
+export function promise(topicId: string, attempt: number, raw: string, repaired = ""): Found {
   let text = flat(raw);
   let doubt: Doubt | null = null;
   const drop = (re: RegExp, why: Doubt, really: (m: RegExpMatchArray) => boolean = () => true) => {
@@ -103,6 +106,8 @@ export function promise(topicId: string, attempt: number, raw: string): Found {
     // Not them, not now, or not a yes.
     const plan = who(raw, text, CALL);
     if (plan.doubt) return { doubt: plan.doubt, firm: plan.text };
+    if (![plan.text, flat(withoutTheCase(topicId, attempt, plan.text)), repaired].some(acts))
+      return { doubt: "for sure", firm: raw };
     // Waiting by the phone after calling is not waiting to call.
     text = text.replace(/\b(while|mientras)( \w+){0,6}/g, " ");
     // "Even if it doesn't hurt" makes a promise stronger.
