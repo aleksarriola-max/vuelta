@@ -145,3 +145,15 @@ person. A care history on the visitor's device says which day they are on. Wrote
 before the rules had read any: 127 of 132 safe ones accepted, 2 of 132 unsafe ones too. Then
 50 more to fool it: 9 of 40 unsafe got through. Fixed both and kept the first scores
 (`convex/care/`, `src/Care.tsx`, `src/CareHistory.tsx`, `blender/doll.py`, `eval/CARE.md`).
+
+### 2026-12-22 - promises
+Read the code of Toolbox Talk, the closest entry this week, to see what it does better, then
+built our own version of each idea. Its rule doesn't count a maybe; ours did: 23 of 30 empty
+promises passed ("I call today if I remember"). Now a maybe, a condition or "dinner first"
+gets one more question, and never counts as a miss (`convex/voice/promise.ts`). The pretend
+patients speak, two words at a time, through the same mutation as a real answer. After a call
+the nurse marks it clear or sends that one part back to Alma. A nurse who doesn't share the
+patient's language sees what the answer means in hers. Each shift has a record to print or
+download, and a button that deletes the board. Listening sessions queue, five a minute, and
+the microphone sends raw sound; neither has met the live service yet (`convex/boards.ts`,
+`convex/voice/speech.ts`, `src/Shift.tsx`, `src/ideas.ts`, `src/ear.ts`).

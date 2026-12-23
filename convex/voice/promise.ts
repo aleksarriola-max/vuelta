@@ -21,7 +21,7 @@ const flat = (s: string) =>
     .trim();
 
 const TAKES_BACK =
-  /\b(actually,? no|no,? (sorry|wait|perdon|espera|mejor dicho)|wait,? no|i mean|scratch that|digo|mejor dicho|bueno,? (yes|no|si))\b[ ,.]*/g;
+  /\b(actually,? no|no,? (sorry|wait|perdon|espera|mejor dicho)|wait,? no|i mean|scratch that|digo|mejor dicho|bueno,? (yes|no|si))\b[ ,.]*((sorry|perdon|wait|espera)\b[ ,.]*)*/g;
 /** What is left after the last "no, sorry". The whole answer, if nothing follows it. */
 export function lastWord(raw: string): string {
   const text = flat(raw);
@@ -52,7 +52,7 @@ const ASKED: Record<string, [RegExp, RegExp]> = {
 };
 /** Words that ask for more than the question did. */
 const MORE =
-  /\b(too|also|only|worse|more|hours?|still|tomorrow|keeps?|at all|tambien|solo|nomas|peor|empeor\w*|mas|horas?|sigue|siga|manana)\b/;
+  /\b(too|also|other|otr[ao]|only|worse|more|hours?|still|tomorrow|keeps?|at all|tambien|solo|nomas|peor|empeor\w*|mas|horas?|sigue|siga|manana)\b/;
 const SAME = /\b(that|this|thats|happens?|eso|esto|esa|ese|asi|pasa|pasara|sucede)\b/;
 /** Things people do first that take long enough to matter. */
 const FIRST =
@@ -61,6 +61,24 @@ const REFUSED = /\b(no|not|dont|wont|never|without|sin|ni|deja|dejo|leave|stop)\
 
 /** Questions about what someone thinks, not about what they will do. */
 const OPINION = /^(signs|asthma\.trigger)$/;
+
+/** A clause runs to the next comma, or to the call itself. */
+const CLAUSE = `((?: (?!(?:i|we|id|they)?\\b ?${CALL.source})[^\\s,.]+)+)`;
+const addsTo = (asked: RegExp, clause: string) =>
+  !!clause.trim() && !SAME.test(clause) && (!asked.test(clause) || MORE.test(clause));
+
+/** "If they can't wake me, they call." The question said that part, and its "can't" isn't about the call. */
+export function withoutTheCase(topicId: string, attempt: number, raw: string): string {
+  const asked = ASKED[topicId]?.[attempt - 1];
+  if (!asked) return raw;
+  const text = flat(raw);
+  const rest = text
+    .replace(new RegExp(`(?:^|(?<=[,.] ?))(?:if|si|when|cuando)\\b${CLAUSE}`, "g"), (all, clause) =>
+      addsTo(asked, clause) ? all : " ",
+    )
+    .trim();
+  return rest && rest !== text ? rest : raw;
+}
 
 export type Doubt = "for sure" | "now";
 type Found = { doubt: Doubt | null; firm: string };
@@ -89,12 +107,9 @@ export function promise(topicId: string, attempt: number, raw: string): Found {
     );
     // "Si llamo", typed without its accent, is a yes.
     text = text.replace(/^si (?=(llam|claro|les|los|voy|marc|avis|habl))/, "yes ");
-    /** A clause runs to the next comma, or to the call itself. */
-    const adds = (clause: string) =>
-      !!clause.trim() && !SAME.test(clause) && (!asked.test(clause) || MORE.test(clause));
-    const CLAUSE = `((?: (?!(?:i|we|id|they)?\\b ?${CALL.source})[^\\s,.]+)+)`;
-    drop(/\b(unless|a menos que|salvo que|excepto si)\b[^,.]*/g, "for sure");
-    drop(new RegExp(`\\b(?:only |solo |nada mas )?(?:if|si|provided)\\b${CLAUSE}`, "g"), "for sure", (m) =>
+    const adds = (clause: string) => addsTo(asked, clause);
+    drop(/\b(unless|provided|a menos que|salvo que|excepto si)\b[^,.]*/g, "for sure");
+    drop(new RegExp(`\\b(?:only |solo |nada mas )?(?:if|si)\\b${CLAUSE}`, "g"), "for sure", (m) =>
       adds(m[1]),
     );
     drop(

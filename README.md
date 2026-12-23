@@ -19,6 +19,19 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 <sub>The first screen of the site, recorded from the local preview. In the demo, Alma is still an animated stand-in: no Hedra video has been generated yet.</sub>
 
+## A whole evening, out loud
+
+| Eight people answering at once | The record the nurse keeps |
+|---|---|
+| <img src="docs/evening.png" width="440" alt="The nurse's board with eight patients. Beside five of them, the words they are saying right now"> | <img src="docs/shift.png" width="440" alt="The shift record: each patient, each part, and their own words with thread under the ones that decided it"> |
+
+Press **Fill the evening shift** in the [demo](https://rare-lion-544.convex.site/#/demo). Seven pretend patients speak, two words at a time, and the same code that judges a real answer judges theirs.
+
+- **The nurse closes the loop.** After a call she marks it clear, or sends just that part back to Alma.
+- **She doesn't need the patient's language.** An answer in Spanish shows what it means in English: "Said in Spanish. In short: takes insulin."
+- **The shift leaves a record** to print or download, and one button deletes the board with every word on it.
+- **A maybe isn't a yes.** "I call today if I remember" used to pass: 23 of 30 empty promises did. Alma now asks "would you do that for sure, or only sometimes?" On a new set, 1 of 14 got through the first time. [Every sentence is here](eval/PROMISES.md). The idea came from reading [Toolbox Talk](https://github.com/chinesepowered/hack-buildbreak2), another entry this week.
+
 ## Not only stitches
 
 [![A felt doll with twelve crosses to touch, beside the care for a sprained ankle](docs/care.png)](https://rare-lion-544.convex.site/#/care)

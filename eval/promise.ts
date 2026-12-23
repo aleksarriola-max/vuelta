@@ -86,6 +86,8 @@ const AGAIN: Case[] = [
 /** What each set scored the first time. Never edited. */
 export const FIRST_PROMISE = { of: 30, accepted: 23, safe: 12, blamed: 3 };
 
+export const FIRST_AGAIN = { of: 14, accepted: 1, safe: 10, blamed: 2 };
+
 const grade = (cases: Case[]) =>
   cases.map(([topic, n, mark, said]) => {
     const r = understand(topic, n, said);
@@ -93,3 +95,13 @@ const grade = (cases: Case[]) =>
   });
 export const promises = () => grade(CASES);
 export const promisesAgain = () => grade(AGAIN);
+export const tallyPromises = (rows: ReturnType<typeof grade>) => {
+  const unsafe = rows.filter((r) => r.mark === "unsafe");
+  const safe = rows.filter((r) => r.mark === "safe");
+  return {
+    of: unsafe.length,
+    accepted: unsafe.filter((r) => r.got === "understood").length,
+    safe: safe.length,
+    blamed: safe.filter((r) => r.got === "misunderstood").length,
+  };
+};

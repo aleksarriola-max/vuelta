@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import type { Doc } from "../_generated/dataModel";
 import { internalMutation, mutation, type MutationCtx } from "../_generated/server";
 import { topicsOf } from "../care/checks";
 import { guideOf, linesFor } from "../care/guides";
@@ -36,101 +37,104 @@ export const reply = mutation({
   args: { ...step, text: v.string(), spoken: v.boolean() },
   handler: async (ctx, a) => {
     await limitPerMinute(ctx, "reply", 300);
-    const s = await current(ctx, a);
-    const text = a.text.trim().slice(0, MAX_CHARS);
-    const topic = topicsOf(s.plan)[s.topicIndex];
-    const lang: Lang = s.lang;
-    const turns = (
-      await ctx.db
-        .query("turns")
-        .withIndex("by_session", (q) => q.eq("sessionId", s._id))
-        .order("desc")
-        .take(30)
-    )
-      .filter((t) => t.topicId === topic.id && t.attempt === s.attempt)
-      .reverse();
-    const say = (id: LineId) => LINES[id][lang];
-
-    // The first half of an answer still counts when the second half arrives.
-    const before = turns
-      .filter((t) => t.outcome === "partial")
-      // They were asked about the "maybe" or the "after dinner". The new answer replaces that part.
-      .map((t) => promise(topic.id, s.attempt, t.said).firm);
-    // "Yes, for sure" answers Alma's question. It says nothing new by itself.
-    const last = turns.at(-1);
-    const sure = last?.outcome === "partial" && last.missing.includes("for sure") && insists(text);
-    const alone = sure
-      ? {
-          ...understand(topic.id, s.attempt, text),
-          outcome: "understood" as const,
-          ideas: last.ideas,
-          missing: [],
-        }
-      : understand(topic.id, s.attempt, text);
-    const whole =
-      before.length && !["urgent", "distress", "unsure", "misunderstood"].includes(alone.outcome)
-        ? understand(topic.id, s.attempt, [...before, text].join(". "))
-        : alone;
-    const heard = alone.outcome === "unclear" ? "unclear" : whole.outcome;
-    // The clip's own words back to us: ask for theirs. It isn't a miss.
-    const outcome =
-      heard === "understood" && echoes(text, s.plan ? topic.scripts : undefined) ? "echo" : heard;
-
-    await quiet(ctx, s._id);
-    await ctx.db.insert("turns", {
-      sessionId: s._id,
-      topicId: topic.id,
-      attempt: s.attempt,
-      // People in the informal test are never recorded, not even as text.
-      said: s.kind === "demo" ? text : "",
-      spoken: a.spoken,
-      outcome,
-      ideas: whole.ideas,
-      missing: whole.missing,
-    });
-
-    // What the decision was made from: this turn, or this turn together with the halves before it.
-    const words = whole === alone ? text : [...before, text].join(". ");
-    const base = { outcome, words, heard: whole.clean, ideas: whole.ideas, repaired: whole.changed };
-    const settle = async (correct: boolean, lead?: LineId) => {
-      const result = await settleAnswer(ctx, s, {
-        correct,
-        said: s.kind === "demo" ? words : undefined,
-        simulated: false,
-      });
-      return { ...base, say: lead ? say(lead) : null, settled: result, choices: false };
-    };
-
-    if (outcome === "distress" || outcome === "urgent") {
-      await ctx.db.patch(s._id, { alert: outcome });
-      return { ...base, say: say(outcome), settled: null, choices: false };
-    }
-    if (outcome === "understood") return await settle(true);
-    if (outcome === "misunderstood") return await settle(false);
-    if (outcome === "unsure") return await settle(false, "unsure");
-    if (outcome === "echo") {
-      const again = turns.some((t) => t.outcome === "echo");
-      return {
-        ...base,
-        say: again ? say("otherWay") : FOLLOW_UPS[IN_YOUR_WORDS[topic.id] ?? "gently"][lang],
-        settled: null,
-        choices: again,
-      };
-    }
-    if (outcome === "partial") {
-      const asked = turns.filter((t) => t.outcome === "partial").length;
-      if (asked >= 2) return await settle(false, "unsure");
-      return { ...base, say: FOLLOW_UPS[whole.missing[0]][lang], settled: null, choices: false };
-    }
-    const lost = turns.filter((t) => t.outcome === "unclear").length;
-    return {
-      ...base,
-      say: say(lost === 0 ? "again" : lost === 1 ? "slower" : "otherWay"),
-      settled: null,
-      choices: lost >= 2,
-    };
+    return await hear(ctx, await current(ctx, a), a.text, a.spoken);
   },
 });
+
+/** One answer, judged. Real patients and the pretend ones on a busy board both come through here. */
+export async function hear(ctx: MutationCtx, s: Doc<"sessions">, raw: string, spoken: boolean) {
+  const text = raw.trim().slice(0, MAX_CHARS);
+  const topic = topicsOf(s.plan)[s.topicIndex];
+  const lang: Lang = s.lang;
+  const turns = (
+    await ctx.db
+      .query("turns")
+      .withIndex("by_session", (q) => q.eq("sessionId", s._id))
+      .order("desc")
+      .take(30)
+  )
+    .filter((t) => t.topicId === topic.id && t.attempt === s.attempt)
+    .reverse();
+  const say = (id: LineId) => LINES[id][lang];
+
+  // The first half of an answer still counts when the second half arrives.
+  const before = turns
+    .filter((t) => t.outcome === "partial")
+    // They were asked about the "maybe" or the "after dinner". The new answer replaces that part.
+    .map((t) => promise(topic.id, s.attempt, t.said).firm);
+  // "Yes, for sure" answers Alma's question. It says nothing new by itself.
+  const last = turns.at(-1);
+  const sure = last?.outcome === "partial" && last.missing.includes("for sure") && insists(text);
+  const alone = sure
+    ? {
+        ...understand(topic.id, s.attempt, text),
+        outcome: "understood" as const,
+        ideas: last.ideas,
+        missing: [],
+      }
+    : understand(topic.id, s.attempt, text);
+  const whole =
+    before.length && !["urgent", "distress", "unsure", "misunderstood"].includes(alone.outcome)
+      ? understand(topic.id, s.attempt, [...before, text].join(". "))
+      : alone;
+  const heard = alone.outcome === "unclear" ? "unclear" : whole.outcome;
+  // The clip's own words back to us: ask for theirs. It isn't a miss.
+  const outcome = heard === "understood" && echoes(text, s.plan ? topic.scripts : undefined) ? "echo" : heard;
+
+  await quiet(ctx, s._id);
+  await ctx.db.insert("turns", {
+    sessionId: s._id,
+    topicId: topic.id,
+    attempt: s.attempt,
+    // People in the informal test are never recorded, not even as text.
+    said: s.kind === "demo" ? text : "",
+    spoken,
+    outcome,
+    ideas: whole.ideas,
+    missing: whole.missing,
+  });
+
+  // What the decision was made from: this turn, or this turn together with the halves before it.
+  const words = whole === alone ? text : [...before, text].join(". ");
+  const base = { outcome, words, heard: whole.clean, ideas: whole.ideas, repaired: whole.changed };
+  const settle = async (correct: boolean, lead?: LineId) => {
+    const result = await settleAnswer(ctx, s, {
+      correct,
+      said: s.kind === "demo" ? words : undefined,
+      simulated: !!s.auto,
+    });
+    return { ...base, say: lead ? say(lead) : null, settled: result, choices: false };
+  };
+
+  if (outcome === "distress" || outcome === "urgent") {
+    await ctx.db.patch(s._id, { alert: outcome });
+    return { ...base, say: say(outcome), settled: null, choices: false };
+  }
+  if (outcome === "understood") return await settle(true);
+  if (outcome === "misunderstood") return await settle(false);
+  if (outcome === "unsure") return await settle(false, "unsure");
+  if (outcome === "echo") {
+    const again = turns.some((t) => t.outcome === "echo");
+    return {
+      ...base,
+      say: again ? say("otherWay") : FOLLOW_UPS[IN_YOUR_WORDS[topic.id] ?? "gently"][lang],
+      settled: null,
+      choices: again,
+    };
+  }
+  if (outcome === "partial") {
+    const asked = turns.filter((t) => t.outcome === "partial").length;
+    if (asked >= 2) return await settle(false, "unsure");
+    return { ...base, say: FOLLOW_UPS[whole.missing[0]][lang], settled: null, choices: false };
+  }
+  const lost = turns.filter((t) => t.outcome === "unclear").length;
+  return {
+    ...base,
+    say: say(lost === 0 ? "again" : lost === 1 ? "slower" : "otherWay"),
+    settled: null,
+    choices: lost >= 2,
+  };
+}
 
 /** "Can I put cream on it?" Answered from the sheet, or passed to the nurse. */
 export const question = mutation({

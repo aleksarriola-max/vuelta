@@ -47,6 +47,8 @@ export function useListener(lang: Lang, onDone: (options: string[]) => void, tok
   const [live, setLive] = useState("");
   const [onDevice, setOnDevice] = useState(false);
   const [cloud, setCloud] = useState(false);
+  /** Put it on an element and its --level follows the voice, from 0 to 1. */
+  const meter = useRef<HTMLDivElement>(null);
   const stopRef = useRef<(keep: boolean) => void>(() => {});
   const done = useRef(onDone);
   done.current = onDone;
@@ -95,6 +97,7 @@ export function useListener(lang: Lang, onDone: (options: string[]) => void, tok
             setLive(words);
           },
           lost: () => void finish(true),
+          level: (loud) => meter.current?.style.setProperty("--level", loud.toFixed(2)),
         });
         if (ear) {
           setCloud(true);
@@ -227,6 +230,7 @@ export function useListener(lang: Lang, onDone: (options: string[]) => void, tok
     state,
     live,
     onDevice,
+    meter,
     start,
     finish: () => stopRef.current(true),
     cancel: () => stopRef.current(false),

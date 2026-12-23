@@ -6,9 +6,12 @@ import { topicById, topicsOf } from "./care/checks";
 import { guideOf, PLAN_IDS, type Flag } from "./care/guides";
 import { PATIENTS } from "./content";
 import { record } from "./patient";
-import { boardByToken, fail, limitPerMinute, newToken, requireAdmin } from "./lib";
+import { CARE_SAMPLES } from "../src/careSamples";
+import { boardByToken, fail, limitPerMinute, newToken, requireAdmin, sessionByToken } from "./lib";
 import { flag, lang } from "./schema";
 import { openQuestion } from "./voice/lines";
+import { say } from "./voice/live";
+import { hear } from "./voice/talk";
 
 const MAX_PATIENTS = PATIENTS.length;
 
@@ -108,16 +111,37 @@ export const busyEvening = mutation({
   },
 });
 
-/** One small move by a pretend patient: open, get to the question, or answer it. */
+/** What a pretend patient says: a sentence a person could say, right or wrong as planned. */
+const lineFor = (s: Doc<"sessions">, right: boolean) => {
+  const topic = topicsOf(s.plan)[s.topicIndex];
+  const said = CARE_SAMPLES[topic.id]?.[s.attempt - 1]?.[s.lang];
+  return said && (right ? said.own : said.wrong);
+};
+const WORDS_AT_ONCE = 2;
+
+/**
+ * One small move by a pretend patient: open, watch, say two more words, or
+ * finish. The nurse sees the words arrive, and the same code that judges a
+ * real answer judges theirs.
+ */
 export const autoStep = internalMutation({
-  args: { id: v.id("sessions"), plan: v.array(v.number()) },
-  handler: async (ctx, { id, plan }) => {
+  args: { id: v.id("sessions"), plan: v.array(v.number()), said: v.optional(v.number()) },
+  handler: async (ctx, { id, plan, said }) => {
     const s = await ctx.db.get(id);
     if (!s || s.phase === "done" || !plan.length) return;
-    let rest = plan;
-    if (!s.openedAt) await ctx.db.patch(id, { openedAt: Date.now() });
-    else if (s.phase === "watch") await ctx.db.patch(id, { phase: "ask" });
-    else {
+    const again = (ms: number, next: { plan: number[]; said?: number }) =>
+      ctx.scheduler.runAfter(ms, internal.boards.autoStep, { id, ...next });
+    const pause = 1300 + ((s._creationTime * 7 + plan.length * 931) % 1700);
+    if (!s.openedAt) {
+      await ctx.db.patch(id, { openedAt: Date.now() });
+      return void (await again(pause, { plan }));
+    }
+    if (s.phase === "watch") {
+      await ctx.db.patch(id, { phase: "ask" });
+      return void (await again(pause, { plan }));
+    }
+    const line = lineFor(s, plan[0] === 1);
+    if (!line) {
       const options = topicsOf(s.plan)[s.topicIndex].questions[s.attempt - 1].options;
       await record(
         ctx,
@@ -125,13 +149,16 @@ export const autoStep = internalMutation({
         options.findIndex((o) => o.correct === (plan[0] === 1)),
         true,
       );
-      rest = plan.slice(1);
+      return void (await again(pause, { plan: plan.slice(1) }));
     }
-    await ctx.scheduler.runAfter(
-      1400 + ((s._creationTime * 7 + rest.length * 931) % 1900),
-      internal.boards.autoStep,
-      { id, plan: rest },
-    );
+    const words = line.split(" ");
+    const spoken = (said ?? 0) + WORDS_AT_ONCE;
+    if ((said ?? 0) < words.length) {
+      await say(ctx, s, words.slice(0, spoken).join(" "), spoken >= words.length);
+      return void (await again(spoken >= words.length ? 900 : 420, { plan, said: spoken }));
+    }
+    await hear(ctx, s, line, true);
+    await again(pause, { plan: plan.slice(1) });
   },
 });
 
@@ -149,7 +176,7 @@ export const get = query({
         ctx.db
           .query("answers")
           .withIndex("by_session", (q) => q.eq("sessionId", s._id))
-          .take(6),
+          .take(12),
       ),
     );
     const notes = await Promise.all(
@@ -232,17 +259,120 @@ export const get = query({
   },
 });
 
-export const markCalled = mutation({
-  args: { boardToken: v.string(), patientToken: v.string() },
+/** The nurse has talked with someone. Either it's clear now, or Alma goes over that part with them again. */
+export const settle = mutation({
+  args: {
+    boardToken: v.string(),
+    patientToken: v.string(),
+    as: v.union(v.literal("clear"), v.literal("again")),
+  },
   handler: async (ctx, args) => {
     const board = await boardByToken(ctx, args.boardToken);
-    const session = await ctx.db
+    const s = await sessionByToken(ctx, args.patientToken);
+    if (!board || !s || s.boardId !== board._id) return fail("PATIENT_NOT_FOUND");
+    if (!s.statuses.includes("call")) return fail("NO_CALL_NEEDED");
+    if (args.as === "clear") {
+      await ctx.db.patch(s._id, {
+        statuses: s.statuses.map((x) => (x === "call" ? "helped" : x)),
+        calledAt: Date.now(),
+      });
+      return;
+    }
+    const statuses = s.statuses.map((x) => (x === "call" ? ("pending" as const) : x));
+    const done = s.phase === "done";
+    await ctx.db.patch(s._id, {
+      statuses,
+      calledAt: Date.now(),
+      // Someone still answering finishes their part first. The reopened one comes after it.
+      ...(done
+        ? {
+            phase: "watch" as const,
+            attempt: 1,
+            topicIndex: statuses.indexOf("pending"),
+            finishedAt: undefined,
+          }
+        : {}),
+    });
+    if (s.auto && done)
+      await ctx.scheduler.runAfter(1500, internal.boards.autoStep, { id: s._id, plan: [1, 1, 1] });
+  },
+});
+
+/** The whole shift on one page: who understood what, in whose words, and what is still open. */
+export const shift = query({
+  args: { boardToken: v.string() },
+  handler: async (ctx, args) => {
+    const board = await boardByToken(ctx, args.boardToken);
+    if (!board || board.kind !== "demo") return null;
+    const sessions = await ctx.db
       .query("sessions")
-      .withIndex("by_token", (q) => q.eq("token", args.patientToken))
-      .unique();
-    if (!board || !session || session.boardId !== board._id) return fail("PATIENT_NOT_FOUND");
-    if (!session.statuses.includes("call")) return fail("NO_CALL_NEEDED");
-    if (!session.calledAt) await ctx.db.patch(session._id, { calledAt: Date.now() });
+      .withIndex("by_board", (q) => q.eq("boardId", board._id))
+      .take(MAX_PATIENTS);
+    return {
+      startedAt: board._creationTime,
+      patients: await Promise.all(
+        sessions.map(async (s) => {
+          const answers = await ctx.db
+            .query("answers")
+            .withIndex("by_session", (q) => q.eq("sessionId", s._id))
+            .take(20);
+          const notes = await ctx.db
+            .query("nurseNotes")
+            .withIndex("by_session", (q) => q.eq("sessionId", s._id))
+            .take(20);
+          return {
+            name: s.patient,
+            lang: s.lang,
+            pretend: !!s.auto,
+            plan: guideOf(s.plan).name,
+            flags: s.flags ?? [],
+            alert: s.alert ?? null,
+            calledAt: s.calledAt ?? null,
+            finishedAt: s.finishedAt ?? null,
+            asks: notes.map((n) => n.text),
+            topics: topicsOf(s.plan).map((t, i) => ({
+              id: t.id,
+              name: t.name,
+              status: s.statuses[i],
+              answers: answers
+                .filter((a) => a.topicId === t.id)
+                .map((a) => ({
+                  at: a._creationTime,
+                  attempt: a.attempt,
+                  asked: openQuestion(t, a.attempt),
+                  // Words are deleted after a day. The result stays.
+                  said: a.said ?? null,
+                  picked: a.choice === undefined ? null : t.questions[a.attempt - 1].options[a.choice].text,
+                  correct: a.correct,
+                })),
+            })),
+          };
+        }),
+      ),
+    };
+  },
+});
+
+/** Deletes a board now, with every answer, question and word on it. Nobody has to wait for the day to pass. */
+export const erase = mutation({
+  args: { boardToken: v.string() },
+  handler: async (ctx, args) => {
+    const board = await boardByToken(ctx, args.boardToken);
+    if (!board || board.kind !== "demo") return fail("BOARD_NOT_FOUND");
+    const sessions = await ctx.db
+      .query("sessions")
+      .withIndex("by_board", (q) => q.eq("boardId", board._id))
+      .take(MAX_PATIENTS);
+    for (const s of sessions) {
+      for (const table of ["answers", "turns", "speaking", "nurseNotes"] as const)
+        for (const row of await ctx.db
+          .query(table)
+          .withIndex("by_session", (q) => q.eq("sessionId", s._id))
+          .take(500))
+          await ctx.db.delete(row._id);
+      await ctx.db.delete(s._id);
+    }
+    await ctx.db.delete(board._id);
   },
 });
 

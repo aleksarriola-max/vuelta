@@ -50,9 +50,21 @@ Cierre: domingo 27 de diciembre de 2026, 11:59 p. m. PT. El 24 y 25 no se trabaj
 | 4. Persona | Medicinas, dosis y lo que nadie encontró | Tu enfermera | Hecho |
 | 5. Historial | Qué te pasó, en qué día vas, cómo sigues | Se queda en tu dispositivo | Hecho |
 
-**Falta y depende de Aleks:** que una persona de salud lea los 12 planes (`convex/care/guides.ts`). Si solo puede leer uno, que sea el del golpe en la cabeza.
+**Aprobado por Aleks el 22 de diciembre.** Falta que una persona de salud lea los 12 planes (`convex/care/guides.ts`). Si solo puede leer uno, que sea el del golpe en la cabeza.
 
 **Para agregar un motivo más:** página oficial, líneas en `guides.ts`, tres partes en `checks.ts`, reglas en `rules.ts`, y respuestas escritas **antes** de correr las reglas en `careSamples.ts`.
+
+## Lo que aprendimos del rival (22 dic, noche)
+
+| Toolbox Talk lo hacía mejor | Nuestra versión | Estado |
+|---|---|---|
+| Un "tal vez" no cuenta como sí | Alma pregunta "¿seguro, o solo a veces?" y no castiga | Hecho |
+| La cuadrilla de práctica habla palabra por palabra | Los siete pacientes simulados hablan, y los juzga el código real | Hecho |
+| El supervisor cierra el caso | "Ya quedó claro", o Alma repasa solo esa parte | Hecho |
+| Registro para imprimir y descargar | Registro del turno, con borrado inmediato | Hecho |
+| El supervisor entiende otro idioma | Cada respuesta se resume en el idioma de la enfermera | Hecho |
+| Fila de espera para el micrófono, sonido sin filtrar | Escrito y probado con un servicio falso | Falta la prueba real |
+| AssemblyAI funcionando, nueve idiomas | Dos idiomas | La llave se pone en la fase de pruebas |
 
 ## Quién habla: Alma
 

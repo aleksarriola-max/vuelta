@@ -11,6 +11,7 @@ import { ListeningPage } from "./Listening";
 import { browserLang, UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
 import { ProofPage } from "./Proof";
+import { ShiftPage } from "./Shift";
 import { SITE } from "./siteText";
 import { setSound, soundOn } from "./sound";
 import { connectVoice } from "./voice";
@@ -54,6 +55,12 @@ export function App() {
     return (
       <main className="solo wide">
         <Board token={token} lang={lang} />
+      </main>
+    );
+  if (page === "shift" && token)
+    return (
+      <main className="solo wide">
+        <ShiftPage token={token} lang={lang} />
       </main>
     );
   if (page === "test" && token) return <Join board={token} lang={lang} setLang={setLang} />;

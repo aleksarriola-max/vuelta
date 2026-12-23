@@ -4,7 +4,7 @@
  * Every line is in our own words from the page named in `source`, read on
  * December 22, 2026. A line with `src` comes from that other page. Nothing here
  * is written by a model at runtime, and no line gives a medicine's name or dose.
- * No clinician has reviewed these yet, and the page says so.
+ * The owner read and approved them that day. No clinician has reviewed them yet, and the page says so.
  *
  * `k` holds the starts of the words people use to ask about a line, in both
  * languages and without accents. One that ends in a dot is a whole word. The quiz answers live in checks.ts, so they

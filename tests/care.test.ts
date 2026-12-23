@@ -10,6 +10,8 @@ import schema from "../convex/schema";
 import { FOLLOW_UPS } from "../convex/voice/lines";
 import { answers, options, tally, tricky } from "../eval/care";
 import { CARE_SAMPLES } from "../src/careSamples";
+import { RULES } from "../convex/voice/understand";
+import { IDEAS } from "../src/ideas";
 import { modules } from "./modules";
 
 const both = (x: { en: string; es: string }) => [x.en, x.es];
@@ -174,4 +176,10 @@ test("a patient with a burn hears about burns, and the nurse sees why they came"
     await t.mutation(api.voice.talk.question, { token: patientToken, text: "can I put ice on it?" }),
   ).toMatchObject({ forNurse: false, lines: [expect.stringContaining("No ice")] });
   await expect(t.mutation(api.boards.startDemo, { lang: "en", plan: "nope" })).rejects.toThrow();
+});
+
+test("every idea the listener can find has a name for the nurse, in both languages", () => {
+  const all = [...Object.values(RULES), ...Object.values(CARE_RULES).map((p) => p.rules)].flat();
+  for (const r of all)
+    for (const { idea } of [...r.need, ...r.danger]) expect(IDEAS[idea], idea).toBeDefined();
 });

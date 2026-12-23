@@ -1,12 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { frameStyle, useStill } from "./felt";
 
-export type TopicStatus = "pending" | "understood" | "reteaching" | "recovered" | "call";
+export type TopicStatus = "pending" | "understood" | "reteaching" | "recovered" | "call" | "helped";
 
 const COLS = 4;
 const ROWS = 15;
 /** Where each move starts and ends in the sheet that blender/suture.py renders. */
-const REST = { pending: 0, reteaching: 8, call: 8, understood: 32, recovered: 58 };
+const REST = { pending: 0, reteaching: 8, call: 8, understood: 32, recovered: 58, helped: 58 };
 const SEW = { understood: [9, 32], recovered: [33, 58] };
 const span = (a: number, b: number) =>
   Array.from({ length: Math.abs(b - a) + 1 }, (_, i) => a + Math.sign(b - a) * i);
@@ -19,6 +19,8 @@ const BREATH = {
 /** The frames that take a part from one state to another. */
 export function moves(from: TopicStatus, to: TopicStatus): number[] {
   if (from === to) return [];
+  // Cleared up in person: the cut is sewn in gold too.
+  if (to === "helped") to = "recovered";
   if (to === "understood" || to === "recovered") return span(SEW[to][0], SEW[to][1]);
   if (from === "pending") return span(0, 8);
   return [REST[to]];
@@ -85,7 +87,7 @@ export function Suture({
   label: string;
   quiet?: boolean;
 }) {
-  const now = statuses.findIndex((s) => s !== "understood" && s !== "recovered");
+  const now = statuses.findIndex((s) => s !== "understood" && s !== "recovered" && s !== "helped");
   return (
     <div className="suture" {...(label ? { role: "img", "aria-label": label } : { "aria-hidden": true })}>
       {statuses.map((s, i) => (

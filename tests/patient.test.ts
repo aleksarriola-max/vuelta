@@ -53,8 +53,10 @@ test("two misses ask for a person, not a third video", async () => {
     ["dry", 2],
   ]);
   expect(missed[0].point.en).toContain("24 to 48 hours");
-  await t.mutation(api.boards.markCalled, { boardToken, patientToken });
-  expect((await t.query(api.boards.get, { boardToken }))!.patients[0].calledAt).toBeTypeOf("number");
+  await t.mutation(api.boards.settle, { boardToken, patientToken, as: "clear" });
+  const me = (await t.query(api.boards.get, { boardToken }))!.patients[0];
+  expect(me.calledAt).toBeTypeOf("number");
+  expect(me.statuses).toEqual(["helped", "pending", "pending"]);
 });
 
 test("three right answers finish", async () => {
@@ -80,7 +82,7 @@ test("visitors do not share anything", async () => {
   await reply(a.patientToken, false);
   expect(await statuses(b.boardToken)).toEqual(["pending", "pending", "pending"]);
   await expect(
-    t.mutation(api.boards.markCalled, { boardToken: b.boardToken, patientToken: a.patientToken }),
+    t.mutation(api.boards.settle, { boardToken: b.boardToken, patientToken: a.patientToken, as: "clear" }),
   ).rejects.toThrow();
 });
 
@@ -134,4 +136,60 @@ test("the board's feed says what happened, newest first", async () => {
   await reply(patientToken, true);
   const { feed } = (await t.query(api.boards.get, { boardToken }))!;
   expect(feed.map((f) => f.result)).toEqual(["recovered", "reteaching"]);
+});
+
+test("after a call the nurse can send one part back, and only that part is asked again", async () => {
+  const { boardToken, patientToken } = await demo();
+  await reply(patientToken, true);
+  await reply(patientToken, false);
+  await reply(patientToken, false);
+  await reply(patientToken, true);
+  expect((await read(patientToken)).step).toBeNull();
+  await t.mutation(api.boards.settle, { boardToken, patientToken, as: "again" });
+  expect(await statuses(boardToken)).toEqual(["understood", "pending", "understood"]);
+  expect((await read(patientToken)).step).toMatchObject({ topicIndex: 1, attempt: 1, phase: "watch" });
+  await reply(patientToken, true);
+  expect(await statuses(boardToken)).toEqual(["understood", "understood", "understood"]);
+  expect((await read(patientToken)).step).toBeNull();
+});
+
+test("pretend patients speak, and the board shows their words before judging them", async () => {
+  vi.useFakeTimers();
+  try {
+    const { boardToken } = await demo();
+    await t.mutation(api.boards.busyEvening, { boardToken, lang: "en" });
+    const heard = new Set<string>();
+    for (let i = 0; i < 400; i++) {
+      vi.advanceTimersByTime(200);
+      await t.finishInProgressScheduledFunctions();
+      for (const s of await t.query(api.voice.live.onBoard, { boardToken })) heard.add(s.text);
+    }
+    expect([...heard].some((x) => x.split(" ").length === 2)).toBe(true);
+    expect(heard.size).toBeGreaterThan(20);
+    const shift = (await t.query(api.boards.shift, { boardToken }))!;
+    const said = shift.patients.flatMap((p) => p.topics.flatMap((x) => x.answers.map((a) => a.said)));
+    expect(said.filter(Boolean).length).toBeGreaterThan(15);
+  } finally {
+    vi.useRealTimers();
+  }
+});
+
+test("erasing a board leaves nothing behind", async () => {
+  const { boardToken, patientToken } = await demo();
+  const other = await demo();
+  await t.mutation(api.voice.talk.reply, {
+    token: patientToken,
+    topicIndex: 0,
+    attempt: 1,
+    text: "I wash it with soap",
+    spoken: true,
+  });
+  await t.mutation(api.boards.erase, { boardToken });
+  expect(await t.query(api.boards.get, { boardToken })).toBeNull();
+  expect(await t.query(api.patient.get, { token: patientToken })).toBeNull();
+  await t.run(async (ctx) => {
+    expect(await ctx.db.query("turns").collect()).toHaveLength(0);
+    expect(await ctx.db.query("answers").collect()).toHaveLength(0);
+  });
+  expect(await t.query(api.boards.get, { boardToken: other.boardToken })).not.toBeNull();
 });

@@ -2,7 +2,7 @@
 import { CARE_RULES } from "../care/rules";
 import type { Lang } from "../content";
 import { listen, type Heard, type Term } from "./listen";
-import { lastWord, promise } from "./promise";
+import { lastWord, promise, withoutTheCase } from "./promise";
 
 export type Outcome =
   | "understood"
@@ -169,7 +169,11 @@ const DISTRESS =
 export function understand(topicId: string, attempt: number, whole: string): Reading {
   const raw = lastWord(whole);
   // Waiting for an answer after calling isn't waiting to call.
-  const r = read(topicId, attempt, raw.replace(/\b(while|mientras) (i |we |me )?(wait|espero)\b.*$/i, ""));
+  const r = read(
+    topicId,
+    attempt,
+    withoutTheCase(topicId, attempt, raw).replace(/\b(while|mientras) (i |we |me )?(wait|espero)\b.*$/i, ""),
+  );
   if (r.outcome !== "understood") return r;
   const { doubt } = promise(topicId, attempt, raw);
   return doubt ? { ...r, outcome: "partial", missing: [doubt] } : r;

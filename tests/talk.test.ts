@@ -197,3 +197,16 @@ test("nothing the nurse says by default names a medicine, comforts falsely or ca
     for (const rule of RULES[topic.id])
       for (const need of rule.need) expect(FOLLOW_UPS[need.idea]).toBeTruthy();
 });
+
+test("a maybe is asked about once, and a clear yes settles it", async () => {
+  const { patientToken } = await t.mutation(api.boards.startDemo, { lang: "en", plan: "heart" });
+  await t.run(async (ctx) => {
+    const s = await ctx.db.query("sessions").first();
+    await ctx.db.patch(s!._id, { topicIndex: 2, phase: "ask" });
+  });
+  const say = (text: string) =>
+    t.mutation(api.voice.talk.reply, { token: patientToken, topicIndex: 2, attempt: 1, text, spoken: true });
+  const first = await say("maybe I call them today");
+  expect(first).toMatchObject({ outcome: "partial", settled: null, say: FOLLOW_UPS["for sure"].en });
+  expect((await say("yes, for sure")).settled).toMatchObject({ correct: true });
+});

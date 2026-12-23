@@ -5,7 +5,7 @@
  */
 import { v } from "convex/values";
 import { mutation, query, type MutationCtx } from "../_generated/server";
-import type { Id } from "../_generated/dataModel";
+import type { Doc, Id } from "../_generated/dataModel";
 import { boardByToken, limitPerMinute, sessionByToken } from "../lib";
 
 const MAX_CHARS = 400;
@@ -22,6 +22,13 @@ export async function quiet(ctx: MutationCtx, sessionId: Id<"sessions">) {
   if (old) await ctx.db.delete(old._id);
 }
 
+export async function say(ctx: MutationCtx, s: Doc<"sessions">, text: string, checking: boolean) {
+  const old = await row(ctx, s._id);
+  const now = { sessionId: s._id, boardId: s.boardId, text, checking };
+  if (old) await ctx.db.replace(old._id, now);
+  else await ctx.db.insert("speaking", now);
+}
+
 export const speaking = mutation({
   args: { token: v.string(), text: v.string(), checking: v.boolean() },
   handler: async (ctx, a) => {
@@ -31,10 +38,7 @@ export const speaking = mutation({
     const text = a.text.trim().slice(0, MAX_CHARS);
     if (!text || s.phase === "done") return await quiet(ctx, s._id);
     await limitPerMinute(ctx, "speaking", 900);
-    const old = await row(ctx, s._id);
-    const now = { sessionId: s._id, boardId: s.boardId, text, checking: a.checking };
-    if (old) await ctx.db.replace(old._id, now);
-    else await ctx.db.insert("speaking", now);
+    await say(ctx, s, text, a.checking);
   },
 });
 

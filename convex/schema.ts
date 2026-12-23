@@ -18,6 +18,7 @@ export const topicStatus = v.union(
   v.literal("reteaching"), // missed the first question, watching the second clip
   v.literal("recovered"), // right after the second clip
   v.literal("call"), // missed twice: a person should call
+  v.literal("helped"), // the nurse talked with them and it is clear now
 );
 export const jobState = v.union(
   v.literal("submitting"),
@@ -190,6 +191,9 @@ export default defineSchema({
     key: v.string(),
     hits: v.array(v.object({ title: v.string(), url: v.string(), summary: v.string() })),
   }).index("by_key", ["key"]),
+
+  // When each listening session may start. One minute of history.
+  earStarts: defineTable({ at: v.number() }).index("by_at", ["at"]),
 
   webhookEvents: defineTable({ webhookId: v.string() }).index("by_webhookId", ["webhookId"]),
 

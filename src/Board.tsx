@@ -1,13 +1,15 @@
 import { useMutation, useQuery } from "convex/react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { api } from "../convex/_generated/api";
+import { understand } from "../convex/voice/understand";
 import { CARE } from "./careText";
 import { UI, type Lang } from "./i18n";
+import { IDEAS } from "./ideas";
 import { errorText } from "./Patient";
 import { Sewn } from "./Sewn";
 import { Suture } from "./Suture";
 
-const ok = (s: string) => s === "understood" || s === "recovered";
+const ok = (s: string) => s === "understood" || s === "recovered" || s === "helped";
 
 /** Words as they arrive. Nothing is judged until the patient confirms them. */
 function Speaking({ text, checking, lang }: { text: string; checking: boolean; lang: Lang }) {
@@ -20,13 +22,39 @@ function Speaking({ text, checking, lang }: { text: string; checking: boolean; l
   );
 }
 
+/** For a nurse who doesn't speak the patient's language: the ideas in the answer, in hers. */
+function Gist({
+  topicId,
+  attempt,
+  said,
+  from,
+  lang,
+}: {
+  topicId: string;
+  attempt: number;
+  said: string;
+  from: Lang;
+  lang: Lang;
+}) {
+  const r = useMemo(() => understand(topicId, attempt, said), [topicId, attempt, said]);
+  if (from === lang) return null;
+  const t = UI[lang];
+  const ideas = r.danger ? [r.danger] : r.ideas;
+  if (!ideas.length) return null;
+  return (
+    <span className={`gist ${r.danger ? "bad" : ""}`}>
+      {t.gistOf(from)}. {t.gist}: <b>{ideas.map((i) => IDEAS[i][lang]).join(", ")}</b>
+    </span>
+  );
+}
+
 export function Board({ token, lang, activePatient }: { token: string; lang: Lang; activePatient?: string }) {
   const t = UI[lang];
   const board = useQuery(api.boards.get, { boardToken: token });
   const speaking = useQuery(api.voice.live.onBoard, { boardToken: token });
   const add = useMutation(api.boards.addPatient);
   const evening = useMutation(api.boards.busyEvening);
-  const markCalled = useMutation(api.boards.markCalled);
+  const settle = useMutation(api.boards.settle);
   const [note, setNote] = useState("");
   if (board === undefined)
     return (
@@ -55,14 +83,14 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
     }
   };
   const doing = (p: (typeof board.patients)[number]) => {
-    if (p.statuses.includes("call") && !p.calledAt) return t.stCall;
-    if (p.phase === "done") return p.calledAt ? t.stCalled : t.stDone;
+    if (p.statuses.includes("call")) return t.stCall;
+    if (p.phase === "done") return p.statuses.includes("helped") ? t.stCalled : t.stDone;
     if (!p.opened) return t.stWaiting;
     if (p.statuses[p.topicIndex] === "reteaching" && p.phase === "watch") return t.stAgain;
     return p.phase === "ask" ? t.stAsking : t.stWatching;
   };
 
-  const call = (p: (typeof board.patients)[number]) => p.statuses.includes("call") && !p.calledAt;
+  const call = (p: (typeof board.patients)[number]) => p.statuses.includes("call");
   const crowded = board.patients.length > 2;
   // On a busy board, whoever needs a person comes first.
   const patients = crowded
@@ -151,6 +179,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
                 {p.told.map((a) => (
                   <p key={a.topicId}>
                     <Sewn text={a.said} topicId={a.topicId} attempt={a.attempt} />
+                    <Gist {...a} from={p.lang} lang={lang} />
                   </p>
                 ))}
               </div>
@@ -178,7 +207,16 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
                     <dt>{t.said}</dt>
                     <dd>
                       {m.ownWords ? (
-                        <Sewn text={m.said[lang]} topicId={m.topicId} attempt={m.attempt} />
+                        <>
+                          <Sewn text={m.said[lang]} topicId={m.topicId} attempt={m.attempt} />
+                          <Gist
+                            topicId={m.topicId}
+                            attempt={m.attempt}
+                            said={m.said[lang]}
+                            from={p.lang}
+                            lang={lang}
+                          />
+                        </>
                       ) : (
                         m.said[lang]
                       )}
@@ -194,12 +232,24 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
             {(needsCall || (!mine && !p.auto)) && (
               <div className="row-actions">
                 {needsCall && (
-                  <button
-                    className="primary small"
-                    onClick={() => attempt(markCalled({ boardToken: token, patientToken: p.token }))}
-                  >
-                    {t.markCalled}
-                  </button>
+                  <>
+                    <button
+                      className="primary small"
+                      onClick={() =>
+                        attempt(settle({ boardToken: token, patientToken: p.token, as: "clear" }))
+                      }
+                    >
+                      {t.talked}
+                    </button>
+                    <button
+                      className="ghost small"
+                      onClick={() =>
+                        attempt(settle({ boardToken: token, patientToken: p.token, as: "again" }))
+                      }
+                    >
+                      {t.askAgain}
+                    </button>
+                  </>
                 )}
                 {!mine && !p.auto && (
                   <>
@@ -216,6 +266,11 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
           </article>
         );
       })}
+      {board.feed.length > 0 && (
+        <a className="ghost small to-shift" href={`#/shift/${token}`}>
+          {t.shift}
+        </a>
+      )}
       {board.feed.length > 0 && (
         <div className="feed">
           <h3>{t.feed}</h3>

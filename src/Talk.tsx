@@ -105,7 +105,7 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   if (ear.state === "listening" || (ear.state === "quiet" && ear.live)) {
     return (
       <div className="talk">
-        <div className="hearing" role="status">
+        <div className={`hearing ${ear.cloud ? "real" : ""}`} role="status" ref={ear.meter}>
           <Face mood="listen" />
           <i />
           <i />

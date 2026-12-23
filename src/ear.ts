@@ -2,6 +2,14 @@
 export type Ear = { stop(): Promise<string>; cancel(): void };
 export class NoMicrophone extends Error {}
 
+/** 0 for a quiet room, 1 for someone speaking up. */
+export function loudness(sound: ArrayBuffer) {
+  const s = new Int16Array(sound);
+  let sum = 0;
+  for (const x of s) sum += (x / 32768) ** 2;
+  return Math.min(1, Math.sqrt(sum / (s.length || 1)) * 7);
+}
+
 export const canStream = () =>
   typeof navigator !== "undefined" &&
   !!navigator.mediaDevices?.getUserMedia &&
@@ -10,7 +18,7 @@ export const canStream = () =>
 
 export async function openEar(
   getPass: () => Promise<string | null>,
-  on: { text(words: string): void; lost(): void },
+  on: { text(words: string): void; lost(): void; level?(loud: number): void },
 ): Promise<Ear | null> {
   // Created before anything else: phones only allow it right after the tap.
   const audio = new AudioContext();
@@ -29,7 +37,9 @@ export async function openEar(
   try {
     try {
       mic = await navigator.mediaDevices.getUserMedia({
-        audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+        // The sound as it is. The service sets the room's noise aside by itself (voice_focus), and a
+        // browser that also cleans it can eat the ends of words.
+        audio: { channelCount: 1, echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
     } catch {
       throw new NoMicrophone();
@@ -40,6 +50,7 @@ export async function openEar(
     if (audio.state === "suspended") await audio.resume();
     const node = new AudioWorkletNode(audio, "ear");
     node.port.onmessage = (e: MessageEvent<ArrayBuffer>) => {
+      on.level?.(loudness(e.data));
       if (socket?.readyState === WebSocket.OPEN) socket.send(e.data);
       else if (!over) waiting.push(e.data);
     };

@@ -122,12 +122,14 @@ export async function settleAnswer(ctx: MutationCtx, s: Doc<"sessions">, given: 
     return { correct, why, next: "reteach" as const };
   }
   statuses[s.topicIndex] = correct ? (s.attempt === 1 ? "understood" : "recovered") : "call";
-  const last = s.topicIndex === topics.length - 1;
+  // On to the next part nobody has settled. After a call, that can be an earlier one.
+  const open = statuses.findIndex((x, i) => i !== s.topicIndex && x === "pending");
+  const last = open < 0;
   await ctx.db.patch(
     s._id,
     last
       ? { statuses, phase: "done", finishedAt: Date.now() }
-      : { statuses, topicIndex: s.topicIndex + 1, attempt: 1, phase: "watch" },
+      : { statuses, topicIndex: open, attempt: 1, phase: "watch" },
   );
   return { correct, why, next: last ? ("done" as const) : ("topic" as const) };
 }

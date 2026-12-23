@@ -57,6 +57,32 @@ export const allow = internalMutation({
   },
 });
 
+/**
+ * The service opens only so many sessions a minute: five on a free account.
+ * When a whole ward answers at once, starts are handed out here. The phone is
+ * already recording by then, so a patient can speak and the words catch up.
+ */
+const PER_MINUTE = 5;
+const WINDOW_MS = 61_000; // a second more than a minute, because two clocks are involved
+const LONGEST_WAIT_MS = 40_000;
+export const queue = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const most = Math.min(500, Number(process.env.ASSEMBLYAI_SESSIONS_PER_MINUTE) || PER_MINUTE);
+    const now = Date.now();
+    for (const old of await ctx.db
+      .query("earStarts")
+      .withIndex("by_at", (q) => q.lt("at", now - WINDOW_MS))
+      .take(50))
+      await ctx.db.delete(old._id);
+    const taken = await ctx.db.query("earStarts").withIndex("by_at").order("desc").take(most);
+    const at = taken.length < most ? now : Math.max(now, taken[most - 1].at + WINDOW_MS);
+    if (at - now > LONGEST_WAIT_MS) return null;
+    await ctx.db.insert("earStarts", { at });
+    return at - now;
+  },
+});
+
 /** A pass that opens one short listening session. Null means: use the browser's own ear. */
 export const pass = action({
   args: { token: v.optional(v.string()) },
@@ -64,6 +90,9 @@ export const pass = action({
     const key = process.env.ASSEMBLYAI_API_KEY;
     if (!key) return null;
     await ctx.runMutation(internal.voice.speech.allow, { what: "ear", token: a.token });
+    const wait = await ctx.runMutation(internal.voice.speech.queue, {});
+    if (wait === null) return null;
+    if (wait) await new Promise((r) => setTimeout(r, wait));
     const res = await fetch(TOKEN_URL, {
       method: "POST",
       headers: { authorization: key, "content-type": "application/json" },
