@@ -8,6 +8,6 @@ For buildbreak.sh/submit, week 2. The owner submits.
 - **Live URL:** https://rare-lion-544.convex.site
 - **Repo:** https://github.com/aleksarriola-max/vuelta
 - **Stack:** Convex, Hedra
-- **Screenshot:** docs/demo.png
+- **Screenshot:** docs/cover.png (made for the gallery: a screen capture can't be read at that size)
 
 Before submitting: update hackathon.md, open the live URL on another device, and replace the screenshot if real Hedra clips exist.

@@ -64,7 +64,7 @@ const en = {
   nav: { demo: "Demo", listen: "Listening", crew: "The crew", guards: "Guardrails", proof: "Proof" },
   home: {
     title: "Understood, before the first night home.",
-    lead: "Going home with stitches? Alma explains how to care for them, asks what you'd do, and explains again whatever didn't stick. Your nurse sees it live.",
+    lead: "Alma explains how to care for your stitches. You say it back. Your nurse sees what didn't stick.",
     demo: "Try the demo",
     crew: "Watch the agents work",
     hint: "No account. About 90 seconds.",
@@ -375,7 +375,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
     nav: { demo: "Demo", listen: "Escucha", crew: "Agentes", guards: "Guardrails", proof: "Pruebas" },
     home: {
       title: "Entendido, antes de la primera noche en casa.",
-      lead: "¿Vuelves a casa con puntos? Alma te explica cómo cuidarlos, te pregunta qué harías y te explica de otra forma lo que no quedó claro. Tu enfermera lo ve en vivo.",
+      lead: "Alma te explica cómo cuidar tus puntos. Tú se lo cuentas. Tu enfermera ve lo que no quedó claro.",
       demo: "Probar la demo",
       crew: "Ver trabajar a los agentes",
       hint: "Sin cuenta. Unos 90 segundos.",

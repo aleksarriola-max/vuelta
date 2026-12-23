@@ -2,29 +2,21 @@ import { useState } from "react";
 import { Face, type Mood } from "./Puppet";
 import { UI, type Lang } from "./i18n";
 import { Scene } from "./Scene";
-import { Try } from "./Try";
+import { Stage } from "./Stage";
 import { SITE } from "./siteText";
 
 export function Home({ lang }: { lang: Lang }) {
   const t = SITE[lang].home;
   return (
     <main>
-      <section className="hero">
-        <div className="hero-copy">
-          <div>
-            <h1>{t.title}</h1>
-            <p className="lead">{t.lead}</p>
-            <div className="cta">
-              <a className="primary big" href="#/demo">
-                {t.demo}
-              </a>
-              <p>{t.hint}</p>
-            </div>
-          </div>
-          <Try lang={lang} />
-        </div>
-        <Scene pause={UI[lang].pause} play={UI[lang].play} />
+      <Stage lang={lang} title={t.title} lead={t.lead} />
+      <section className="go">
+        <a className="primary big" href="#/demo">
+          {t.demo}
+        </a>
+        <p>{t.hint}</p>
       </section>
+      <Scene pause={UI[lang].pause} play={UI[lang].play} />
       <section className="loop">
         <h2>{t.loopTitle}</h2>
         <ol>

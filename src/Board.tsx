@@ -76,7 +76,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
   const topicName = (id: string) => board.topics.find((x) => x.id === id)!.name[lang].toLowerCase();
 
   return (
-    <section className={`board ${crowded ? "crowded" : ""}`} aria-label={t.boardTab}>
+    <section className={`board on-dark ${crowded ? "crowded" : ""}`} aria-label={t.boardTab}>
       <div className="board-head">
         <div>
           <h2>{t.boardTitle}</h2>

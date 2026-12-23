@@ -1,3 +1,5 @@
+<p align="center"><a href="https://rare-lion-544.convex.site"><img src="docs/cover.png" width="100%" alt="Vuelta. Say it back before you go home. Alma, a wool nurse, stands before a felt moon. In front of her, a band of felt with two cuts sewn and one still open."></a></p>
+
 # Vuelta
 
 [![ci](https://github.com/aleksarriola-max/vuelta/actions/workflows/ci.yml/badge.svg)](https://github.com/aleksarriola-max/vuelta/actions/workflows/ci.yml)
@@ -9,7 +11,7 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Try the demo](https://rare-lion-544.convex.site/#/demo)** · **[Watch the agents](https://rare-lion-544.convex.site/#/crew)** · **[Judge's guide: 3 minutes](JUDGE.md)**
 
-![The first screen plays one round. "I shower like always and wash it with soap" opens a cut. Alma explains it another way and asks something new. "I pat it dry with something clean, no rubbing" closes the cut in gold thread.](docs/demo.gif)
+![Alma stands in front of a felt moon and asks about tonight's shower. A wrong answer opens the cut. She explains it another way and asks something new. A right answer sews the cut in gold and the lights come on down the street.](docs/demo.gif)
 
 <sub>The first screen of the site, recorded from the local preview. In the demo, Alma is still an animated stand-in: no Hedra video has been generated yet.</sub>
 
