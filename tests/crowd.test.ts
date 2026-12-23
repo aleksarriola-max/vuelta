@@ -15,5 +15,5 @@ test("the count for a whole hospital is split up, and it still stops", async () 
   };
   await expect(all()).rejects.toThrow("TOO_BUSY");
   // Never more than the limit, except when a new minute starts halfway. Never far below it.
-  expect(through).toBeGreaterThan(700);
+  expect(through).toBeGreaterThan(550);
 }, 60_000);

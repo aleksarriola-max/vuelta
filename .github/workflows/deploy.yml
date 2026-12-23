@@ -35,6 +35,7 @@ jobs:
         name: carry the service keys
         env:
           ASSEMBLYAI_API_KEY: ${{ secrets.ASSEMBLYAI_API_KEY || secrets.ASSEMBLYAI || secrets.ASSEMBLY_AI_API_KEY || secrets.ASSEMBLY_API_KEY || secrets.ASSEMBLY_AI || secrets.ASSEMBLY || secrets.ASSEMBLY_KEY || secrets.ASSEMBLYAI_KEY || secrets.ASSEMBLY_AI_KEY }}
+          NURSE_VOICE: ${{ secrets.NURSE_VOICE }}
         run: scripts/carry-keys.sh
       - if: env.CONVEX_DEPLOY_KEY != ''
         name: is the voice on?

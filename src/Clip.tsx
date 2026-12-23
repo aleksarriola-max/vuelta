@@ -1,3 +1,5 @@
+import { useQuery } from "convex/react";
+import { api } from "../convex/_generated/api";
 import { useMemo, useState } from "react";
 import type { Lang, Strings } from "./i18n";
 import { Presenter } from "./Presenter";
@@ -37,6 +39,7 @@ export function Clip({
 }) {
   const [broken, setBroken] = useState(false);
   const [at, setAt] = useState(0);
+  const lent = useQuery(api.voice.speech.nurse, {});
   const lines = useMemo(() => phrases(script), [script]);
   if (!videoUrl || broken)
     return (
@@ -46,7 +49,7 @@ export function Clip({
         second={second}
         lang={lang}
         t={t}
-        note={broken ? t.videoFailed : t.noVideo}
+        note={broken ? t.videoFailed : lent ? t.nurseVoice(lent.name, lent.speaks !== lang) : t.noVideo}
         onEnded={() => {}}
       />
     );

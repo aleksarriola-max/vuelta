@@ -14,3 +14,5 @@ carry() {
   fi
 }
 carry ASSEMBLYAI_API_KEY "${ASSEMBLYAI_API_KEY:-}"
+# "voice id|first name|en or es". Write "off" to take the voice back.
+carry NURSE_VOICE "${NURSE_VOICE:-}"

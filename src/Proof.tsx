@@ -232,13 +232,10 @@ function Evidence({ lang }: { lang: Lang }) {
           </>
         )}
       </section>
-      <section>
-        <h2>{t.jobTitle}</h2>
-        {job === undefined ? (
-          <p>{t.loading}</p>
-        ) : !job ? (
-          <p>{t.jobNone}</p>
-        ) : (
+      {/* Only when there is a real one to show. */}
+      {job && (
+        <section>
+          <h2>{t.jobTitle}</h2>
           <dl className="job">
             <dt>{t.jobRows.clip}</dt>
             <dd>
@@ -259,27 +256,27 @@ function Evidence({ lang }: { lang: Lang }) {
             <dt>{t.jobRows.saved}</dt>
             <dd>{t.after(span(job.readyAt - job.submittedAt))}</dd>
           </dl>
-        )}
-        {!!bench?.made && (
-          <>
-            <h3>{t.benchTitle(bench.made)}</h3>
-            <dl className="job">
-              <dt>{t.bench.median}</dt>
-              <dd>{span(bench.medianMs!)}</dd>
-              <dt>{t.bench.p90}</dt>
-              <dd>{span(bench.p90Ms!)}</dd>
-              {bench.microsPerSecond !== null && (
-                <>
-                  <dt>{t.bench.cost}</dt>
-                  <dd>{dollars(bench.microsPerSecond)}</dd>
-                </>
-              )}
-              <dt>{t.bench.failed}</dt>
-              <dd>{bench.failed}</dd>
-            </dl>
-          </>
-        )}
-      </section>
+          {!!bench?.made && (
+            <>
+              <h3>{t.benchTitle(bench.made)}</h3>
+              <dl className="job">
+                <dt>{t.bench.median}</dt>
+                <dd>{span(bench.medianMs!)}</dd>
+                <dt>{t.bench.p90}</dt>
+                <dd>{span(bench.p90Ms!)}</dd>
+                {bench.microsPerSecond !== null && (
+                  <>
+                    <dt>{t.bench.cost}</dt>
+                    <dd>{dollars(bench.microsPerSecond)}</dd>
+                  </>
+                )}
+                <dt>{t.bench.failed}</dt>
+                <dd>{bench.failed}</dd>
+              </dl>
+            </>
+          )}
+        </section>
+      )}
     </div>
   );
 }

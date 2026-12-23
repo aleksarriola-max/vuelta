@@ -1,7 +1,7 @@
 import { convexTest } from "./convex";
 import { type TestConvex } from "convex-test";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { api } from "../convex/_generated/api";
+import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { evidence } from "../convex/voice/evidence";
 import { LINES } from "../convex/voice/lines";
@@ -64,4 +64,31 @@ test("the thread goes under the patient's own words", () => {
     if (x.want === "understood") expect(p.some((q) => q.kind === "bad")).toBe(false);
     if (x.want === "misunderstood") expect(p.some((q) => q.kind === "bad")).toBe(true);
   }
+});
+
+test("a lent voice is used in both languages, named, and forgotten when she takes it back", async () => {
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "secret-key");
+  vi.stubEnv("NURSE_VOICE", "rosa-1|Rosa|es");
+  expect(await t.query(api.voice.speech.nurse, {})).toEqual({ name: "Rosa", speaks: "es" });
+  await t.action(api.voice.speech.say, { text: LINES.hello.en, lang: "en" });
+  expect(calls[0].body).toMatchObject({ voice_id: "rosa-1", language: "English" });
+  const kept = () => t.run((ctx) => ctx.db.query("voiceLines").collect());
+  expect((await kept()).length).toBe(1);
+  await t.mutation(internal.voice.speech.forgetVoice, {});
+  expect((await kept()).length).toBe(1);
+  vi.stubEnv("NURSE_VOICE", "off");
+  expect(await t.query(api.voice.speech.nurse, {})).toBeNull();
+  await t.mutation(internal.voice.speech.forgetVoice, {});
+  expect(await kept()).toEqual([]);
+});
+
+test("if her voice stops working, Alma's own speaks", async () => {
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "secret-key");
+  vi.stubEnv("NURSE_VOICE", "rosa-1|Rosa|es");
+  vi.stubGlobal("fetch", async (_: string, init: RequestInit) =>
+    JSON.parse(String(init.body)).voice_id === "rosa-1"
+      ? new Response("voice_expired", { status: 403 })
+      : new Response("sound", { headers: { "content-type": "audio/mpeg" } }),
+  );
+  expect(await t.action(api.voice.speech.say, { text: LINES.hello.en, lang: "en" })).toBeTruthy();
 });

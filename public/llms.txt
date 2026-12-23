@@ -11,9 +11,9 @@
 
 - Answers are judged by plain code (convex/voice/understand.ts), not by a model. Tests and first scores are in eval/.
 - Convex runs all of it: the live board, the words arriving on it, scheduled pretend patients, limits, deletion of patients' words after a day, file storage and hosting.
+- AssemblyAI is Alma's ear and voice (convex/voice/speech.ts). Sound goes from the browser to AssemblyAI, never to us.
 - Agents may propose clip scripts. Nine code guardrails and a person decide (convex/crew/).
 
 ## What isn't real yet
 
-- No Hedra clip has been made. The code is written and tested against a stand-in.
 - Patients are invented. No clinician has reviewed the wording. It hasn't been tested with patients.

@@ -237,3 +237,10 @@ Wrote the prediction first, then made up to 256 phones answer in the same second
 shared count. The count is now split in 160 with `@convex-dev/rate-limiter` and it takes about 4 seconds. Dropped lines:
 1,075 of 1,075 questions arrived once. There is a replay on *How we know*. The engine ran on a rented computer, not on the
 live site.
+
+### 2026-12-23 - AssemblyAI is real
+The key is in Convex. On the live site Alma spoke the first script in English and Spanish, and the live ear heard both back
+almost word for word, with the first words after 0.3 to 0.5 seconds. A nurse's own voice can now be lent through
+AssemblyAI (`NURSE_VOICE`), in both languages, and is deleted within the hour if she takes it back; nobody has lent one
+yet. We didn't get Hedra credits, so Hedra is out of what we promise. Its code stays and has never run. Wrote the
+prediction for the listening exam (`ear/README.md`) before running it.

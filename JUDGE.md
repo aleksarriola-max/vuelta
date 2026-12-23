@@ -22,9 +22,9 @@ Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-li
 
 ## Questions you might have
 
-**Is the avatar real?** Not yet. No Hedra clip has been made, so you see an animated stand-in that speaks with your browser's own voice. When the first real job is done, its price and timing will show on the *How we know* page.
+**Is Alma's voice real?** It's AssemblyAI's, and she can only say sentences our team wrote. Alma herself is our own felt puppet, made in Blender. There is no AI video.
 
-**Is the public crew run a language model?** No. It uses a built-in writer, so visitors can't spend our wallet. Runs with a model through Hedra appear lower on the same page once we've done and approved them.
+**Is the public crew run a language model?** No. It uses a built-in writer. The seat for a model is written, but no real run has been approved yet.
 
 **What stops it from saying something dangerous?** [`convex/crew/guards.ts`](convex/crew/guards.ts), then a person, then a second person's look at the finished clip. What gets past the code is in [`eval/REPORT.md`](eval/REPORT.md).
 
@@ -34,6 +34,6 @@ Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-li
 
 **Can it be fooled?** Yes. On new trick answers about who to call, half or more got through each time we wrote a new set ([`eval/PROMISES.md`](eval/PROMISES.md)). The nurse sees the exact words behind every yes.
 
-**What can Hedra do here that a browser can't?** Let Alma speak with the voice of the patient's own nurse, in a language that nurse doesn't speak. The code is in [`convex/pipeline.ts`](convex/pipeline.ts) (`startNurseVoice`). It hasn't run for real yet.
+**What does AssemblyAI do here that a browser can't?** It follows someone who mixes Spanish and English in one sentence, on any phone, and it can speak with the voice of a nurse who lends hers. The code is in [`convex/voice/speech.ts`](convex/voice/speech.ts).
 
 **Does it work better than a handout?** We don't know yet. The *How we know* page will show our informal test, whatever it says.

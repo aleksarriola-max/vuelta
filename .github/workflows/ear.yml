@@ -1,0 +1,23 @@
+# The 171 answers, said out loud and heard by AssemblyAI. Uses the free credit: about 45 minutes of listening.
+name: ear
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["ear/run.mjs"]
+permissions:
+  contents: read
+jobs:
+  ear:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && sudo apt-get install -y -qq ffmpeg > /dev/null
+      - env:
+          ASSEMBLYAI_API_KEY: ${{ secrets.ASSEMBLYAI_API_KEY }}
+        run: node ear/run.mjs

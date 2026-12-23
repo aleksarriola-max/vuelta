@@ -11,9 +11,9 @@
 
 ![Someone touches the doll's head and Alma asks about a knock to the head. A wrong answer opens the cut. She explains it another way and asks something new. A right answer sews the cut in gold and the lights come on down the street.](docs/demo.gif)
 
-> **What isn't real yet:** no Hedra clip has been made, so Alma is an animated stand-in with your browser's voice. Patients are invented. No clinician has reviewed the wording. Vuelta hasn't been tested with patients.
+> **What isn't real yet:** Patients are invented. No clinician has reviewed the wording. Vuelta hasn't been tested with patients.
 
-Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://www.convex.dev). The [Hedra](https://www.hedra.com) and [AssemblyAI](https://www.assemblyai.com) code is written and tested against stand-ins, waiting for keys.
+Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://www.convex.dev). [AssemblyAI](https://www.assemblyai.com) is Alma's ear and voice.
 
 ## Why say it back
 
@@ -64,13 +64,13 @@ flowchart LR
     V -- stopped, with reasons --> W
     V -- passed --> K[Skeptic<br/>agent]
     K --> P{{Person<br/>approves or rejects}}
-    P -.-> D[Hedra<br/>voice + avatar]
+    P -.-> D[Alma says it<br/>AssemblyAI]
     D --> C[Patient]
     C -- misses --> C2[Another explanation,<br/>new question]
     C2 -- misses --> N[Nurse's board:<br/>needs a call]
 ```
 
-The dotted step is by hand today: clips are made from the approved scripts, which must pass the same guardrails right before any money is spent. [Watch the crew](https://rare-lion-544.convex.site/#/crew) · [Try to get past the guardrails](https://rare-lion-544.convex.site/#/guardrails)
+The dotted step is by hand today: Alma speaks the approved scripts. [Watch the crew](https://rare-lion-544.convex.site/#/crew) · [Try to get past the guardrails](https://rare-lion-544.convex.site/#/guardrails)
 
 ## How we know
 
@@ -94,11 +94,13 @@ We wrote the answers ourselves, with AI help. This compares methods and doesn't 
 
 The live board and the words arriving on it, one patient's thread seen by four people at once, the evening shift of pretend patients on the scheduler, a spend limit that holds in one transaction, a limit shared by a whole hospital that nobody has to queue for, the library search, limits for each phone, the hourly deletion of patients' words, file storage, and hosting for the site.
 
-## What Hedra will do here
+## What AssemblyAI does here
 
-People trust the nurse they met, and she may not speak their language. From one recording, with her permission, Hedra makes a voice that is hers. Then Alma explains in Spanish or English **with that nurse's voice**. She can change her mind: one button withdraws the voice and every clip that used it.
+- **It hears you.** Your words appear as you speak, and the nurse sees them arrive. You can change language in the middle of a sentence. Every expected word is given to it together with its opposite, like "keep it dry" and "get it wet", so the hint never helps you pass.
+- **It speaks.** Alma can only say sentences our team wrote. Each one is made once and kept.
+- **It can lend her your nurse's voice.** People trust the nurse they met, and she may not speak their language. With her permission, from one recording, Alma speaks both languages with that voice, and the screen says whose it is. If she takes it back, everything made with it is deleted within the hour. The code is ready; nobody has lent a voice yet.
 
-The path is built: portrait, voice, avatar clips, price checked before each job, retries that can't pay twice, signed webhooks ([`pipeline.ts`](convex/pipeline.ts), [`webhook.ts`](convex/webhook.ts)). It has only run against a fake API made from Hedra's SDK types.
+Without AssemblyAI, nobody can answer Alma out loud on most phones, and she has no voice of her own.
 
 ## Run it
 
@@ -106,7 +108,7 @@ The path is built: portrait, voice, avatar clips, price checked before each job,
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data: no account, no keys
-npm test                # 135 tests
+npm test                # 137 tests
 npm run eval            # every exam above
 ```
 
@@ -116,5 +118,7 @@ For a real deployment, create a Convex project, then `npx convex dev` and `npm r
 
 - An educational demo in two languages. Not medical advice.
 - The code only recognises the ideas we taught it. It hasn't met many real voices, accents or noisy rooms.
-- Until AssemblyAI's key is set, the browser turns speech into text. Chrome may send the voice to its own service. Vuelta never receives audio. Firefox users type.
+- Your voice goes from your browser straight to AssemblyAI. Vuelta never receives it. If AssemblyAI is busy, the browser's own ear takes over, and Chrome may use its own service.
+- On a free account AssemblyAI opens five new listening lines a minute. We hand them out in turn, and the phone records while it waits. After 40 seconds it uses the browser's own ear.
+- The code can also make avatar clips with Hedra. That part has never run, and nothing here depends on it.
 - The four guardrail mistakes we know about are [in the report](eval/REPORT.md). They are why a person always reads last.

@@ -8,7 +8,7 @@
  */
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import { action, internalMutation, internalQuery, query } from "../_generated/server";
+import { action, internalMutation, internalQuery, query, type ActionCtx } from "../_generated/server";
 import { CARE_TOPICS } from "../care/checks";
 import { GUIDES } from "../care/guides";
 import { TOPICS, type Lang } from "../content";
@@ -20,7 +20,6 @@ import { FOLLOW_UPS, LINES, OPEN_QUESTIONS } from "./lines";
 const TOKEN_URL = "https://token.assemblyai.com/v1/token";
 const SOCKET_URL = "wss://streaming.assemblyai.com/v3/ws";
 const VOICE_URL = "https://tts.us.assemblyai.com/v1/speech";
-/** Library voices only. A real person's cloned voice has no place here. */
 const VOICES = { en: ["aai-darla", "English"], es: ["aai-malvina", "Spanish"] } as const;
 
 /**
@@ -44,6 +43,37 @@ const wordsOf = (x: unknown, of: Lang, into: Set<string>) => {
 const WRITTEN = [TOPICS, CARE_TOPICS, GUIDES, SHEET, LINES, FOLLOW_UPS, OPEN_QUESTIONS];
 const APPROVED = { en: wordsOf(WRITTEN, "en", new Set()), es: wordsOf(WRITTEN, "es", new Set()) };
 export const isWritten = (text: string, of: Lang) => APPROVED[of].has(text);
+
+/**
+ * A real person who lent her voice, in writing or on tape: NURSE_VOICE is
+ * "voice id|her first name|the language she speaks". The clone is made by hand
+ * in AssemblyAI's console, from her own recording. Without it, or when she
+ * takes it back, Alma uses a voice from the library.
+ */
+export function lentVoice() {
+  const [id, name, speaks] = (process.env.NURSE_VOICE ?? "").split("|").map((x) => x.trim());
+  return id && name && (speaks === "en" || speaks === "es") ? { id, name, speaks: speaks as Lang } : null;
+}
+/** Who lent her voice, so the patient always knows whose it is. Never the voice's id. */
+export const nurse = query({
+  args: {},
+  handler: async () => {
+    const lent = process.env.ASSEMBLYAI_API_KEY ? lentVoice() : null;
+    return lent && { name: lent.name, speaks: lent.speaks };
+  },
+});
+/** When she takes her voice back, what was made with it goes too. */
+export const forgetVoice = internalMutation({
+  args: {},
+  handler: async (ctx) => {
+    const kept = [VOICES.en[0] as string, VOICES.es[0], lentVoice()?.id];
+    for (const row of await ctx.db.query("voiceLines").take(500))
+      if (!kept.includes(row.key.split("|")[0])) {
+        await ctx.storage.delete(row.storageId);
+        await ctx.db.delete(row._id);
+      }
+  },
+});
 
 export const ready = query({ args: {}, handler: async () => !!process.env.ASSEMBLYAI_API_KEY });
 
@@ -157,22 +187,31 @@ export const say = action({
   handler: async (ctx, a): Promise<string | null> => {
     const key = process.env.ASSEMBLYAI_API_KEY;
     if (!key || !isWritten(a.text, a.lang)) return null;
-    const [voice_id, language] = VOICES[a.lang];
-    const line = `${voice_id}|${a.text}`;
-    const have = await ctx.runQuery(internal.voice.speech.spoken, { key: line });
-    if (have) return have;
-    await ctx.runMutation(internal.voice.speech.allow, { what: "voice" });
-    const res = await fetch(VOICE_URL, {
-      method: "POST",
-      headers: { authorization: key, "content-type": "application/json" },
-      body: JSON.stringify({ text: a.text, voice_id, language, encoding: "mp3", stream: false }),
-    }).catch(() => null);
-    if (!res?.ok || !res.headers.get("content-type")?.startsWith("audio/")) {
-      console.warn("AssemblyAI voice:", res?.status ?? "no answer");
-      return null;
-    }
-    const storageId = await ctx.storage.store(await res.blob());
-    await ctx.runMutation(internal.voice.speech.keep, { key: line, storageId });
-    return await ctx.storage.getUrl(storageId);
+    const [alma, language] = VOICES[a.lang];
+    const lent = lentVoice()?.id;
+    // If her voice doesn't answer (it expires after 60 days), Alma's own does.
+    return (
+      (lent && (await spokenBy(ctx, key, lent, language, a.text))) ||
+      (await spokenBy(ctx, key, alma, language, a.text))
+    );
   },
 });
+
+async function spokenBy(ctx: ActionCtx, key: string, voice_id: string, language: string, text: string) {
+  const line = `${voice_id}|${language}|${text}`;
+  const have = await ctx.runQuery(internal.voice.speech.spoken, { key: line });
+  if (have) return have;
+  await ctx.runMutation(internal.voice.speech.allow, { what: "voice" });
+  const res = await fetch(VOICE_URL, {
+    method: "POST",
+    headers: { authorization: key, "content-type": "application/json" },
+    body: JSON.stringify({ text, voice_id, language, encoding: "mp3", stream: false }),
+  }).catch(() => null);
+  if (!res?.ok || !res.headers.get("content-type")?.startsWith("audio/")) {
+    console.warn("AssemblyAI voice:", res?.status ?? "no answer");
+    return null;
+  }
+  const storageId = await ctx.storage.store(await res.blob());
+  await ctx.runMutation(internal.voice.speech.keep, { key: line, storageId });
+  return await ctx.storage.getUrl(storageId);
+}

@@ -25,8 +25,8 @@ const es_notes: [RegExp, string][] = [
   [/^Approved\. The exact.*/, "Aprobado. Las palabras exactas quedan selladas."],
   [/^Rejected\..*/, "Rechazado. Estas palabras no siguen adelante."],
   [
-    /^Would send (\d+) seconds to Hedra for about (\$[\d.]+).*/,
-    "Enviaría $1 segundos a Hedra por unos $2 a 540p. No se envió nada: solo el equipo puede gastar.",
+    /^Ready for Alma: about (\d+) seconds.*/,
+    "Listo para Alma: unos $1 segundos. En la demo no se dice en voz alta.",
   ],
 ];
 const es_whys: [RegExp, string][] = [
@@ -255,7 +255,7 @@ const en = {
       examiner: { name: "Examiner", kind: "code", job: "Can the question be answered?" },
       skeptic: { name: "Skeptic", kind: "agent", job: "Argues against the draft" },
       person: { name: "You", kind: "person", job: "Approves or rejects" },
-      director: { name: "Director", kind: "code + Hedra", job: "Makes the voice and video" },
+      director: { name: "Director", kind: "code", job: "Prepares it for Alma to say" },
     },
     empty: "Nothing has run yet. Press “Run the crew”.",
     error: "That didn't go through. Try again.",
@@ -277,7 +277,7 @@ const en = {
     source: "source",
     modelTitle: "Runs with a real language model",
     modelNone:
-      "None yet. When the team runs the crew with a model through Hedra and approves the result, the whole exchange appears here, including the drafts that were stopped.",
+      "None yet. When the team runs the crew with a model and approves the result, the whole exchange appears here, including the drafts that were stopped.",
     drafts: (n: number) => `${n} ${n === 1 ? "draft" : "drafts"}`,
     notes: (s: string) => s,
     whys: (s: string) => s,
@@ -623,7 +623,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         examiner: { name: "Examinador", kind: "código", job: "¿Se puede responder la pregunta?" },
         skeptic: { name: "Escéptico", kind: "agente", job: "Argumenta en contra" },
         person: { name: "Tú", kind: "persona", job: "Aprueba o rechaza" },
-        director: { name: "Director", kind: "código + Hedra", job: "Crea la voz y el video" },
+        director: { name: "Director", kind: "código", job: "Lo prepara para que Alma lo diga" },
       },
       empty: "Aún no ha corrido nada. Pulsa “Correr los agentes”.",
       error: "No se pudo enviar. Inténtalo de nuevo.",
@@ -645,7 +645,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
       source: "fuente",
       modelTitle: "Corridas con un modelo de lenguaje real",
       modelNone:
-        "Todavía ninguna. Cuando el equipo corra los agentes con un modelo a través de Hedra y apruebe el resultado, aquí aparecerá todo el intercambio, incluidos los borradores detenidos.",
+        "Todavía ninguna. Cuando el equipo corra los agentes con un modelo y apruebe el resultado, aquí aparecerá todo el intercambio, incluidos los borradores detenidos.",
       drafts: (n) => `${n} ${n === 1 ? "borrador" : "borradores"}`,
       notes: swap(es_notes),
       whys: swap(es_whys),

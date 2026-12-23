@@ -3,7 +3,7 @@ import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { internalAction, internalMutation, internalQuery, mutation, query } from "../_generated/server";
 import { scriptFor, TOPICS, type Lang } from "../content";
-import { hedra, toMicros, VIDEO_MICROS_PER_SECOND, type JobReply } from "../hedra";
+import { hedra, toMicros, type JobReply } from "../hedra";
 import { budgetRow, LIMIT_MICROS } from "../jobs";
 import { fail, limitPerMinute, newToken, requireAdmin } from "../lib";
 import { lang, variant } from "../schema";
@@ -190,7 +190,6 @@ export const decide = mutation({
     const again = checkDraft({ topicId: r.topicId, lang: r.lang, variant: r.variant, script: r.draft });
     if (!again.ok) return fail("DRAFT_NO_LONGER_PASSES");
     const seconds = r.draft.split(/\s+/).length / 2.5;
-    const price = (seconds * VIDEO_MICROS_PER_SECOND["540p"]) / 1e6;
     await ctx.db.patch(r._id, {
       state: "approved",
       seal: await seal(r.topicId, r.variant, r.lang, r.draft),
@@ -200,7 +199,7 @@ export const decide = mutation({
         {
           agent: "director",
           result: "done",
-          note: `Would send ${Math.round(seconds)} seconds to Hedra for about $${price.toFixed(2)} at 540p. Nothing was sent: only the team can spend.`,
+          note: `Ready for Alma: about ${Math.round(seconds)} seconds. In this demo it isn't said out loud.`,
           at: at + 1,
         },
       ],
