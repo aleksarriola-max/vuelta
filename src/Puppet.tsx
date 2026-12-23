@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { frameStyle, useSheet, useStill } from "./felt";
+import { lipsNow } from "./lips";
 
 /** Five replacement mouths and twelve poses, in the order blender/nurse.py renders them. */
 const MOUTHS = ["rest", "closed", "open", "wide", "round"] as const;
@@ -54,10 +55,11 @@ export function Face({
     return () => clearInterval(id);
   }, [text, mood, still]);
   const letter = still ? undefined : text[Math.floor(at * 13)];
+  const lips = still || !text ? null : lipsNow();
   const n =
-    letter === undefined && mood !== "warm"
+    letter === undefined && !lips && mood !== "warm"
       ? MOOD_AT[mood] + (still ? 0 : Math.floor(at * SWAY[mood]) % 4)
-      : MOUTHS.indexOf(letter && /\p{L}/u.test(letter) ? shape(letter) : "rest") * 12 +
+      : MOUTHS.indexOf(lips ?? (letter && /\p{L}/u.test(letter) ? shape(letter) : "rest")) * 12 +
         (still ? 0 : pose(at));
   return (
     <span

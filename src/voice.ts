@@ -26,6 +26,8 @@ export const setVoice = (value: boolean) => {
   player.play().catch(() => {});
 };
 export const voiceOn = () => on;
+/** What is sounding, if anything ever has. Doesn't make a player. */
+export const nowPlaying = () => player;
 export const audioPlayer = () => (player ??= new Audio());
 
 /** Where to hear a written line, or null to fall back to the browser's voice. */
@@ -36,7 +38,10 @@ export function voiceOf(text: string, lang: Lang): Promise<string | null> {
   if (!url) {
     url = cloud.say({ text, lang }).catch(() => null);
     urls.set(key, url);
-    void url.then((u) => u ?? urls.delete(key));
+    void url.then((u) => {
+      if (u) void import("./lips").then((m) => m.hearLine(u));
+      else urls.delete(key);
+    });
   }
   return url;
 }

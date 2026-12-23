@@ -258,3 +258,8 @@ Attacked the promise itself, "Alma knows if you understood". "I won't pop it, I 
 64 of 86 answers with a second plan behind the right one. The cause was the way of deciding, not a missing word: it looked
 for the right idea and stopped. Now whatever is left in the answer makes Alma ask one more question, and the nurse reads both
 answers (`convex/voice/instead.ts`, `eval/INSTEAD.md`). Every set was committed before the rules read it.
+
+### 2026-12-23 - a free replacement for the avatar
+No budget for Hedra, so we looked for something free. A 262 KB open model (Talking Avatar, MIT) now hears each line in the
+browser and moves Alma's own felt mouth: right 3 times in 4, against 1 in 4 with the old way, measured with a robot voice in
+both languages (`src/lips/README.md`). Captions start with their sentence. Nothing is sent anywhere and nothing is paid.

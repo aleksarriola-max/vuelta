@@ -102,6 +102,7 @@ The live board and the words arriving on it, one patient's thread seen by four p
 
 - **It hears you.** Your words appear as you speak, and the nurse sees them arrive. You can change language in the middle of a sentence. Every expected word is given to it together with its opposite, like "keep it dry" and "get it wet", so the hint never helps you pass.
 - **It speaks.** Alma can only say sentences our team wrote. Each one is made once and kept.
+- **Her lips follow it.** A free model of 262 KB hears each line inside your browser and picks one of her five felt mouths. The right one 3 times in 4, against 1 in 4 before ([how we measured](src/lips/README.md)).
 - **It can lend her your nurse's voice.** People trust the nurse they met, and she may not speak their language. With her permission, from one recording, Alma speaks both languages with that voice, and the screen says whose it is. If she takes it back, everything made with it is deleted within the hour. The code is ready; nobody has lent a voice yet.
 
 Without AssemblyAI, nobody can answer Alma out loud on most phones, and she has no voice of her own.
@@ -112,7 +113,7 @@ Without AssemblyAI, nobody can answer Alma out loud on most phones, and she has 
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data: no account, no keys
-npm test                # 138 tests
+npm test                # 142 tests
 npm run eval            # every exam above
 ```
 

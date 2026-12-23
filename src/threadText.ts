@@ -97,7 +97,7 @@ const en = {
   ranJudge: "Plain code judged you. No AI model did.",
   ranEar: "Alma's voice, and the ear that hears yours, are AssemblyAI.",
   ranNoEar: "Your voice becomes text in your own browser. AssemblyAI is written, but it isn't connected yet.",
-  ranNoHedra: "Alma is our own felt puppet. No AI made her face.",
+  ranNoHedra: "Alma is our own felt puppet. A small free model moves her lips, here in your browser.",
   ranNext: "Then skip two days",
   ranProof: "Check our numbers",
   // the home page
@@ -227,7 +227,8 @@ const es: ThreadText = {
   ranJudge: "Te calificó un código fijo, no un modelo de IA.",
   ranEar: "La voz de Alma, y el oído que te escucha, son de AssemblyAI.",
   ranNoEar: "Tu navegador pasa tu voz a texto. AssemblyAI está programado, pero todavía no está conectado.",
-  ranNoHedra: "Alma es nuestra muñeca de fieltro. Su cara no la hizo una IA.",
+  ranNoHedra:
+    "Alma es nuestra muñeca de fieltro. Un modelo chico y gratis le mueve la boca, aquí en tu navegador.",
   ranNext: "Ahora salta dos días",
   ranProof: "Revisa nuestras cifras",
   webTitle: "Un hilo. Cuatro personas.",

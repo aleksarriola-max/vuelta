@@ -3,6 +3,7 @@
  * database, without an account, keys or network. Hedra is played by a fake
  * that returns preview/sample.mp4. For local checks only.
  */
+import { spawnSync } from "node:child_process";
 import { readFileSync, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
@@ -16,6 +17,12 @@ if (process.env.PREVIEW_VOICE) process.env.ASSEMBLYAI_API_KEY = "preview";
 const here = (p) => fileURLToPath(new URL(p, import.meta.url));
 const sample = existsSync(here("sample.mp4")) ? readFileSync(here("sample.mp4")) : Buffer.from("no sample");
 
+/** A robot voice, if espeak-ng is installed, so lips and captions can be checked without a key. */
+const robot = ({ text, language }) => {
+  const said = spawnSync("espeak-ng", ["-v", language === "Spanish" ? "es-419" : "en-us", "--stdout", text]);
+  return said.stdout?.length ? said.stdout : Buffer.alloc(4000);
+};
+
 const realFetch = globalThis.fetch;
 const started = new Map();
 globalThis.fetch = async (url, init = {}) => {
@@ -25,7 +32,7 @@ globalThis.fetch = async (url, init = {}) => {
   if (u.hostname === "token.assemblyai.com")
     return new Response(JSON.stringify({ token: "preview" }), { status: 200 });
   if (u.hostname === "tts.us.assemblyai.com")
-    return new Response(Buffer.alloc(4000), { headers: { "content-type": "audio/mpeg" } });
+    return new Response(robot(JSON.parse(init.body)), { headers: { "content-type": "audio/wav" } });
   if (u.hostname === "wsearch.nlm.nih.gov")
     return new Response(
       /dengue/i.test(u.searchParams.get("term") ?? "")

@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, Strings } from "./i18n";
 import { guideOf } from "../convex/care/guides";
 import { art, frameStyle, useSheet, useStill } from "./felt";
+import { lipsNow, trackOf } from "./lips";
+import { sentenceStarts } from "./lips/mouth";
 import { pose, puppet, shape, type Mouth } from "./Puppet";
 import { audioPlayer, hasVoice, setVoice, voiceOf, voiceOn } from "./voice";
 
@@ -16,9 +18,8 @@ const seconds = (word: string) =>
   0.17 + word.length * 0.047 + (/[.?!]$/.test(word) ? 0.42 : /[,:;]$/.test(word) ? 0.2 : 0);
 
 /**
- * The stand-in for a clip whose Hedra video doesn't exist yet. It plays the
- * same words with timed captions, moves its mouth with them, and can speak
- * with the browser's own voice.
+ * Alma says a script. With her real voice her lips follow the sound (lips/),
+ * and each caption starts with its sentence. Without it, both follow a clock.
  */
 export function Presenter({
   script,
@@ -100,6 +101,27 @@ export function Presenter({
       let live = true;
       const length = () => (Number.isFinite(a.duration) && a.duration > 0 ? a.duration : total);
       if (!a.src.endsWith(line)) a.src = line;
+      // Once we've heard the line, each caption starts with its sentence and not where we guessed.
+      const firsts = starts.filter((_, i) => i > 0 && /[.?!]$/.test(words[i - 1]));
+      let knots: [heard: number, shown: number][] | null = null;
+      const captionAt = (now: number, long: number) => {
+        const heard = trackOf(line);
+        if (heard && !knots) {
+          const found = sentenceStarts(
+            heard,
+            firsts.map((s) => (s / total) * long * 1000),
+          );
+          knots = [[0, 0], ...firsts.map((s, i): [number, number] => [found[i] / 1000, s]), [long, total]];
+        }
+        if (!knots) return (now / long) * total;
+        const i = Math.max(
+          0,
+          knots.findLastIndex(([h]) => h <= now),
+        );
+        const [h, s] = knots[i];
+        const [h2, s2] = knots[i + 1] ?? knots[i];
+        return s2 > s && h2 > h ? s + ((now - h) / (h2 - h)) * (s2 - s) : s2;
+      };
       const begin = () => {
         if (live) a.currentTime = (clock.current / total) * length();
       };
@@ -117,7 +139,7 @@ export function Presenter({
       const follow = () => {
         if (!live) return;
         if (a.readyState >= 2 && !a.ended) {
-          clock.current = Math.min(total - 0.02, (a.currentTime / length()) * total);
+          clock.current = Math.min(total - 0.02, captionAt(a.currentTime, length()));
           setAt(clock.current);
         }
         frame = requestAnimationFrame(follow);
@@ -198,7 +220,8 @@ export function Presenter({
   const letters = word.replace(/[^\p{L}]/gu, "");
   const part = Math.min(0.999, (at - starts[index]) / (0.12 + word.length * 0.047));
   const mouth: Mouth =
-    playing && part < 0.98 && letters ? shape(letters[Math.floor(part * letters.length)]) : "rest";
+    (playing && sound && line && lipsNow()) ||
+    (playing && part < 0.98 && letters ? shape(letters[Math.floor(part * letters.length)]) : "rest");
   const done = at >= total;
   // "burn.call" plays the scene about calling. The other parts of a plan show the doll.
   const set = topicId in STILL ? topicId : topicId.endsWith(".call") ? "call" : null;

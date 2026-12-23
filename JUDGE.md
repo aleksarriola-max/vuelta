@@ -22,7 +22,7 @@ Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-li
 
 ## Questions you might have
 
-**Is Alma's voice real?** It's AssemblyAI's, and she can only say sentences our team wrote. Alma herself is our own felt puppet, made in Blender. There is no AI video.
+**Is Alma's voice real?** It's AssemblyAI's, and she can only say sentences our team wrote. Alma herself is our own felt puppet, made in Blender. There is no AI video: a small free model hears the sound in your browser and moves her lips ([`src/lips`](src/lips/README.md)).
 
 **Is the public crew run a language model?** No. It uses a built-in writer. The seat for a model is written, but no real run has been approved yet.
 
