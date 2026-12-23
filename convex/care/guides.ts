@@ -75,7 +75,7 @@ const hitHead = x(
 export const GUIDES: Guide[] = [
   {
     id: "stitches",
-    spot: [12.5, 54],
+    spot: [13, 54],
     name: x("A cut with stitches", "Una cortada con puntos"),
     source: { url: `${PAGE}000498.htm`, reviewed: "2026-01-01" },
     find: "stitch sutur staple grapa puntada puntos cut cutt corte cortad cortada cortaron cortar cortada gash lacerat knife cuchillo navaja vidrio glass herida wound",
@@ -109,7 +109,7 @@ export const GUIDES: Guide[] = [
       call(
         "Call right away for redness, pain or yellow pus. It could be an infection.",
         "Llama de inmediato si hay enrojecimiento, dolor o pus amarillo. Puede ser una infección.",
-        "red pus infect pain hurt yellow roj infecc duel dolor amarill",
+        "red pus. infect pain hurt yellow roj infecc duel dolor amarill",
       ),
       call(
         "Call right away for a fever of 100°F (37.7°C) or higher.",
@@ -146,7 +146,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "burn",
-    spot: [24, 42],
+    spot: [28, 43],
     name: x("A minor burn", "Una quemadura leve"),
     source: { url: `${PAGE}000662.htm`, reviewed: "2026-07-15" },
     find: "burn scald quem quemad ampoll blister",
@@ -164,7 +164,7 @@ export const GUIDES: Guide[] = [
       yes(
         "A thin layer of plain petroleum jelly or aloe is enough.",
         "Basta una capa delgada de vaselina simple o sábila.",
-        "put aloe jelly vaselin sabila pon pong unt",
+        "aloe jelly vaselin sabila unt",
       ),
       yes(
         "Give it time. A minor burn can take up to 3 weeks to heal, and it may itch.",
@@ -190,7 +190,7 @@ export const GUIDES: Guide[] = [
       call(
         "Call if there is more pain, redness, swelling, pus, fever, or a red streak coming from the burn.",
         "Llama si hay más dolor, enrojecimiento, hinchazón, pus, fiebre o una línea roja que sale de la quemadura.",
-        "pain red swell pus fever streak line infect dolor duel roj hinch fiebre linea infecc",
+        "pain red swell pus. fever streak line infect dolor duel roj hinch fiebre linea infecc",
       ),
       call(
         "Call if your last tetanus shot was more than 5 years ago.",
@@ -227,7 +227,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "head",
-    spot: [50, 8.5],
+    spot: [50, 16.5],
     name: x("A knock to the head", "Un golpe en la cabeza"),
     source: { url: `${PAGE}000126.htm`, reviewed: "2026-05-04" },
     find: "concuss conmoc head+hit head+hurt head+bang head+bump head+knock head+injur hit+head cabeza+golp cabeza+peg cabeza+lastim golp+cabeza",
@@ -308,7 +308,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "cast",
-    spot: [78, 43],
+    spot: [73, 43.5],
     name: x("A broken bone in a cast", "Un hueso roto con yeso"),
     source: { url: `${PAGE}000522.htm`, reviewed: "2026-06-27" },
     find: "cast yeso escayol ferula splint fractur broke broken bone hueso romp rompi roto quebr",
@@ -394,7 +394,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "ankle",
-    spot: [30, 86],
+    spot: [30, 88],
     name: x("A sprained ankle", "Un esguince de tobillo"),
     source: { url: `${PAGE}000574.htm`, reviewed: "2024-10-07" },
     find: "sprain ankle twist esguin tobill torc",
@@ -460,7 +460,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "surgery",
-    spot: [41, 47],
+    spot: [39.5, 57],
     name: x("Gallbladder surgery", "Cirugía de vesícula"),
     source: { url: `${PAGE}000117.htm`, reviewed: "2026-07-06" },
     find: "gallblad vesicul cholecyst colecist laparosc surger operat cirug operac operar operaron",
@@ -503,7 +503,7 @@ export const GUIDES: Guide[] = [
       call(
         "Call for a temperature above 101°F (38.3°C), or a wound that is bleeding, warm, or draining thick yellow or green fluid.",
         "Llama si tienes más de 101 °F (38.3 °C), o si la herida sangra, está caliente o le sale líquido espeso amarillo o verde.",
-        "fever temperat bleed red warm pus wound fiebre calentur sangr roj calient herid",
+        "fever temperat bleed red warm pus. wound fiebre calentur sangr roj calient herid",
       ),
       call(
         "Call if your skin or eyes turn yellow, your stools turn gray, or you can't eat or drink.",
@@ -541,7 +541,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "csection",
-    spot: [50, 59],
+    spot: [50, 67],
     name: x("A C-section", "Una cesárea"),
     source: { url: `${PAGE}000624.htm`, reviewed: "2024-11-08" },
     find: "csection c-section section+c caesar cesar cesarea parto birth baby+had bebe+tuve deliver",
@@ -584,7 +584,7 @@ export const GUIDES: Guide[] = [
       call(
         "Call if the cut is red, warm, draining or open, or if you have a fever above 100°F (37.8°C) that doesn't go away.",
         "Llama si la herida está roja, caliente, supura o se abre, o si tienes fiebre de más de 100 °F (37.8 °C) que no se quita.",
-        "red warm pus open fever cut infect roj calient abr fiebre herid infecc",
+        "red warm pus. open fever cut infect roj calient abr fiebre herid infecc",
       ),
       call(
         "Call if one leg is swollen, red and warmer than the other, or your calf hurts.",
@@ -634,7 +634,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "heart",
-    spot: [59, 31],
+    spot: [60.5, 41],
     name: x("Heart failure", "Insuficiencia cardíaca"),
     source: { url: `${PAGE}000114.htm`, reviewed: "2024-07-14" },
     find: "heart+fail heart+weak corazon insuficien cardiac",
@@ -705,7 +705,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "asthma",
-    spot: [41, 30],
+    spot: [39.5, 41],
     name: x("A child's asthma", "Asma en un niño"),
     source: { url: `${PAGE}000001.htm`, reviewed: "2026-05-03" },
     find: "asthma asma wheez inhal silb",
@@ -775,7 +775,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "sugar",
-    spot: [87.5, 54],
+    spot: [88, 54],
     name: x("Low blood sugar", "Azúcar baja en la sangre"),
     source: { url: `${PAGE}000085.htm`, reviewed: "2026-01-25" },
     find: "sugar azucar hypoglyc hipoglu diabet insulin glucos",
@@ -846,7 +846,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "pneumonia",
-    spot: [50, 37.5],
+    spot: [50, 49],
     name: x("Pneumonia", "Neumonía"),
     source: { url: `${PAGE}000017.htm`, reviewed: "2026-03-01" },
     find: "pneumon neumon pulmon lung+infect",
@@ -916,7 +916,7 @@ export const GUIDES: Guide[] = [
   },
   {
     id: "stomach",
-    spot: [59, 48],
+    spot: [60.5, 57],
     name: x("Diarrhea", "Diarrea"),
     source: { url: `${PAGE}000121.htm`, reviewed: "2025-10-01" },
     find: "diarr stomach estomag panza barrig poop popo gastro food+poison intoxic empach",

@@ -11,6 +11,7 @@ const en = {
   restart: "Start over",
   phoneTab: "Patient's phone",
   boardTab: "Nurse's board",
+  cameFor: "Going home with",
   ready: "I'm ready for the question",
   replay: "Watch again",
   again: "Let's look at that another way",
@@ -91,7 +92,7 @@ const en = {
     denied: "I can't use the microphone. You can type your answer, or allow the microphone in your browser.",
     offline: "Listening isn't working right now. You can type your answer.",
     samples: "No microphone? Send one of these, written the way a microphone would hear it.",
-    sample: { fast: "Very fast", accent: "Strong accent", wrong: "A wrong answer" },
+    sample: { own: "In my own words", fast: "Very fast", accent: "Strong accent", wrong: "A wrong answer" },
     privateOnline:
       "Your browser may send your voice to its own service to turn it into text. We never receive the audio, and we delete the text after a day.",
     privateCloud:
@@ -195,6 +196,7 @@ const es: typeof en = {
   restart: "Empezar de nuevo",
   phoneTab: "Teléfono del paciente",
   boardTab: "Panel de la enfermera",
+  cameFor: "Motivo del alta",
   ready: "Listo para la pregunta",
   replay: "Ver otra vez",
   again: "Veámoslo de otra forma",
@@ -275,7 +277,12 @@ const es: typeof en = {
     denied: "No puedo usar el micrófono. Escribe tu respuesta o permite el micrófono en tu navegador.",
     offline: "La escucha no funciona en este momento. Puedes escribir tu respuesta.",
     samples: "¿Sin micrófono? Envía una de estas, escritas como las oiría un micrófono.",
-    sample: { fast: "Muy rápido", accent: "Mucho acento", wrong: "Respuesta equivocada" },
+    sample: {
+      own: "Con mis palabras",
+      fast: "Muy rápido",
+      accent: "Mucho acento",
+      wrong: "Respuesta equivocada",
+    },
     privateOnline:
       "Tu navegador puede enviar tu voz a su propio servicio para convertirla en texto. Nosotros nunca recibimos el audio y borramos el texto al día siguiente.",
     privateCloud:

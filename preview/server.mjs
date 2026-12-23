@@ -26,6 +26,12 @@ globalThis.fetch = async (url, init = {}) => {
     return new Response(JSON.stringify({ token: "preview" }), { status: 200 });
   if (u.hostname === "tts.us.assemblyai.com")
     return new Response(Buffer.alloc(4000), { headers: { "content-type": "audio/mpeg" } });
+  if (u.hostname === "wsearch.nlm.nih.gov")
+    return new Response(
+      /dengue/i.test(u.searchParams.get("term") ?? "")
+        ? readFileSync(here("library.xml"))
+        : "<nlmSearchResult/>",
+    );
   if (u.hostname !== "api.hedra.com") return realFetch(url, init);
   const json = (x) => new Response(JSON.stringify(x), { status: 200 });
   const path = u.pathname.replace("/v3", "");

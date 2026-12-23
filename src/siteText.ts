@@ -64,6 +64,7 @@ const en = {
   nav: {
     sound: "Sewing sounds",
     demo: "Demo",
+    care: "Care",
     listen: "Listening",
     crew: "The crew",
     guards: "Guardrails",
@@ -118,6 +119,11 @@ const en = {
       ["Explain again", "A miss brings a different clip and a new question. Never the same words twice."],
       ["Hand over", "Two misses put a call on the nurse's board, with what to talk about."],
     ],
+    care: {
+      title: "Not only stitches",
+      lead: "A burn, a sprained ankle, a C-section, a weak heart. Touch the doll and get the care for each one, day by day. Ask about dengue or anything else, and Alma opens the public medical library.",
+      go: "Touch the doll",
+    },
     alma: {
       title: "Meet Alma",
       lead: "She's made of wool, and she never pretends to be a person. Behind her is a real nurse, who sees how you're doing and what didn't stick.",
@@ -382,6 +388,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
     nav: {
       sound: "Sonidos de costura",
       demo: "Demo",
+      care: "Cuidados",
       listen: "Escucha",
       crew: "Agentes",
       guards: "Guardrails",
@@ -442,6 +449,11 @@ export const SITE: Record<"en" | "es", typeof en> = {
           "Dos fallos ponen una llamada en el panel de la enfermera, con los puntos a tratar.",
         ],
       ],
+      care: {
+        title: "No solo puntos",
+        lead: "Una quemadura, un esguince, una cesárea, un corazón débil. Toca el muñeco y mira el cuidado de cada caso, día por día. Pregunta por el dengue o lo que sea, y Alma abre la biblioteca médica pública.",
+        go: "Tocar el muñeco",
+      },
       alma: {
         title: "Te presento a Alma",
         lead: "Está hecha de lana y nunca finge ser una persona. Detrás de ella hay una enfermera de verdad, que ve cómo vas y qué no quedó claro.",

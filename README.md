@@ -19,6 +19,19 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 <sub>The first screen of the site, recorded from the local preview. In the demo, Alma is still an animated stand-in: no Hedra video has been generated yet.</sub>
 
+## Not only stitches
+
+[![A felt doll with twelve crosses to touch, beside the care for a sprained ankle](docs/care.png)](https://rare-lion-544.convex.site/#/care)
+
+**[Touch the doll](https://rare-lion-544.convex.site/#/care)**, or write "I hit my head". There are twelve reasons for going home: stitches, a burn, a knock to the head, a cast, a sprained ankle, gallbladder surgery, a C-section, heart failure, a child's asthma, low blood sugar, pneumonia and diarrhea.
+
+- **Each one is a full plan** (`convex/care/guides.ts`): what to do, what to avoid, what each day asks, when to call, and what changes with diabetes, a blood thinner or living alone. Every plan names the MedlinePlus page it was written from. No clinician has reviewed our wording yet.
+- **Alma teaches all twelve** and listens to the answers, with the same method: ideas and code, no model (`convex/care/rules.ts`).
+- **Anything else goes to the public library.** A Convex action searches MedlinePlus live, in English or Spanish, and shows its own words with a link (`convex/care/library.ts`). Questions about medicines always wait for a person.
+- **A care history** keeps what happened to you, which day you're on and how it's going. It stays on your device.
+
+How well does it listen to the new ones? The first time the rules read them, they accepted 2 of 132 unsafe everyday answers, and 9 of 40 written to fool them. Those are fixed. [Every answer is here](eval/CARE.md).
+
 | The nurse watches the words arrive | The patient takes this home |
 |---|---|
 | <img src="docs/demo.png" width="560" alt="The nurse's board shows a patient's words before they are judged, beside the patient's phone"> | <img src="docs/sheet.png" width="250" alt="A sheet with the approved instructions and the patient's own right answers, sewn"> |

@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useState } from "react";
 import { api } from "../convex/_generated/api";
+import { CARE } from "./careText";
 import { UI, type Lang } from "./i18n";
 import { errorText } from "./Patient";
 import { Sewn } from "./Sewn";
@@ -73,7 +74,6 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
           Number(a.phase === "done") - Number(b.phase === "done"),
       )
     : board.patients;
-  const topicName = (id: string) => board.topics.find((x) => x.id === id)!.name[lang].toLowerCase();
 
   return (
     <section className={`board on-dark ${crowded ? "crowded" : ""}`} aria-label={t.boardTab}>
@@ -114,7 +114,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
           p.statuses.filter(ok).length,
         );
         const missed = p.missed.filter(
-          (m) => !needsCall || p.statuses[board.topics.findIndex((x) => x.id === m.topicId)] === "call",
+          (m) => !needsCall || p.statuses[p.topics.findIndex((x) => x.id === m.topicId)] === "call",
         );
         return (
           <article
@@ -122,7 +122,9 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
             className={`patient-row ${mine ? "mine" : ""} ${needsCall ? "needs-call" : ""} ${open ? "" : "slim"}`}
           >
             <div className="row-head">
-              <h3>{p.name}</h3>
+              <h3>
+                {p.name} <small>{p.plan.name[lang]}</small>
+              </h3>
               <p className="doing">{doing(p)}</p>
             </div>
             {speaking?.find((s) => s.patient === p.token) && (
@@ -131,13 +133,16 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
             <Suture statuses={p.statuses} label={score} quiet={crowded && !needsCall} />
             {open && !(crowded && !mine) && (
               <ol className="topics">
-                {board.topics.map((topic, i) => (
+                {p.topics.map((topic, i) => (
                   <li key={topic.id} className={`is-${p.statuses[i]}`}>
                     <b>{topic.name[lang]}</b>
                     <span>{t.status[p.statuses[i]]}</span>
                   </li>
                 ))}
               </ol>
+            )}
+            {!crowded && p.flags.length > 0 && (
+              <p className="board-flags">{p.flags.map((f) => CARE[lang].about[f]).join(" · ")}</p>
             )}
             {!crowded && <p className="score">{score}</p>}
             {p.told.length > 0 && !crowded && (
@@ -225,7 +230,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
                   })}
                 </time>
                 <span>
-                  <b>{f.name}</b> {t.feedLine[f.result]} {topicName(f.topicId)}
+                  <b>{f.name}</b> {t.feedLine[f.result]} {f.topic[lang].toLowerCase()}
                 </span>
               </li>
             ))}

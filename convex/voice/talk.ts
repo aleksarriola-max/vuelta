@@ -1,6 +1,9 @@
 import { v } from "convex/values";
 import { internalMutation, mutation, type MutationCtx } from "../_generated/server";
-import { TOPICS, type Lang } from "../content";
+import { topicsOf } from "../care/checks";
+import { guideOf, linesFor } from "../care/guides";
+import type { Lang } from "../content";
+import { aboutMedicine } from "../crew/guards";
 import { SHEET } from "../crew/sheet";
 import { fail, limitPerMinute, sessionByToken } from "../lib";
 import { settleAnswer } from "../patient";
@@ -34,7 +37,7 @@ export const reply = mutation({
     await limitPerMinute(ctx, "reply", 300);
     const s = await current(ctx, a);
     const text = a.text.trim().slice(0, MAX_CHARS);
-    const topic = TOPICS[s.topicIndex];
+    const topic = topicsOf(s.plan)[s.topicIndex];
     const lang: Lang = s.lang;
     const turns = (
       await ctx.db
@@ -56,7 +59,8 @@ export const reply = mutation({
         : alone;
     const heard = alone.outcome === "unclear" ? "unclear" : whole.outcome;
     // The clip's own words back to us: ask for theirs. It isn't a miss.
-    const outcome = heard === "understood" && echoes(text) ? "echo" : heard;
+    const outcome =
+      heard === "understood" && echoes(text, s.plan ? topic.scripts : undefined) ? "echo" : heard;
 
     await quiet(ctx, s._id);
     await ctx.db.insert("turns", {
@@ -126,9 +130,15 @@ export const question = mutation({
     const first = understand("call", 1, text).outcome;
     if (first === "distress" || first === "urgent") {
       await ctx.db.patch(s._id, { alert: first });
-      return { say: LINES[first][s.lang], lines: [], forNurse: false };
+      return { say: LINES[first][s.lang], lines: [], forNurse: false, look: false };
     }
-    const { lines } = answerFromSheet(text);
+    const medicine = aboutMedicine(text, !s.plan);
+    const sheet = s.plan ? [] : answerFromSheet(text).lines;
+    const lines = sheet.length
+      ? SHEET.filter((l) => sheet.includes(l.n)).map((l) => l.text[s.lang])
+      : medicine
+        ? []
+        : linesFor(guideOf(s.plan), text).map((l) => l.text[s.lang]);
     const forNurse = lines.length === 0;
     if (forNurse && s.kind === "demo") {
       const open = await ctx.db
@@ -139,8 +149,10 @@ export const question = mutation({
     }
     return {
       say: forNurse ? LINES.notOnSheet[s.lang] : LINES.onSheet[s.lang],
-      lines: SHEET.filter((l) => lines.includes(l.n)).map((l) => ({ n: l.n, text: l.text[s.lang] })),
+      lines,
       forNurse,
+      // Medicines always wait for a person. Anything else may also be looked up in the public library.
+      look: forNurse && !medicine,
     };
   },
 });
@@ -157,6 +169,11 @@ export const forget = internalMutation({
       await ctx.db.delete(t._id);
     for (const x of await ctx.db
       .query("speaking")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
+      .take(500))
+      await ctx.db.delete(x._id);
+    for (const x of await ctx.db
+      .query("library")
       .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
       .take(500))
       await ctx.db.delete(x._id);

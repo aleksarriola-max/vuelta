@@ -3,7 +3,7 @@
  * both languages, and checked by the same guardrails as the clips. The app
  * never makes up a sentence for a patient.
  */
-import type { Lang } from "../content";
+import type { Lang, Topic } from "../content";
 type Text = Record<Lang, string>;
 
 /** The question asked out loud, answered in the patient's own words. */
@@ -40,6 +40,10 @@ export const OPEN_QUESTIONS: Record<string, [Text, Text]> = {
   ],
 };
 
+/** The question as Alma asks it out loud. The plans in care/checks.ts are already written that way. */
+export const openQuestion = (topic: Topic, attempt: number): Text =>
+  OPEN_QUESTIONS[topic.id]?.[attempt - 1] ?? topic.questions[attempt - 1].prompt;
+
 /** Asked when half the answer is there. Never gives the other half away. */
 export const FOLLOW_UPS: Record<string, Text> = {
   "keeps water off": { en: "And what about the water?", es: "¿Y el agua?" },
@@ -57,6 +61,9 @@ export const FOLLOW_UPS: Record<string, Text> = {
     en: "That's one. What else would worry you?",
     es: "Esa es una. ¿Qué más te preocuparía?",
   },
+  "rests it": { en: "What would you do with that foot?", es: "¿Qué harías con ese pie?" },
+  "one trigger": { en: "What makes it worse?", es: "¿Qué lo empeora?" },
+  "a second trigger": { en: "That's one. What else?", es: "Esa es una. ¿Qué más?" },
   call: { en: "And who would you tell?", es: "¿Y a quién le avisarías?" },
   now: { en: "Good. When would you do that?", es: "Bien. ¿Cuándo lo harías?" },
 };

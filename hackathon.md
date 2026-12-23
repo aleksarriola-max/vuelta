@@ -134,3 +134,14 @@ the patient's home. One thread joins them, and a needle runs along it when an an
 reaches the nurse. Sewing sounds, made in the browser, answer what the visitor does and
 can be turned off. The other pages share the same wall (`blender/rooms.py`,
 `src/Thread.tsx`, `src/sound.ts`).
+
+### 2026-12-22 - care
+Vuelta used to know one thing: stitches. Now it knows twelve reasons people go home, each
+with its own instructions, days, warning signs, questions and listening rules, written from
+the MedlinePlus page each plan names. A felt doll is the way in: touch the place, or write
+what happened. Anything outside the twelve is searched live in MedlinePlus by a Convex
+action, cached for a day and shown in the library's own words. Medicines still wait for a
+person. A care history on the visitor's device says which day they are on. Wrote 264 answers
+before the rules had read any: 127 of 132 safe ones accepted, 2 of 132 unsafe ones too. Then
+50 more to fool it: 9 of 40 unsafe got through. Fixed both and kept the first scores
+(`convex/care/`, `src/Care.tsx`, `src/CareHistory.tsx`, `blender/doll.py`, `eval/CARE.md`).

@@ -1,7 +1,9 @@
 import { useAction, useMutation, useQuery } from "convex/react";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
+import type { Flag } from "../convex/care/guides";
 import { Board } from "./Board";
+import { CarePage } from "./Care";
 import { CrewPage, GuardrailsPage } from "./Crew";
 import { DemoPage } from "./Demo";
 import { Home } from "./Home";
@@ -15,6 +17,8 @@ import { connectVoice } from "./voice";
 
 const Admin = lazy(() => import("./Admin"));
 
+const isFlag = (f: string): f is Flag => ["diabetes", "thinner", "alone"].includes(f);
+
 function useHash() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -26,7 +30,7 @@ function useHash() {
 }
 
 export function App() {
-  const [page, token] = useHash();
+  const [page, token, extra] = useHash();
   const [lang, setLang] = useState<Lang>(browserLang);
   const [sound, hear] = useState(soundOn);
   // Alma's own ear and voice, when the server has them. Without them the browser's are used.
@@ -62,6 +66,7 @@ export function App() {
   const t = SITE[lang].nav;
   const links = [
     ["demo", t.demo],
+    ["care", t.care],
     ["listening", t.listen],
     ["crew", t.crew],
     ["guardrails", t.guards],
@@ -111,7 +116,9 @@ export function App() {
         </div>
       </header>
       {page === "demo" ? (
-        <DemoPage lang={lang} />
+        <DemoPage lang={lang} plan={token} flags={extra?.split("+").filter(isFlag)} />
+      ) : page === "care" ? (
+        <CarePage lang={lang} plan={token} />
       ) : page === "listening" ? (
         <ListeningPage lang={lang} />
       ) : page === "crew" ? (

@@ -38,6 +38,22 @@ Cierre: domingo 27 de diciembre de 2026, 11:59 p. m. PT. El 24 y 25 no se trabaj
 | Pregunta algo que no está, como una crema | No adivina: la pregunta llega a la enfermera | No |
 | Cuenta una emergencia o que está en peligro | Detiene las preguntas, da el paso urgente y alerta en el panel | No |
 
+## Meta del cerebro: que sirva para cualquier alta
+
+**Meta:** que cualquier persona que sale del hospital encuentre su cuidado, lo practique con Alma y sepa qué toca cada día, sin que la app invente nada.
+
+| Nivel | Qué responde | De dónde sale | Estado |
+|---|---|---|---|
+| 1. Plan propio | 12 motivos de alta: puntos, quemadura, golpe en la cabeza, yeso, esguince, vesícula, cesárea, corazón, asma infantil, azúcar baja, neumonía, diarrea | La página de MedlinePlus que nombra cada plan | Hecho |
+| 2. Lo tuyo | Qué cambia con diabetes, anticoagulante o si vives solo | MedlinePlus | Hecho |
+| 3. Biblioteca | Cualquier otra enfermedad, en español e inglés | Búsqueda en vivo en MedlinePlus | Hecho |
+| 4. Persona | Medicinas, dosis y lo que nadie encontró | Tu enfermera | Hecho |
+| 5. Historial | Qué te pasó, en qué día vas, cómo sigues | Se queda en tu dispositivo | Hecho |
+
+**Falta y depende de Aleks:** que una persona de salud lea los 12 planes (`convex/care/guides.ts`). Si solo puede leer uno, que sea el del golpe en la cabeza.
+
+**Para agregar un motivo más:** página oficial, líneas en `guides.ts`, tres partes en `checks.ts`, reglas en `rules.ts`, y respuestas escritas **antes** de correr las reglas en `careSamples.ts`.
+
 ## Quién habla: Alma
 
 Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).

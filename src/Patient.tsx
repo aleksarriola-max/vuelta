@@ -124,6 +124,8 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
         {call && <p className="lead">{t.doneCallBody}</p>}
         <HomeSheet
           topics={data.topics.map((x, i) => ({ ...x, said: data.step === null ? data.said[i] : null }))}
+          plan={data.plan}
+          flags={data.flags}
           statuses={data.statuses}
           patient={data.patient}
           lang={data.lang}

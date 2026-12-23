@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { LINES } from "../convex/voice/lines";
 import { disagree } from "../convex/voice/understand";
+import { CARE_SAMPLES } from "./careSamples";
 import { UI, type Lang } from "./i18n";
+import { Library } from "./Library";
 import { errorText } from "./Patient";
 import { Face } from "./Puppet";
 import { SAMPLES } from "./samples";
@@ -96,6 +98,9 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
     else setTyping(true);
   };
 
+  const ready =
+    CARE_SAMPLES[step.topicId]?.[step.attempt - 1]?.[lang] ?? SAMPLES[lang][step.topicId]?.[step.attempt - 1];
+  const samples = Object.entries(ready ?? {}) as [keyof typeof t.sample, string][];
   const line = ear.state === "denied" ? t.denied : ear.state === "offline" ? t.offline : nurse.text;
   if (ear.state === "listening" || (ear.state === "quiet" && ear.live)) {
     return (
@@ -229,13 +234,8 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
         <div className="samples">
           <p>{t.samples}</p>
           <div className="row-actions">
-            {(["fast", "accent", "wrong"] as const).map((k) => (
-              <button
-                key={k}
-                className="ghost small"
-                disabled={busy}
-                onClick={() => setOptions([SAMPLES[lang][step.topicId][step.attempt - 1][k]])}
-              >
+            {samples.map(([k, said]) => (
+              <button key={k} className="ghost small" disabled={busy} onClick={() => setOptions([said])}>
                 {t.sample[k]}
               </button>
             ))}
@@ -256,7 +256,9 @@ export function AskNurse({ token, lang, close }: { token: string; lang: Lang; cl
   const t = UI[lang].talk;
   const ask = useMutation(api.voice.talk.question);
   const [text, setText] = useState("");
-  const [reply, setReply] = useState<{ say: string; lines: { n: number; text: string }[] } | null>(null);
+  const [reply, setReply] = useState<{ say: string; lines: string[]; look: boolean; asked: string } | null>(
+    null,
+  );
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const send = async (q: string) => {
@@ -264,8 +266,8 @@ export function AskNurse({ token, lang, close }: { token: string; lang: Lang; cl
     setError("");
     try {
       const r = await ask({ token, text: q });
-      setReply(r);
-      void speak([r.say, ...r.lines.map((l) => l.text)], lang);
+      setReply({ ...r, asked: q });
+      void speak([r.say, ...r.lines], lang);
     } catch (e) {
       setError(errorText(e, UI[lang]));
     } finally {
@@ -288,8 +290,9 @@ export function AskNurse({ token, lang, close }: { token: string; lang: Lang; cl
         <div role="status">
           <p className="nurse-says">{reply.say}</p>
           {reply.lines.map((l) => (
-            <blockquote key={l.n}>{l.text}</blockquote>
+            <blockquote key={l}>{l}</blockquote>
           ))}
+          {reply.look && <Library text={reply.asked} lang={lang} />}
         </div>
       )}
       <form

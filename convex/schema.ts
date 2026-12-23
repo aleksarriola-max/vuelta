@@ -3,6 +3,7 @@ import { v } from "convex/values";
 
 export const lang = v.union(v.literal("en"), v.literal("es"));
 export const variant = v.union(v.literal("main"), v.literal("reteach"));
+export const flag = v.union(v.literal("diabetes"), v.literal("thinner"), v.literal("alone"));
 export const resolution = v.union(v.literal("540p"), v.literal("720p"));
 export const jobKind = v.union(
   v.literal("portrait"),
@@ -40,6 +41,8 @@ export default defineSchema({
     kind: v.union(v.literal("demo"), v.literal("test")),
     patient: v.string(),
     lang,
+    plan: v.optional(v.string()), // why they came, from care/guides.ts. Without one, stitches.
+    flags: v.optional(v.array(flag)), // what else is true about them
     topicIndex: v.number(),
     phase: v.union(v.literal("watch"), v.literal("ask"), v.literal("done")),
     attempt: v.number(),
@@ -181,6 +184,12 @@ export default defineSchema({
 
   // Alma's written lines, spoken once and kept.
   voiceLines: defineTable({ key: v.string(), storageId: v.id("_storage") }).index("by_key", ["key"]),
+
+  // What the public medical library answered. Holds the words someone searched for, so it lasts one day.
+  library: defineTable({
+    key: v.string(),
+    hits: v.array(v.object({ title: v.string(), url: v.string(), summary: v.string() })),
+  }).index("by_key", ["key"]),
 
   webhookEvents: defineTable({ webhookId: v.string() }).index("by_webhookId", ["webhookId"]),
 

@@ -1,9 +1,11 @@
 import { v } from "convex/values";
 import { mutation, query, type MutationCtx, type QueryCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
-import { SOURCE_URL, TOPICS, type Lang, type Variant } from "./content";
+import { topicsOf } from "./care/checks";
+import { guideOf } from "./care/guides";
+import type { Lang, Variant } from "./content";
 import { fail, sessionByToken } from "./lib";
-import { OPEN_QUESTIONS } from "./voice/lines";
+import { openQuestion } from "./voice/lines";
 
 /**
  * The newest video a person has approved, whose words match today's script exactly.
@@ -29,28 +31,32 @@ export const get = query({
   handler: async (ctx, args) => {
     const s = await sessionByToken(ctx, args.token);
     if (!s) return null;
+    const topics = topicsOf(s.plan);
+    const guide = guideOf(s.plan);
     const base = {
       kind: s.kind,
       patient: s.patient,
       lang: s.lang,
       statuses: s.statuses,
-      topics: TOPICS.map((t) => ({ id: t.id, name: t.name[s.lang] })),
-      sourceUrl: SOURCE_URL,
+      topics: topics.map((t) => ({ id: t.id, name: t.name[s.lang] })),
+      plan: guide.id,
+      flags: s.flags ?? [],
+      sourceUrl: guide.source.url,
     };
     if (s.phase === "done") {
       const answers = await ctx.db
         .query("answers")
         .withIndex("by_session", (q) => q.eq("sessionId", s._id))
-        .take(TOPICS.length * 2);
+        .take(topics.length * 2);
       // Their own right answers, for the sheet they take home. The words are deleted after a day.
-      const said = TOPICS.map((t) => {
+      const said = topics.map((t) => {
         const a = answers.find((x) => x.topicId === t.id && x.correct && x.said);
         return a ? { text: a.said!, attempt: a.attempt } : null;
       });
       return { ...base, step: null, said };
     }
 
-    const topic = TOPICS[s.topicIndex];
+    const topic = topics[s.topicIndex];
     const variant: Variant = s.attempt === 1 ? "main" : "reteach";
     const script = topic.scripts[variant][s.lang];
     const clip = await findClip(ctx, topic.id, variant, s.lang, script);
@@ -70,7 +76,7 @@ export const get = query({
           nurse && clip!.cacheKey.includes(nurse.voiceId) ? { name: nurse.name, speaks: nurse.speaks } : null,
         // Which option is right stays on the server until the patient answers.
         prompt: question.prompt[s.lang],
-        openPrompt: OPEN_QUESTIONS[topic.id][s.attempt - 1][s.lang],
+        openPrompt: openQuestion(topic, s.attempt)[s.lang],
         options: question.options.map((o) => o.text[s.lang]),
       },
     };
@@ -103,7 +109,8 @@ type Given = { correct: boolean; choice?: number; said?: string; simulated: bool
 
 /** Writes down one settled answer and moves the patient on. The only way a topic changes status. */
 export async function settleAnswer(ctx: MutationCtx, s: Doc<"sessions">, given: Given) {
-  const topic = TOPICS[s.topicIndex];
+  const topics = topicsOf(s.plan);
+  const topic = topics[s.topicIndex];
   const why = topic.questions[s.attempt - 1].why[s.lang];
   await ctx.db.insert("answers", { sessionId: s._id, topicId: topic.id, attempt: s.attempt, ...given });
 
@@ -115,7 +122,7 @@ export async function settleAnswer(ctx: MutationCtx, s: Doc<"sessions">, given: 
     return { correct, why, next: "reteach" as const };
   }
   statuses[s.topicIndex] = correct ? (s.attempt === 1 ? "understood" : "recovered") : "call";
-  const last = s.topicIndex === TOPICS.length - 1;
+  const last = s.topicIndex === topics.length - 1;
   await ctx.db.patch(
     s._id,
     last
@@ -127,7 +134,7 @@ export async function settleAnswer(ctx: MutationCtx, s: Doc<"sessions">, given: 
 
 /** An answer picked from the list. */
 export async function record(ctx: MutationCtx, s: Doc<"sessions">, choice: number, simulated: boolean) {
-  const option = TOPICS[s.topicIndex].questions[s.attempt - 1].options[choice];
+  const option = topicsOf(s.plan)[s.topicIndex].questions[s.attempt - 1].options[choice];
   if (!option) return fail("BAD_CHOICE");
   return { ...(await settleAnswer(ctx, s, { correct: option.correct, choice, simulated })), choice };
 }
@@ -152,7 +159,9 @@ export const simulateMiss = mutation({
     if (!s || s.kind !== "demo") return fail("SESSION_NOT_FOUND");
     if (s.phase === "done" || s.topicIndex !== args.topicIndex || s.attempt !== args.attempt)
       return fail("ALREADY_ANSWERED");
-    const wrong = TOPICS[s.topicIndex].questions[s.attempt - 1].options.findIndex((o) => !o.correct);
+    const wrong = topicsOf(s.plan)[s.topicIndex].questions[s.attempt - 1].options.findIndex(
+      (o) => !o.correct,
+    );
     return await record(ctx, s, wrong, true);
   },
 });

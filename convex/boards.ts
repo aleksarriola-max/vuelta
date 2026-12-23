@@ -2,11 +2,13 @@ import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
 import type { Doc } from "./_generated/dataModel";
-import { PATIENTS, TOPICS } from "./content";
+import { topicById, topicsOf } from "./care/checks";
+import { guideOf, PLAN_IDS, type Flag } from "./care/guides";
+import { PATIENTS } from "./content";
 import { record } from "./patient";
 import { boardByToken, fail, limitPerMinute, newToken, requireAdmin } from "./lib";
-import { lang } from "./schema";
-import { OPEN_QUESTIONS } from "./voice/lines";
+import { flag, lang } from "./schema";
+import { openQuestion } from "./voice/lines";
 
 const MAX_PATIENTS = PATIENTS.length;
 
@@ -15,8 +17,9 @@ async function addSession(
   board: Doc<"boards">,
   language: "en" | "es",
   index: number,
-  auto = false,
+  { auto = false, plan, flags }: { auto?: boolean; plan?: string; flags?: Flag[] } = {},
 ) {
+  if (plan && !PLAN_IDS.includes(plan)) return fail("UNKNOWN_PLAN");
   const token = newToken();
   await ctx.db.insert("sessions", {
     boardId: board._id,
@@ -27,7 +30,9 @@ async function addSession(
     topicIndex: 0,
     phase: "watch",
     attempt: 1,
-    statuses: TOPICS.map(() => "pending" as const),
+    statuses: topicsOf(plan).map(() => "pending" as const),
+    ...(plan ? { plan } : {}),
+    ...(flags?.length ? { flags: [...new Set(flags)] } : {}),
     ...(auto ? { auto } : {}),
   });
   return token;
@@ -35,18 +40,18 @@ async function addSession(
 
 /** The "Try the demo" button: a private board with one patient on it. */
 export const startDemo = mutation({
-  args: { lang },
+  args: { lang, plan: v.optional(v.string()), flags: v.optional(v.array(flag)) },
   handler: async (ctx, args) => {
     await limitPerMinute(ctx, "startDemo", 120);
     const boardToken = newToken();
     const id = await ctx.db.insert("boards", { token: boardToken, kind: "demo" });
     const board = (await ctx.db.get(id))!;
-    return { boardToken, patientToken: await addSession(ctx, board, args.lang, 0) };
+    return { boardToken, patientToken: await addSession(ctx, board, args.lang, 0, args) };
   },
 });
 
 export const addPatient = mutation({
-  args: { boardToken: v.string(), lang },
+  args: { boardToken: v.string(), lang, plan: v.optional(v.string()) },
   handler: async (ctx, args) => {
     await limitPerMinute(ctx, "addPatient", 240);
     const board = await boardByToken(ctx, args.boardToken);
@@ -56,7 +61,7 @@ export const addPatient = mutation({
       .withIndex("by_board", (q) => q.eq("boardId", board._id))
       .take(MAX_PATIENTS);
     if (existing.length >= MAX_PATIENTS) return fail("BOARD_FULL");
-    return { patientToken: await addSession(ctx, board, args.lang, existing.length) };
+    return { patientToken: await addSession(ctx, board, args.lang, existing.length, { plan: args.plan }) };
   },
 });
 
@@ -88,7 +93,8 @@ export const busyEvening = mutation({
         board,
         i % 3 === 2 ? (args.lang === "en" ? "es" : "en") : args.lang,
         i,
-        true,
+        // Each one goes home for a different reason.
+        { auto: true, plan: PLAN_IDS[i % PLAN_IDS.length] },
       );
       const s = (await ctx.db
         .query("sessions")
@@ -112,7 +118,7 @@ export const autoStep = internalMutation({
     if (!s.openedAt) await ctx.db.patch(id, { openedAt: Date.now() });
     else if (s.phase === "watch") await ctx.db.patch(id, { phase: "ask" });
     else {
-      const options = TOPICS[s.topicIndex].questions[s.attempt - 1].options;
+      const options = topicsOf(s.plan)[s.topicIndex].questions[s.attempt - 1].options;
       await record(
         ctx,
         s,
@@ -143,7 +149,7 @@ export const get = query({
         ctx.db
           .query("answers")
           .withIndex("by_session", (q) => q.eq("sessionId", s._id))
-          .take(TOPICS.length * 2),
+          .take(6),
       ),
     );
     const notes = await Promise.all(
@@ -158,13 +164,13 @@ export const get = query({
       return answers
         .filter((a) => !a.correct)
         .flatMap((a) => {
-          const question = TOPICS.find((t) => t.id === a.topicId)?.questions[a.attempt - 1];
+          const question = topicById(a.topicId)?.questions[a.attempt - 1];
           return question
             ? [
                 {
                   topicId: a.topicId,
                   attempt: a.attempt,
-                  prompt: a.said ? OPEN_QUESTIONS[a.topicId][a.attempt - 1] : question.prompt,
+                  prompt: a.said ? openQuestion(topicById(a.topicId)!, a.attempt) : question.prompt,
                   said: a.said
                     ? { en: a.said, es: a.said }
                     : a.choice === undefined
@@ -186,6 +192,7 @@ export const get = query({
           id: a._id,
           name: sessions[i].patient,
           topicId: a.topicId,
+          topic: topicById(a.topicId)!.name,
           result: a.correct
             ? a.attempt === 1
               ? ("understood" as const)
@@ -200,8 +207,10 @@ export const get = query({
       .slice(0, 6);
     return {
       feed,
-      topics: TOPICS.map((t) => ({ id: t.id, name: t.name })),
       patients: sessions.map((s, i) => ({
+        topics: topicsOf(s.plan).map((t) => ({ id: t.id, name: t.name })),
+        plan: { id: guideOf(s.plan).id, name: guideOf(s.plan).name },
+        flags: s.flags ?? [],
         missed: missed(answersBy[i]),
         // What they said when they got it right, so the nurse can hear it too. Gone after a day.
         told: answersBy[i].flatMap((a) =>

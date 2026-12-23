@@ -9,6 +9,8 @@
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import { action, internalMutation, internalQuery, query } from "../_generated/server";
+import { CARE_TOPICS } from "../care/checks";
+import { GUIDES } from "../care/guides";
 import { TOPICS, type Lang } from "../content";
 import { SHEET } from "../crew/sheet";
 import { fail, limitPerDay, limitPerMinute, sessionByToken } from "../lib";
@@ -39,7 +41,7 @@ const wordsOf = (x: unknown, of: Lang, into: Set<string>) => {
     else wordsOf(y, of, into);
   return into;
 };
-const WRITTEN = [TOPICS, SHEET, LINES, FOLLOW_UPS, OPEN_QUESTIONS];
+const WRITTEN = [TOPICS, CARE_TOPICS, GUIDES, SHEET, LINES, FOLLOW_UPS, OPEN_QUESTIONS];
 const APPROVED = { en: wordsOf(WRITTEN, "en", new Set()), es: wordsOf(WRITTEN, "es", new Set()) };
 export const isWritten = (text: string, of: Lang) => APPROVED[of].has(text);
 

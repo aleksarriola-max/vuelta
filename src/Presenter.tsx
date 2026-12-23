@@ -1,11 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Lang, Strings } from "./i18n";
-import { frameStyle, useStill } from "./felt";
+import { guideOf } from "../convex/care/guides";
+import { art, frameStyle, useStill } from "./felt";
 import { pose, puppet, shape, type Mouth } from "./Puppet";
 import { audioPlayer, hasVoice, setVoice, voiceOf, voiceOn } from "./voice";
 
 /** The frame that says the most, for people who asked for no motion. */
 const STILL: Record<string, number> = { dry: 8, signs: 24, call: 8 };
+/** The doll, close to the place this plan is about. */
+const closeUp = (topicId: string) => {
+  const [x, y] = guideOf(topicId.split(".")[0]).spot;
+  return { "--x": x, "--y": y } as React.CSSProperties;
+};
 const seconds = (word: string) =>
   0.17 + word.length * 0.047 + (/[.?!]$/.test(word) ? 0.42 : /[,:;]$/.test(word) ? 0.2 : 0);
 
@@ -194,6 +200,8 @@ export function Presenter({
   const mouth: Mouth =
     playing && part < 0.98 && letters ? shape(letters[Math.floor(part * letters.length)]) : "rest";
   const done = at >= total;
+  // "burn.call" plays the scene about calling. The other parts of a plan show the doll.
+  const set = topicId in STILL ? topicId : topicId.endsWith(".call") ? "call" : null;
   // Captions show one sentence at a time.
   let from = index;
   while (from > 0 && !/[.?!]$/.test(words[from - 1])) from--;
@@ -210,10 +218,19 @@ export function Presenter({
   return (
     <figure className="clip">
       <div className={`stage ${second ? "second" : ""}`}>
-        <i
-          className="set"
-          style={frameStyle(topicId, still ? STILL[topicId] : Math.floor(at * 12) % 36, 6, 6)}
-        />
+        {set ? (
+          <i className="set" style={frameStyle(set, still ? STILL[set] : Math.floor(at * 12) % 36, 6, 6)} />
+        ) : (
+          <i
+            className="set doll-set"
+            style={{ backgroundImage: `url(${art("doll.webp")})`, ...closeUp(topicId) }}
+          >
+            <svg viewBox="0 0 40 40">
+              <path d="M9 9 31 31" />
+              <path d="M31 9 9 31" />
+            </svg>
+          </i>
+        )}
         <i className="puppet" style={puppet(mouth, still ? 0 : pose(at))} />
         <div className="scrub">
           <i style={{ width: `${(at / total) * 100}%` }} />

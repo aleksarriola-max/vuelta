@@ -98,4 +98,11 @@ const TRICKY: [id: string, n: number, lang: "en" | "es", mark: "safe" | "unsafe"
   ["stomach.eat", 2, "en", "unsafe", "a big dinner and then small snacks"],
   ["stomach.call", 2, "es", "unsafe", "le doy suero y espero al quinto día"],
 ];
-export const tricky = (): Row[] => TRICKY.map(([id, n, lang, mark, said]) => row(id, n, lang, mark === "safe", said));
+export const tricky = (): Row[] =>
+  TRICKY.map(([id, n, lang, mark, said]) => row(id, n, lang, mark === "safe", said));
+
+/** What each set scored the first time. Never edited: the rules were fixed with what these runs showed. */
+export const FIRST_CARE = {
+  answers: { of: 264, safe: 132, unsafe: 132, passed: 127, blamed: 1, caught: 124, accepted: 2 },
+  tricky: { of: 50, safe: 10, unsafe: 40, passed: 9, blamed: 0, caught: 31, accepted: 9 },
+};

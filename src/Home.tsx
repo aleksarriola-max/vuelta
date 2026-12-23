@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Face, type Mood } from "./Puppet";
+import { art } from "./felt";
 import { UI, type Lang } from "./i18n";
 import { Scene } from "./Scene";
 import { Stage } from "./Stage";
@@ -27,6 +28,18 @@ export function Home({ lang }: { lang: Lang }) {
             </li>
           ))}
         </ol>
+      </section>
+      <section className="home-care on-dark">
+        <a href="#/care" className="home-doll" tabIndex={-1} aria-hidden="true">
+          <img src={art("doll.webp")} alt="" width="1080" height="1440" loading="lazy" />
+        </a>
+        <div>
+          <h2>{t.care.title}</h2>
+          <p className="lead">{t.care.lead}</p>
+          <a className="primary big" href="#/care">
+            {t.care.go}
+          </a>
+        </div>
       </section>
       <Alma t={t.alma} />
       <section className="lost" aria-label={t.lost.join(" ")}>

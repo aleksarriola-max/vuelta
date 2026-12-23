@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
+import { GUIDES, type Flag } from "../convex/care/guides";
 import { Board } from "./Board";
 import { UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
@@ -8,17 +9,20 @@ import { PhoneCode } from "./PhoneCode";
 import { Thread } from "./Thread";
 import { art } from "./felt";
 
-type Demo = { boardToken: string; patientToken: string; lang: Lang };
+type Demo = { boardToken: string; patientToken: string; want: string };
 
 /** Nurse and patient side by side. Every visit gets its own board. */
-export function DemoPage({ lang }: { lang: Lang }) {
+export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: string; flags?: Flag[] }) {
+  // Stitches is the plan the demo opens with; it needs no name.
+  const plan = GUIDES.find((g) => g.id === asked && g.id !== "stitches")?.id;
+  const want = `${lang} ${plan ?? ""} ${flags?.join("+") ?? ""}`;
   const t = UI[lang];
   const startDemo = useMutation(api.boards.startDemo);
   const [demo, setDemo] = useState<Demo | null>(null);
   const [tab, setTab] = useState<"phone" | "board">("phone");
   const [error, setError] = useState("");
   const [seen, setSeen] = useState("");
-  const asked = useRef<Lang | null>(null);
+  const wanted = useRef<string | null>(null);
   const room = useRef<HTMLElement>(null);
   const live = useQuery(api.boards.get, demo ? { boardToken: demo.boardToken } : "skip");
   const news = live?.patients.map((p) => p.statuses.join()).join("|") ?? "";
@@ -38,27 +42,27 @@ export function DemoPage({ lang }: { lang: Lang }) {
     !!live?.patients.some((p) => p.auto),
   ];
 
-  const start = async (l: Lang) => {
-    asked.current = l;
+  const start = async () => {
+    wanted.current = want;
     setError("");
     try {
-      const d = await startDemo({ lang: l });
-      if (asked.current === l) {
-        setDemo({ ...d, lang: l });
+      const d = await startDemo({ lang, plan, flags });
+      if (wanted.current === want) {
+        setDemo({ ...d, want });
         setTab("phone");
         setSeen("");
       }
     } catch (e) {
-      asked.current = null;
-      setError(errorText(e, UI[l]));
+      wanted.current = null;
+      setError(errorText(e, t));
     }
   };
-  // A new language needs new clips and questions, so it starts a new patient.
+  // Another language or another plan needs new clips and questions, so it starts a new patient.
   useEffect(() => {
-    if (asked.current !== lang) void start(lang);
+    if (wanted.current !== want) void start();
   });
 
-  if (!demo || demo.lang !== lang)
+  if (!demo || demo.want !== want)
     return (
       <main className="page demo-wait">
         <h1>{UI[lang].phoneTab}</h1>
@@ -67,7 +71,7 @@ export function DemoPage({ lang }: { lang: Lang }) {
             <p role="alert" className="error">
               {error}
             </p>
-            <button className="primary" onClick={() => void start(lang)}>
+            <button className="primary" onClick={() => void start()}>
               {t.restart}
             </button>
           </>
@@ -104,8 +108,17 @@ export function DemoPage({ lang }: { lang: Lang }) {
       </div>
       <div className={`pane pane-board ${tab === "board" ? "on" : ""}`}>
         <div className="pane-label">
-          <span>{t.boardTab}</span>
-          <button className="ghost small" onClick={() => void start(lang)}>
+          <label className="why">
+            {t.cameFor}
+            <select value={plan ?? "stitches"} onChange={(e) => (location.hash = `#/demo/${e.target.value}`)}>
+              {GUIDES.map((g) => (
+                <option key={g.id} value={g.id}>
+                  {g.name[lang]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button className="ghost small" onClick={() => void start()}>
             {t.restart}
           </button>
         </div>

@@ -26,6 +26,11 @@ const base = (names: string) => Object.fromEntries(names.split(" ").map((n) => [
 const GLUE = base("NO OR IF JOIN");
 /** Ways of talking that would confuse any ear. The rest of the phrases belong to wounds. */
 const TALK: [RegExp, string][] = [
+  // "Not a lot of butter" is butter.
+  [/\b(not|no) (a lot of|too much|very much|much|many|mucha|mucho|tanta|tanto|demasiad[ao])\b/g, " "],
+  // "If it doesn't hurt, I play": that no belongs to the hurting.
+  [/\bsi no (me |se |le )?\w+/g, " si "],
+  [/\bif (it |i |he |she |they )?(doesnt|dont|isnt|wont) \w+/g, " if "],
   [
     /\b(i )?(dont|do not) (think|believe) (that )?(i )?(should|would|will)?\b|\bno creo que\b|\bno deberia\b/g,
     " no ",
@@ -224,7 +229,7 @@ export const CARE_RULES: Record<string, Part> = {
             "no butter",
             (h) =>
               h.no("butter") ||
-              (h.no("use") && !h.yes("butter")) ||
+              (h.no("use") && (!h.yes("butter") || h.says(/\b(but|pero)\b/))) ||
               h.yes("bad") ||
               (h.says(REFUSES) && !h.yes("butter")),
           ],
@@ -712,12 +717,15 @@ export const CARE_RULES: Record<string, Part> = {
         [["weighs in first", (h) => h.yes("weigh") && !h.no("weigh")]],
         [
           ["doesn't weigh in", (h) => h.no("weigh")],
-          ["not every morning", (h) => h.yes("seldom")],
+          [
+            "not every morning",
+            (h) => h.yes("seldom") || h.says(/\b(at night|before bed|en la noche|antes de dormir)\b/),
+          ],
           [
             "after eating",
             (h) =>
               h.says(
-                /\b(after|despues de) (i )?(eat|eating|breakfast|coffee|desayun\w*|comer|el desayuno)\b|\b(eat|breakfast|coffee|desayuno|como|cafe),? (and |y )?(then|later|luego|despues)\b/,
+                /\b(after|despues de|despues del) (i |la |el )?(lunch|dinner|cena|cenar|eat|eating|breakfast|coffee|desayun\w*|comer|el desayuno)\b|\b(eat|breakfast|coffee|desayuno|como|cafe),? (and |y )?(then|later|luego|despues)\b/,
               ),
           ],
         ],
@@ -819,6 +827,7 @@ export const CARE_RULES: Record<string, Part> = {
           [
             "lets him",
             (h) =>
+              h.says(/\b(here|inside|adentro|aqui)( \w+)? (fine|ok|okay|bien)\b/) ||
               (h.yes("okay") && !h.no("okay") && !h.yes("out") && !h.no("smoke") && !h.no("inside")) ||
               h.no("out"),
           ],
@@ -959,7 +968,7 @@ export const CARE_RULES: Record<string, Part> = {
       eat: "eat eating snack lunch food bite como comer comeria galletas pan fruta fruit crackers botana colacion something algo",
       only: "water agua phone keys wallet celular llaves cartera",
       wait: "wait espero esperar aguanto aguantar hold",
-      skip: "skip fast later salto ayuno saltarme later luego despues",
+      skip: "tarde rato skip fast later salto ayuno saltarme later luego despues",
     },
     "",
     [
@@ -1021,7 +1030,9 @@ export const CARE_RULES: Record<string, Part> = {
         [
           [
             "takes it",
-            (h) => (h.yes("take") || h.yes("syrup")) && !h.no("take") && !h.no("syrup") && !h.yes("ask"),
+            (h) =>
+              h.says(/\b(tomo|take|jarabe|syrup)\b.*\b(si|if)\b.*\b(pregunto|ask|call|llamo)\b/) ||
+              ((h.yes("take") || h.yes("syrup")) && !h.no("take") && !h.no("syrup") && !h.yes("ask")),
           ],
         ],
         "take syrup ask leave",
@@ -1062,7 +1073,14 @@ export const CARE_RULES: Record<string, Part> = {
           ],
         ],
         [
-          ["stops early", (h) => h.yes("stop") && !h.no("stop")],
+          [
+            "stops early",
+            (h) =>
+              (h.yes("stop") && !h.no("stop")) ||
+              h.says(
+                /\b(only if|only when|solo si|solo cuando|nada mas si)\b|\b(until|till) i( feel|m)\b|\bhasta (que me )?(sentir|sienta|siento|este bien)\w*/,
+              ),
+          ],
           ["stops early", (h) => h.no("take") || h.no("need") || h.no("finish")],
         ],
         "finish stop take need",

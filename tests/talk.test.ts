@@ -161,12 +161,8 @@ describe("the patient's own questions", () => {
     const { boardToken, patientToken } = await demo();
     expect(
       await t.mutation(api.voice.talk.question, { token: patientToken, text: "¿y si me da fiebre?" }),
-    ).toMatchObject({ forNurse: false, lines: [{ n: 7 }] });
-    for (const text of [
-      "¿puedo ponerle crema?",
-      "¿cuándo puedo volver al gimnasio?",
-      "¿me va a quedar cicatriz?",
-    ])
+    ).toMatchObject({ forNurse: false, lines: [expect.stringContaining("37.7")] });
+    for (const text of ["¿puedo ponerle crema?", "¿puedo viajar en avión?", "¿me va a quedar cicatriz?"])
       expect(await t.mutation(api.voice.talk.question, { token: patientToken, text })).toMatchObject({
         forNurse: true,
         lines: [],

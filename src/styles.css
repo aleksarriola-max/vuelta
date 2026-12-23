@@ -2633,3 +2633,593 @@ main {
 #root {
   overflow-x: clip;
 }
+
+/* Care: the doll, twelve plans, the public library and a person's own history. */
+.care {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 clamp(1.1rem, 4vw, 2.2rem) 3rem;
+}
+.care-top {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 1rem 3rem;
+  align-items: center;
+  padding: 6.2rem 0 2.6rem;
+  min-height: min(54rem, 100svh);
+}
+.care-top::before,
+.home-care::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background:
+    repeating-linear-gradient(90deg, #a49dff 0 0.9rem, #0000 0.9rem 1.5rem) 0 calc(100% - 0.7rem) / 100% 4px
+      no-repeat,
+    radial-gradient(38rem 34rem at 76% 48%, #2f7a6b90, #0000 75%),
+    linear-gradient(#0a1f1bb0, #0a1f1b50),
+    #14362f url("/felt/room-ward.webp?v=3") right top / max(125%, 90rem) auto;
+}
+.care-words h1 {
+  font-size: clamp(2.5rem, 5.6vw, 4.6rem);
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+  max-width: 11ch;
+}
+.care-words .lead {
+  color: #e3f1eb;
+  margin: 1rem 0 1.6rem;
+  max-width: 46ch;
+}
+.care-words label {
+  font-weight: 700;
+}
+.care-ask,
+.plan-ask form {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.4rem;
+}
+.care-ask input,
+.plan-ask input {
+  flex: 1;
+  min-width: 0;
+  min-height: 56px;
+  border: 0;
+  border-radius: 10px;
+  padding: 0 1rem;
+  background: #fffdf6;
+  color: var(--ink);
+}
+.care-ask input {
+  font-size: 1.2rem;
+}
+.care-top .primary {
+  background: #f0bd4b;
+  color: #1c1503;
+}
+.care-top .primary:hover {
+  background: #ffd06a;
+}
+.care-tries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1.2rem;
+  margin-top: 0.5rem;
+}
+.care-tries button,
+.care-other {
+  background: none;
+  border: 0;
+  padding: 0.55rem 0;
+  min-height: 44px;
+  font-weight: 600;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+.care-found {
+  margin-top: 1.1rem;
+  background: #fffdf6;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 1.2rem 1.3rem;
+  animation: laid 0.35s ease-out;
+}
+@keyframes laid {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-0.6deg);
+  }
+}
+.care-found h2 {
+  font-size: 1.6rem;
+  margin-bottom: 0.4rem;
+}
+.care-found .care-other {
+  color: var(--soft);
+  padding-bottom: 0;
+}
+.care-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 1rem;
+}
+.care .primary {
+  text-decoration: none;
+}
+.care .alarm {
+  margin-top: 1rem;
+  background: var(--alert);
+  color: #fff;
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  font-weight: 700;
+}
+
+.doll {
+  position: relative;
+  width: min(100%, 31rem, calc((100svh - 8.5rem) * 0.75));
+  margin-inline: auto;
+}
+.doll img {
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 26px 26px #04110e90);
+}
+.doll button {
+  position: absolute;
+  width: clamp(38px, 10.5%, 50px);
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  padding: 0;
+}
+.doll svg,
+.doll-set svg {
+  display: block;
+  width: 100%;
+  fill: none;
+  stroke-width: 6.5;
+  stroke-linecap: round;
+  stroke: #cf4a2c;
+  filter: drop-shadow(0 1.5px 1px #0006);
+}
+.doll svg path,
+.doll-set path {
+  stroke-dasharray: 32;
+}
+.doll button:hover svg,
+.doll button:focus-visible svg {
+  stroke: #3f35c8;
+  transform: scale(1.15);
+}
+.doll button[aria-pressed="true"] svg {
+  stroke: #3f35c8;
+  stroke-width: 8;
+}
+.doll button[aria-pressed="true"] path {
+  animation: sewn-in 0.3s ease-out backwards;
+}
+.doll button[aria-pressed="true"] path + path {
+  animation-delay: 0.26s;
+}
+@keyframes sewn-in {
+  from {
+    stroke-dashoffset: 32;
+  }
+}
+.doll-tag {
+  position: absolute;
+  transform: translate(1.9rem, -50%);
+  pointer-events: none;
+  white-space: nowrap;
+  background: #fffdf6;
+  color: var(--ink);
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 0.3rem 0.7rem;
+  box-shadow: 0 5px 14px #04110e70;
+}
+.doll-tag.left {
+  transform: translate(calc(-100% - 1.9rem), -50%);
+}
+
+.plan {
+  padding-top: 2.6rem;
+}
+.plan > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+}
+.plan h2,
+.care-history h2 {
+  font-size: clamp(1.9rem, 4vw, 2.8rem);
+  letter-spacing: -0.035em;
+}
+.plan h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0.5rem;
+}
+.plan-flags {
+  border: 0;
+  padding: 0;
+  margin: 1.2rem 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.plan-flags legend {
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+}
+.plan-flags [aria-pressed="true"],
+.one-feel [aria-pressed="true"] {
+  background: var(--scrub);
+  border-color: var(--scrub);
+  color: #fff;
+}
+.plan-own {
+  flex-basis: 100%;
+  background: #e2dffb;
+  border-radius: 10px;
+  padding: 0.7rem 1rem;
+}
+.plan-lines {
+  columns: 2 22rem;
+  column-gap: 3rem;
+  margin-top: 1.8rem;
+}
+.plan-lines > div {
+  break-inside: avoid;
+  margin-bottom: 1.8rem;
+}
+.plan-lines ul,
+.one-worse ul {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.5rem;
+}
+.plan-now {
+  background: var(--alert-soft);
+  border-radius: 14px;
+  padding: 1.1rem 1.3rem;
+}
+.plan-now h3,
+.plan-call h3 {
+  color: var(--alert);
+}
+.plan-side {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 2rem 3rem;
+  margin: 0.6rem 0 1.4rem;
+}
+.plan-days {
+  list-style: none;
+  padding: 0;
+  position: relative;
+}
+.plan-days::before {
+  content: "";
+  position: absolute;
+  left: 0.55rem;
+  top: 0.8rem;
+  bottom: 1.6rem;
+  border-left: 4px dashed var(--thread);
+}
+.plan-days li {
+  position: relative;
+  padding: 0 0 1.1rem 2.1rem;
+}
+.plan-days li::before {
+  content: "×";
+  position: absolute;
+  left: 0;
+  top: -0.15rem;
+  width: 1.2rem;
+  text-align: center;
+  font: 800 1.9rem/1 system-ui;
+  color: var(--thread);
+  background: var(--drape);
+}
+.plan-days b {
+  display: block;
+}
+.plan-ask blockquote {
+  margin: 0.4rem 0 0;
+  background: var(--paper);
+  border-radius: 10px;
+  padding: 0.8rem 1rem;
+  font-weight: 600;
+}
+.plan-ask form + div {
+  margin-top: 0.8rem;
+}
+.library {
+  display: grid;
+  gap: 0.9rem;
+}
+.library h3 {
+  font-size: 1.2rem;
+  margin: 0 0 0.2rem;
+}
+.library a {
+  font-weight: 700;
+}
+
+.care-history {
+  margin-top: 2.6rem;
+  padding-top: 2.2rem;
+  border-top: 4px dashed var(--mint);
+}
+.care-history > ul {
+  list-style: none;
+  padding: 0;
+  margin-top: 1.2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 24rem), 1fr));
+  align-items: start;
+  gap: 1.2rem;
+}
+.care-history > ul > li {
+  background: var(--paper);
+  border-radius: 14px;
+  padding: 1.2rem 1.3rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.care-empty {
+  margin-top: 0.8rem;
+  color: var(--soft);
+}
+.one-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+}
+.one-head h3 {
+  font-size: 1.25rem;
+}
+.one-day {
+  font-weight: 800;
+  color: var(--thread);
+}
+.one-now {
+  font-size: 1.2rem;
+  font-weight: 600;
+}
+.one-feel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.one-feel span {
+  flex-basis: 100%;
+}
+.one-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.one-marks i {
+  width: 1.5rem;
+  height: 0.55rem;
+  border-radius: 99px;
+  background: #8fa69e;
+}
+.one-marks .better {
+  background: var(--thread);
+}
+.one-marks .worse {
+  background: #dd5a34;
+}
+.one-worse {
+  background: var(--alert-soft);
+  border-radius: 10px;
+  padding: 0.9rem 1rem;
+}
+.one-worse p {
+  font-weight: 700;
+  margin-bottom: 0.4rem;
+}
+.one-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.6rem;
+}
+.one-foot input {
+  display: block;
+  min-height: 44px;
+  border: 1.5px solid var(--rule);
+  border-radius: 8px;
+  padding: 0 0.6rem;
+  background: #fff;
+}
+
+.home-care {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr);
+  gap: 3rem;
+  align-items: center;
+  padding-block: 3.2rem 3.6rem;
+}
+.home-care h2 {
+  font-size: clamp(2.2rem, 5vw, 3.8rem);
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.home-care .lead {
+  color: #e3f1eb;
+  margin: 1rem 0 1.6rem;
+  max-width: 48ch;
+}
+.home-care .primary {
+  background: #f0bd4b;
+  color: #1c1503;
+  text-decoration: none;
+}
+.home-doll img {
+  display: block;
+  width: min(100%, 21rem);
+  height: auto;
+  margin-inline: auto;
+  transform: rotate(-4deg);
+  filter: drop-shadow(0 22px 22px #04110e90);
+  transition: transform 0.3s ease-out;
+}
+.home-care:hover .home-doll img {
+  transform: rotate(2deg);
+}
+
+/* The doll behind Alma, close to the place the plan is about. */
+.stage .doll-set {
+  background-color: #2b6558;
+  background-size: 190% auto;
+  background-repeat: no-repeat;
+  background-position: calc((var(--x) * 1.9% - 34%) / 0.9) calc(var(--y) * 1%);
+}
+.doll-set svg {
+  position: absolute;
+  width: 15%;
+  left: 34%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.why {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.6rem;
+}
+.why select {
+  background: #fffdf6;
+  color: var(--ink);
+  border: 0;
+  border-radius: 8px;
+  min-height: 40px;
+  padding: 0 0.6rem;
+  font-weight: 700;
+  max-width: 100%;
+}
+.board h3 small {
+  font-size: 1rem;
+  font-weight: 500;
+  opacity: 0.85;
+  margin-left: 0.3rem;
+}
+.board-flags {
+  font-weight: 600;
+}
+.ask-nurse .library {
+  margin-top: 0.8rem;
+}
+.ask-nurse .library h3 {
+  font-size: 1.05rem;
+}
+
+@media (max-width: 860px) {
+  .care-top,
+  .home-care {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.2rem;
+  }
+  .care-top {
+    padding-top: 7.4rem;
+  }
+  .doll {
+    width: min(100%, 24rem);
+  }
+  .doll-tag {
+    font-size: 0.95rem;
+  }
+  .care-found {
+    margin-top: 0.8rem;
+  }
+  .home-doll img {
+    width: 13rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .care-found,
+  .doll button[aria-pressed="true"] path {
+    animation: none;
+  }
+  .home-doll img {
+    transition: none;
+  }
+}
+.plan .care-go {
+  margin-bottom: 1rem;
+}
+.plan-days::before {
+  bottom: 3rem;
+}
+@media (max-width: 860px) {
+  .care-top::before,
+  .home-care::before {
+    background-size:
+      100% 4px,
+      auto,
+      auto,
+      cover;
+  }
+  .doll-tag {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .top nav {
+    gap: 1.1rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: -1.1rem;
+    padding-right: 1.1rem;
+  }
+  .top nav a {
+    flex: none;
+  }
+}
+.plan-side {
+  margin-top: 2.2rem;
+}
+.plan-lines > div:last-child {
+  margin-bottom: 0;
+}
+@media (max-width: 860px) {
+  .care-words .lead {
+    font-size: 1.05rem;
+    margin: 0.7rem 0 1rem;
+  }
+  .care-tries {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: -1.1rem;
+  }
+  .care-tries button {
+    flex: none;
+  }
+}
+.board.crowded h3 small {
+  display: block;
+  margin-left: 0;
+}
