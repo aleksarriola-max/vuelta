@@ -6,10 +6,7 @@ Formulario: https://buildbreak.sh/submit (semana 2). Lo leí el 23 de diciembre.
 
 ## Antes de enviar
 
-**El formulario pide "Convex y al menos un partner".** Hoy el código de Hedra y de AssemblyAI está hecho, pero ninguno ha funcionado de verdad en el sitio. Sin eso, marcar uno sería decir algo que todavía no es cierto, y la entrega puede no contar. Basta con uno de estos dos:
-
-1. **AssemblyAI:** poner la clave en Convex y probar que Alma oye. Es el camino más corto.
-2. **Hedra:** créditos y un clip real. Es el que da derecho a su premio.
+**El formulario pide "Convex y al menos un partner". Ya se cumple:** AssemblyAI es el oído y la voz de Alma en el sitio real desde el 23 de diciembre. Hedra **no** se marca: no hubo créditos y nunca corrió.
 
 ## Campos
 
@@ -20,7 +17,7 @@ Formulario: https://buildbreak.sh/submit (semana 2). Lo leí el 23 de diciembre.
 | Public GitHub repo | https://github.com/aleksarriola-max/vuelta |
 | App image | `docs/cover.png` (1600 × 900, 1.3 MB; el límite es 5 MB) |
 | Demo video link | Solo acepta YouTube, Vimeo, Loom o Google Drive, de 3 minutos o menos. **Hay que subir** `public/vuelta-film.mp4` (85 segundos) y pegar el enlace. Es opcional, pero ayuda. |
-| Built with | Convex, más cada partner **que ya haya funcionado de verdad** en el sitio |
+| Built with | Convex y AssemblyAI |
 | X, LinkedIn | Opcionales. Los tuyos |
 | Teammate | Nombre completo, correo, X y LinkedIn de Héctor. Pídeselos; aquí no van porque el repositorio es público |
 
@@ -36,7 +33,7 @@ Formulario: https://buildbreak.sh/submit (semana 2). Lo leí el 23 de diciembre.
 
 ## Lista del día
 
-- [ ] Un partner funciona de verdad en el sitio
+- [x] Un partner funciona de verdad en el sitio (AssemblyAI)
 - [ ] Abrir el sitio en otro teléfono y contestar una pregunta en voz alta
 - [ ] README: quitar de "What isn't real yet" lo que ya sea real
 - [ ] `hackathon.md` al día (es la bitácora que piden)

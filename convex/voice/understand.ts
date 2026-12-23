@@ -167,8 +167,14 @@ const HYPOTHETICAL = /\b(if|when|si|cuando|would|haria|llamaria)\b/;
 const DISTRESS =
   /\b(kill myself|want to die|end my life|hurt myself|suicide|quiero morir(me)?|matarme|quitarme la vida|hacerme dano|suicid\w*)\b/;
 
+/**
+ * In Mexico "nomás me baño" means "I only shower". The ear writes it as "no más
+ * me baño", which looks like a no. Found by saying our exam out loud (ear/README.md).
+ */
+const JUST = /\bno m[aá]s (?=(me|te|le|la|lo|las|los|un|una|tantito|poquito|r[aá]pid[oa])\b)/gi;
+
 export function understand(topicId: string, attempt: number, whole: string): Reading {
-  const raw = withoutShyness(lastWord(whole));
+  const raw = withoutShyness(lastWord(whole.replace(JUST, "nomás ")));
   // Waiting for an answer after calling isn't waiting to call.
   const r = read(
     topicId,

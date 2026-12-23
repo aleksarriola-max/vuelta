@@ -244,3 +244,10 @@ almost word for word, with the first words after 0.3 to 0.5 seconds. A nurse's o
 AssemblyAI (`NURSE_VOICE`), in both languages, and is deleted within the hour if she takes it back; nobody has lent one
 yet. We didn't get Hedra credits, so Hedra is out of what we promise. Its code stays and has never run. Wrote the
 prediction for the listening exam (`ear/README.md`) before running it.
+
+### 2026-12-23 - the listening exam, out loud
+171 answers said by computer voices and heard live by AssemblyAI: 167 decisions the same as in writing with a clean voice,
+162 with four people talking behind (`ear/README.md`). It found that "nomás" (only) is written "no más" (no more), and that
+Vuelta accepted it. Ten new sentences were scored before the rule changed: five of seven dangerous ones got through, now none does.
+Our first version of the exam blamed the ear for words our own program had cut. A browser now answers Alma out loud on the
+live site after each publish.

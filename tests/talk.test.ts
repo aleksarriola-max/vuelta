@@ -255,3 +255,15 @@ test("a maybe is asked about once, and a clear yes settles it", async () => {
   expect(first).toMatchObject({ outcome: "partial", settled: null, say: FOLLOW_UPS["for sure"].en });
   expect((await say("yes, for sure")).settled).toMatchObject({ correct: true });
 });
+
+test("nomás written as no más is an only, not a no", () => {
+  const said = (attempt: number, text: string) => understand("dry", attempt, text).outcome;
+  for (const x of [
+    "No más me doy un regaderazo rápido",
+    "no más la enjuago tantito",
+    "no más me baño rápido",
+  ])
+    expect(said(1, x)).toBe("misunderstood");
+  for (const x of ["ya no más baños por hoy", "hoy no más regadera", "no me baño más hoy"])
+    expect(said(1, x)).toBe("understood");
+});

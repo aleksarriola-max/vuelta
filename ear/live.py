@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 
 from playwright.sync_api import sync_playwright
@@ -30,7 +31,14 @@ def record(name, voice, language, text):
         body.encode(),
         {"authorization": KEY, "content-type": "application/json"},
     )
-    open(f"/tmp/live/{name}.mp3", "wb").write(urllib.request.urlopen(ask).read())
+    for wait in (15, 30, 60, None):
+        try:
+            open(f"/tmp/live/{name}.mp3", "wb").write(urllib.request.urlopen(ask).read())
+            break
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or wait is None:
+                raise
+            time.sleep(wait)
     # A second of room before and after, as when a person takes a breath.
     subprocess.run(
         ["ffmpeg", "-y", "-v", "error", "-i", f"/tmp/live/{name}.mp3", "-af", "adelay=1200,apad=pad_dur=20"]

@@ -32,6 +32,8 @@ Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-li
 
 **What happens with many patients at once?** With 256 answering in the same second, the last nurse waited 24 to 44 seconds. We found why and it's now about 4. Press 128 or 256 in [the replay](https://rare-lion-544.convex.site/#/proof). It was measured on a rented computer, not on the live site ([how](load/README.md)).
 
+**Does it hear well?** We said our 171 exam answers out loud, with computer voices. Vuelta decided the same as in writing 167 times, and 162 with four people talking behind. One dangerous answer got through and we fixed it ([how](ear/README.md)). Alma always shows what she heard before anything counts.
+
 **Can it be fooled?** Yes. On new trick answers about who to call, half or more got through each time we wrote a new set ([`eval/PROMISES.md`](eval/PROMISES.md)). The nurse sees the exact words behind every yes.
 
 **What does AssemblyAI do here that a browser can't?** It follows someone who mixes Spanish and English in one sentence, on any phone, and it can speak with the voice of a nurse who lends hers. The code is in [`convex/voice/speech.ts`](convex/voice/speech.ts).
