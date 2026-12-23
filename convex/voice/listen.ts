@@ -39,7 +39,7 @@ export type Listened = { clean: string; heard: Heard[]; changed: string[]; unsur
 const words = (s: string) => s.trim().split(/\s+/);
 
 /** Every form is written without accents, the way text looks after cleaning. */
-const LEXICON: Record<Term, string> = {
+export const LEXICON: Record<Term, string> = {
   NO: "no nothing not dont doesnt didnt wont wouldnt shouldnt cant cannot never without avoid nor neither nunca sin evito evitar evita jamas ni nada tampoco",
   OR: "or nor o ni",
   IF: "if when unless si cuando",
@@ -67,10 +67,6 @@ const LEXICON: Record<Term, string> = {
   now: "NOW today now immediately tonight straightaway ahora ahorita hoy inmediatamente enseguida ya pronto rapido soon quickly friday viernes",
   later: "LATER later tomorrow tuesday monday appointment weekend manana martes lunes cita semana",
 };
-const TERM = new Map<string, Term>();
-for (const [term, list] of Object.entries(LEXICON) as [Term, string][])
-  for (const w of words(list)) if (!TERM.has(w)) TERM.set(w, term);
-
 /** Short words can't be matched by likeness without guessing, so these are spelled out as accents make them sound. */
 const HEARD_AS: [Term, string][] = [
   ["dry", "dray drai"],
@@ -80,7 +76,6 @@ const HEARD_AS: [Term, string][] = [
   ["wait", "weit"],
   ["pus", "puss"],
 ];
-for (const [term, list] of HEARD_AS) for (const w of words(list)) if (w && !TERM.has(w)) TERM.set(w, term);
 
 /** Common words that look or sound like a key word but aren't one. */
 const PLAIN = new Set(
@@ -89,7 +84,6 @@ const PLAIN = new Set(
     el la los las un una unos unas de del al en con por para que es esta estan este esto esa ese eso mi mis me se le les lo tu te su yo ella el nosotros ellos hay fue ser estar tengo tiene tener hago hacer haria voy va ir puedo puede poder quiero mas muy mucho poco algo todo toda solo tambien como porque donde herida puntos punto piel dia dias hora horas dos primero primera despues antes hasta otra otro vez veo ver mirar miro sale salir creo pienso digo dice pone pongo poner ponerme les reviso revisar siempre asi cosa cosas parte casa calle callo caballo coma goma loma sopa ropa copa todos cada bueno buena serio seno pena cena`,
   ),
 );
-const VOCAB = new Set([...TERM.keys(), ...PLAIN]);
 const FILLER = new Set(
   words(
     "um uh uhm umm hmm mm mmm er erm eh ah oh este esto_ em emm pos osea mmmm well like_ basically actually literally bueno_ digamos aja",
@@ -135,19 +129,42 @@ function distance(a: string, b: string, limit: number) {
   return prev[b.length];
 }
 
-const KEYS = [...TERM.keys()].filter((w) => w.length >= 4 && w === w.toLowerCase());
-const SOUNDS = new Map<string, string>();
-for (const w of KEYS) if (!SOUNDS.has(sound(w))) SOUNDS.set(sound(w), w);
+type Ear = {
+  terms: Map<string, Term>;
+  vocab: Set<string>;
+  keys: string[];
+  sounds: Map<string, string>;
+  phrases: [RegExp, string][];
+  /** Words a "no" reaches without being used up by them: "no me meto a la alberca". */
+  soft: string[];
+};
+
+/** An ear that knows one set of words. Each kind of care has its own, so new words never change how another one hears. */
+export function makeEar(
+  lexicon: Record<string, string>,
+  phrases: [RegExp, string][] = PHRASES,
+  soft: string[] = [],
+): Ear {
+  const terms = new Map<string, Term>();
+  for (const [term, list] of Object.entries(lexicon) as [Term, string][])
+    for (const w of words(list)) if (!terms.has(w)) terms.set(w, term);
+  for (const [term, list] of HEARD_AS)
+    if (term in lexicon) for (const w of words(list)) if (w && !terms.has(w)) terms.set(w, term);
+  const keys = [...terms.keys()].filter((w) => w.length >= 4 && w === w.toLowerCase());
+  const sounds = new Map<string, string>();
+  for (const w of keys) if (!sounds.has(sound(w))) sounds.set(sound(w), w);
+  return { terms, vocab: new Set([...terms.keys(), ...PLAIN]), keys, sounds, phrases, soft };
+}
 
 /** The nearest key word, or null when nothing is close enough to trust. */
-function nearest(w: string): string | null {
+function nearest({ keys, sounds }: Ear, w: string): string | null {
   if (w.length < 4 || PLAIN.has(w)) return null;
-  const bySound = SOUNDS.get(sound(w));
+  const bySound = sounds.get(sound(w));
   if (bySound) return bySound;
   const limit = w.length >= 8 ? 2 : 1;
   let best: string | null = null;
   let bestD = limit + 1;
-  for (const k of KEYS) {
+  for (const k of keys) {
     if (k[0] !== w[0] && sound(k)[0] !== sound(w)[0]) continue;
     const d = distance(w, k, limit);
     if (d < bestD) [best, bestD] = [k, d];
@@ -156,7 +173,7 @@ function nearest(w: string): string | null {
 }
 
 /** Splits words that fast speech glued together: "nomojolaherida" becomes "no mojo la herida". */
-function unglue(w: string): string[] | null {
+function unglue({ vocab }: Ear, w: string): string[] | null {
   if (w.length < 6 || w.length > 80) return null;
   const best: (string[] | null)[] = Array(w.length + 1).fill(null);
   best[0] = [];
@@ -164,7 +181,7 @@ function unglue(w: string): string[] | null {
     for (let j = Math.max(0, i - 16); j < i; j++) {
       const part = w.slice(j, i);
       const before = best[j];
-      if (!before || !VOCAB.has(part)) continue;
+      if (!before || !vocab.has(part)) continue;
       if (part.length === 1 && !"aoyi".includes(part)) continue;
       if (!best[i] || before.length + 1 < best[i]!.length) best[i] = [...before, part];
     }
@@ -234,7 +251,9 @@ const PHRASES: [RegExp, string][] = [
 const UNSURE =
   /^(i )?(dont|do not) (know|remember|understand)( it| that)?$|^(im )?not sure$|^no (lo )?se$|^no (me )?(acuerdo|recuerdo|entendi|entiendo)( bien| nada)?$|^no tengo (ni )?idea$|^(i have )?no idea$|^ni idea$|^i forgot$|^se me olvido$|^what$|^que$/;
 
-export function listen(raw: string): Listened {
+const EAR = makeEar(LEXICON);
+
+export function listen(raw: string, ear: Ear = EAR): Listened {
   const changed: string[] = [];
   // Said twice it means "right now" in Mexico. Repeats are dropped below, so this comes first.
   const base = strip(raw.slice(0, 600)).replace(/\bluego luego\b/g, "ahorita");
@@ -251,7 +270,7 @@ export function listen(raw: string): Listened {
       continue;
     }
     if (FILLER.has(w)) continue;
-    const parts = VOCAB.has(w) ? null : unglue(w);
+    const parts = ear.vocab.has(w) ? null : unglue(ear, w);
     if (parts) {
       changed.push(`${w} → ${parts.join(" ")}`);
       out.push(...parts);
@@ -277,7 +296,7 @@ export function listen(raw: string): Listened {
     .trim();
   const unsure = UNSURE.test(clean.replace(/\|/g, " ").replace(/\s+/g, " ").trim());
   const readable = clean.replace(/ ?\| ?/g, ", ");
-  for (const [re, to] of PHRASES) clean = clean.replace(re, to);
+  for (const [re, to] of ear.phrases) clean = clean.replace(re, to);
 
   const heard: Heard[] = [];
   let pending = 0; // how many more words an open "no" can still reach
@@ -290,12 +309,12 @@ export function listen(raw: string): Listened {
       carried = false;
       continue;
     }
-    let term = TERM.get(w);
+    let term = ear.terms.get(w);
     let guessed = false;
     if (!term) {
-      const near = nearest(w);
+      const near = nearest(ear, w);
       if (near) {
-        term = TERM.get(near)!;
+        term = ear.terms.get(near)!;
         guessed = true;
         changed.push(`${w} → ${near}`);
       }
@@ -318,6 +337,11 @@ export function listen(raw: string): Listened {
       continue;
     }
     if (!term) {
+      if (pending) pending--;
+      continue;
+    }
+    if (ear.soft.includes(term)) {
+      heard.push({ term, no: pending > 0, guessed });
       if (pending) pending--;
       continue;
     }

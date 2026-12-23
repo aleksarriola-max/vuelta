@@ -1,4 +1,5 @@
 /** Decides what an answer means for one question. Code only, same result every time. */
+import { CARE_RULES } from "../care/rules";
 import type { Lang } from "../content";
 import { listen, type Heard, type Term } from "./listen";
 
@@ -20,14 +21,14 @@ export type Reading = {
   guessed: boolean;
 };
 
-type Rule = {
+export type Rule = {
   /** Every group must be met. */
   need: { idea: string; met: (h: Bag) => boolean }[];
   danger: { idea: string; hit: (h: Bag) => boolean }[];
   /** Words that show the person is talking about this question at all. */
   topic: Term[];
 };
-type Bag = {
+export type Bag = {
   yes: (t: Term) => boolean;
   no: (t: Term) => boolean;
   any: (t: Term) => boolean;
@@ -169,7 +170,8 @@ export function understand(topicId: string, attempt: number, raw: string): Readi
     .normalize("NFD")
     .replace(/[\u0300-\u036f’']/g, "")
     .toLowerCase();
-  const l = listen(raw);
+  const care = CARE_RULES[topicId];
+  const l = listen(raw, care?.ear);
   const base = {
     ideas: [] as string[],
     missing: [] as string[],
@@ -182,16 +184,16 @@ export function understand(topicId: string, attempt: number, raw: string): Readi
   if (URGENT.test(plain) && !HYPOTHETICAL.test(plain)) return { ...base, outcome: "urgent" };
   if (l.unsure) return { ...base, outcome: "unsure" };
 
-  const rule = RULES[topicId][attempt - 1];
+  const rule = (care?.rules ?? RULES[topicId])[attempt - 1];
   const h = bag(l.heard, l.clean);
-  if (!rule.topic.some((t) => h.any(t))) return { ...base, outcome: "unclear" };
   const danger = rule.danger.find((d) => d.hit(h));
+  if (!rule.topic.some((t) => h.any(t)) && !(care && danger)) return { ...base, outcome: "unclear" };
   const ideas = rule.need.filter((n) => n.met(h)).map((n) => n.idea);
   const missing = rule.need.filter((n) => !n.met(h)).map((n) => n.idea);
   if (danger) return { ...base, outcome: "misunderstood", ideas, missing, danger: danger.idea };
   if (!missing.length) return { ...base, outcome: "understood", ideas, missing };
   // On topic, but nothing we can hold on to: ask again instead of guessing.
-  if (!ideas.length && topicId !== "call" && !h.any("call"))
+  if (!ideas.length && !/\bcall$/.test(topicId) && (care || !h.any("call")))
     return { ...base, outcome: "unclear", ideas, missing };
   return { ...base, outcome: "partial", ideas, missing };
 }
