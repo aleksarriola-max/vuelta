@@ -17,7 +17,7 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 
 | # | Hora (NY) | Qué | Listo cuando | Estado |
 |---|---|---|---|---|
-| 0 | 23:00 | Video nuevo con el muñeco, un caso completo y el turno de la noche | Se ve en `/film.html` | |
+| 0 | 23:00 | Video nuevo con el muñeco, un caso completo y el turno de la noche | Se ve en `/film.html` | Hecho |
 | 1 | 00:15 | Lenguaje: cada frase que ve o escucha un paciente, en los dos idiomas | Medido con índice de lectura, antes y después | |
 | 2 | 01:45 | Investigación: qué dice la evidencia, quién más hace esto, qué entregaron hoy los rivales | Cifras con fuente en el README; ideas ordenadas por valor | |
 | 3 | 03:15 | Auditoría como jurado cansado: cada página, teléfono y compu, sin instrucciones | Lista de fallas y sus arreglos | |
@@ -26,5 +26,11 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 | 6 | 07:45 | Repaso final en el sitio real y reporte de la mañana | Reporte escrito para Aleks | |
 
 ## Bitácora
+
+### Ronda 0, 23:00
+- Video nuevo de 85 segundos: el muñeco en el segundo 5, un caso completo, una paciente en voz alta, el turno de la noche y la llamada. Filmado en la app real con micrófono simulado.
+- Al filmar apareció un error: el botón "Hablamos, ya quedó claro" no se leía al pasar el mouse. Arreglado.
+- Un letrero del video decía "cualquier idioma". Son dos. Corregido antes de publicar.
+- Aleks aprobó las cuatro frases nuevas de Alma.
 
 ## Para que Aleks revise

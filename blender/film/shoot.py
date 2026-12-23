@@ -1,47 +1,87 @@
-"""Films the real app. The microphone is simulated: words arrive the way AssemblyAI sends them."""
-import json,sys,time,os,base64
+"""Films the real app from the local preview. The microphone is simulated: words arrive the way AssemblyAI sends them."""
+import base64, json, os, sys, time
 from playwright.sync_api import sync_playwright
-TEST=len(sys.argv)>1
-CSS=""".top,.tour,footer,.pane-label button,.samples,.stage-controls,.fine,.demo ~ footer{display:none!important}
-.demo{padding:26px 60px 0!important;max-width:none!important;align-items:start!important}
-.clip .fine{display:none!important} body{overflow:hidden!important;background:#e4ece8!important}
-.pane-label{font-size:1.1rem} .row-actions .ghost,.talk>.ghost,.phone .ghost,.phone .link{display:none!important}
-.phone footer,.phone .source,.phone [class*=foot]{display:none!important}"""
-FIRST=["I shower","I shower like always","I shower like always and wash it","I shower like always and wash it with soap"]
-SECOND=["la seco","la seco con toquecitos","la seco con toquecitos, no rubbing"]
+TEST = len(sys.argv) > 1
+OUT = "./film-tmp"
+os.makedirs(f"{OUT}/raw", exist_ok=True)
+CSS = """.top nav,.sound,.langs,.tour,.site-foot,.samples,.stage-controls,.clip .fine,.phone footer,.phone .talk>.fine,.phone .ask-open,.board .to-shift{display:none!important}
+.demo{padding-top:26px!important} body{overflow:hidden!important}
+.go,.opening~*{display:none!important}
+#cur{position:fixed;z-index:99;left:900px;top:560px;width:34px;height:34px;margin:-6px 0 0 -8px;transition:left .7s cubic-bezier(.4,0,.2,1),top .7s cubic-bezier(.4,0,.2,1),transform .12s;pointer-events:none;filter:drop-shadow(0 3px 4px #0008)}
+#cur.tap{transform:scale(.78)}"""
+CUR = '<svg viewBox="0 0 24 24" width="34" height="34"><path d="M5 2.500v17l4.600-4.200 2.900 6.500 3-1.300-2.900-6.400 6.300-.5z" fill="#fff" stroke="#12201d" stroke-width="1.400" stroke-linejoin="round"/></svg>'
+FIRST = ["I pop", "I pop it with", "I pop it with a clean", "I pop it with a clean needle"]
+SECOND = ["no me", "no me rasco", "no me rasco, I leave it", "no me rasco, I leave it alone"]
 with sync_playwright() as p:
-    b=p.chromium.launch(args=["--use-fake-device-for-media-stream","--use-fake-ui-for-media-stream","--force-device-scale-factor=1.2"])
-    c=b.new_context(viewport={"width":1600,"height":800},device_scale_factor=1.2,locale="en-US"); g=c.new_page()
-    say={"w":FIRST,"n":0}
+    b = p.chromium.launch(args=["--use-fake-device-for-media-stream", "--use-fake-ui-for-media-stream", "--force-device-scale-factor=1.2"])
+    c = b.new_context(viewport={"width": 1600, "height": 800}, device_scale_factor=1.2, locale="en-US")
+    g = c.new_page()
+    g.on("pageerror", lambda e: print("ERR", e))
+    say = {"w": FIRST, "n": 0}
     def ws(w):
-        say["n"]=0
+        say["n"] = 0
         def on(m):
-            if isinstance(m,bytes):
-                say["n"]+=1; k=say["n"]
-                if k%6==0 and k//6<=len(say["w"]): w.send(json.dumps({"type":"Turn","turn_order":0,"transcript":say["w"][k//6-1],"end_of_turn":k//6==len(say["w"])}))
-            else: w.send(json.dumps({"type":"Termination"}))
+            if isinstance(m, bytes):
+                say["n"] += 1
+                k = say["n"]
+                if k % 6 == 0 and k // 6 <= len(say["w"]):
+                    w.send(json.dumps({"type": "Turn", "turn_order": 0, "transcript": say["w"][k // 6 - 1], "end_of_turn": k // 6 == len(say["w"])}))
+            else:
+                w.send(json.dumps({"type": "Termination"}))
         w.on_message(on)
-    g.route_web_socket("**/v3/ws**",ws)
-    s=c.new_cdp_session(g); frames=[]; marks={}
+    g.route_web_socket("**/v3/ws**", ws)
+    s = c.new_cdp_session(g)
+    frames, marks = [], {}
     def got(e):
-        s.send("Page.screencastFrameAck",{"sessionId":e["sessionId"]})
-        fn=f"./film-tmp/raw/{len(frames):05d}.jpg"; open(fn,"wb").write(base64.b64decode(e["data"])); frames.append((e["metadata"]["timestamp"],fn))
-    s.on("Page.screencastFrame",got)
-    os.makedirs("./film-tmp/raw",exist_ok=True)
-    def mark(n): marks[n]=time.time(); (g.screenshot(path=f"./film-tmp/t_{n}.png") if TEST else None)
-    w=g.wait_for_timeout
-    g.goto("http://localhost:5199/#/demo"); g.wait_for_selector(".phone h2"); g.add_style_tag(content=CSS); g.evaluate("scrollTo(0,0);window.scrollTo=()=>{};Element.prototype.scrollIntoView=()=>{}")
-    w(2500)
-    if not TEST: s.send("Page.startScreencast",{"format":"jpeg","quality":92,"maxWidth":1920,"maxHeight":960,"everyNthFrame":1})
-    mark("explain"); w(7200)
-    g.click("text=I'm ready"); mark("ask"); w(3200)
-    g.click("text=Answer out loud") if g.locator("text=Answer out loud").count() else g.click(".mic"); mark("speak1"); w(4300); mark("heard1"); g.click(".talk .primary"); g.wait_for_selector("text=Yes, that's it"); w(2300)
-    mark("read1"); g.click("text=Yes, that's it"); g.wait_for_selector(".says-verdict"); w(1500); mark("open"); w(3400)
-    g.click("text=Explain it another way"); w(1500); mark("again"); w(7500)
-    say["w"]=SECOND
-    g.click("text=I'm ready"); mark("ask2"); w(3000)
-    g.click(".mic"); mark("speak2"); w(3400); mark("heard2"); g.click(".talk .primary"); g.wait_for_selector("text=Yes, that's it"); w(2200)
-    mark("read2"); g.click("text=Yes, that's it"); g.wait_for_selector(".says-verdict"); mark("sew"); w(3300); mark("sewn"); w(3000)
-    g.click(".phone .primary"); w(600); g.click(".board >> text=Fill the evening shift"); mark("shift"); w(34000 if not TEST else 26000); mark("end")
-    if not TEST: s.send("Page.stopScreencast")
-    json.dump({"frames":frames,"marks":marks},open("./film-tmp/take.json","w")); print(len(frames)); b.close()
+        s.send("Page.screencastFrameAck", {"sessionId": e["sessionId"]})
+        fn = f"{OUT}/raw/{len(frames):05d}.jpg"
+        open(fn, "wb").write(base64.b64decode(e["data"]))
+        frames.append((e["metadata"]["timestamp"], fn))
+    s.on("Page.screencastFrame", got)
+    w = g.wait_for_timeout
+    def mark(n):
+        marks[n] = time.time()
+        if TEST: g.screenshot(path=f"{OUT}/t_{len(marks):02d}_{n}.png")
+    def dress():
+        g.add_style_tag(content=CSS)
+        g.evaluate("h=>{scrollTo(0,0);window.scrollTo=()=>{};Element.prototype.scrollIntoView=()=>{};const d=document.createElement('div');d.id='cur';d.innerHTML=h;document.body.append(d)}", CUR)
+    def tap(target):
+        el = g.locator(target).first
+        r = el.bounding_box()
+        g.evaluate("([x,y])=>{const c=document.getElementById('cur');c.style.left=x+'px';c.style.top=y+'px'}", [r["x"] + r["width"] / 2, r["y"] + r["height"] / 2])
+        w(780)
+        g.evaluate("document.getElementById('cur').classList.add('tap')")
+        el.click()
+        w(130)
+        g.evaluate("document.getElementById('cur').classList.remove('tap')")
+    # 1. the first screen
+    g.goto("http://localhost:5199/")
+    g.wait_for_selector(".opening .doll")
+    dress(); w(500)
+    s.send("Page.startScreencast", {"format": "jpeg", "quality": 92, "maxWidth": 1920, "maxHeight": 960, "everyNthFrame": 1})
+    mark("home"); w(700)
+    tap('.opening .doll button[aria-label="A knock to the head"]'); mark("touch"); w(2700)
+    tap("text=a dangerous one"); mark("wrong"); w(3000)
+    tap("text=Hear it another way"); mark("again"); w(4300)
+    tap("text=Get the next question"); mark("ask"); w(1500)
+    tap("text=a good answer"); mark("right"); w(4600); mark("lit")
+    # 2. one patient, out loud
+    g.goto("http://localhost:5199/#/demo/burn"); g.reload(); g.wait_for_selector(".phone h2"); dress(); g.add_style_tag(content=".top{display:none!important}"); w(1200)
+    mark("explain"); w(3600)
+    tap("text=I'm ready"); mark("q1"); w(1800)
+    tap(".mic"); mark("speak1"); w(3600); g.click(".talk .primary"); g.wait_for_selector("text=Yes, that's it"); mark("read1"); w(1500)
+    tap("text=Yes, that's it"); g.wait_for_selector(".says-verdict"); mark("open"); w(3600)
+    tap("text=Explain it another way"); mark("other"); w(3200)
+    tap("text=I'm ready"); say["w"] = SECOND; mark("q2"); w(1500)
+    tap(".mic"); mark("speak2"); w(3600); g.click(".talk .primary"); g.wait_for_selector("text=Yes, that's it"); mark("read2"); w(1300)
+    tap("text=Yes, that's it"); g.wait_for_selector(".says-verdict"); mark("sew"); w(4600); mark("sewn")
+    # 3. the whole evening
+    tap(".board-head .primary"); w(500)
+    g.add_style_tag(content=".pane-phone,.pane-board .pane-label,.demo>svg,.thread,[class*=thread]{display:none!important}.demo{grid-template-columns:minmax(0,1fr)!important}.pane-board{width:78%;margin:0 auto;zoom:.74}.walls i:last-child{opacity:0}.walls i:first-child{width:100%!important}.board .mine .topics{display:none}")
+    mark("shift"); w(16000); mark("busy")
+    g.wait_for_selector(".needs-call .primary", timeout=60000); w(17000 if TEST else 19000); mark("call"); w(1200)
+    tap(".needs-call .primary"); mark("clear"); w(3500); mark("end")
+    s.send("Page.stopScreencast")
+    json.dump({"frames": frames, "marks": marks}, open(f"{OUT}/take.json", "w"))
+    print(len(frames), {k: round(v - marks["home"], 1) for k, v in marks.items()})
+    b.close()

@@ -164,3 +164,8 @@ Alma: touch where it hurts and she asks about that, right there. All twelve plan
 played, and the cross is sewn in the same thread as the cut. The questions come from a Convex
 query that never carries the right answers (`convex/care/round.ts`, `src/Stage.tsx`,
 `src/Doll.tsx`).
+
+### 2026-12-22 - second film
+An 85-second film replaces the first one: the doll, one whole round, a patient answering out
+loud, the evening shift and the call. Filming it showed a button on the nurse's board that
+couldn't be read under the mouse; fixed (`public/vuelta-film.mp4`, `blender/film/`).

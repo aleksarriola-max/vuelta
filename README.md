@@ -11,9 +11,9 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Try the demo](https://rare-lion-544.convex.site/#/demo)** · **[Watch the agents](https://rare-lion-544.convex.site/#/crew)** · **[Judge's guide: 3 minutes](JUDGE.md)**
 
-[![A needle closing a felt cut with gold thread](docs/video.jpg)](https://rare-lion-544.convex.site/film.html)
+[![Alma smiles beside the felt doll. The cut in front of her is sewn in gold and the lights are on down the street](docs/video.jpg)](https://rare-lion-544.convex.site/film.html)
 
-<sub>**[Watch the 72-second film](https://rare-lion-544.convex.site/film.html).** The real app, filmed with a simulated microphone. Alma's Hedra clips aren't made yet.</sub>
+<sub>**[Watch the 85-second film](https://rare-lion-544.convex.site/film.html).** The real app, filmed with a simulated microphone. Alma's Hedra clips aren't made yet.</sub>
 
 ![Someone touches the doll's head and Alma asks about a knock to the head. A wrong answer opens the cut. She explains it another way and asks something new. A right answer sews the cut in gold and the lights come on down the street.](docs/demo.gif)
 

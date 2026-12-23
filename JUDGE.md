@@ -1,6 +1,6 @@
 # Judge's guide
 
-Short on time? [Watch 72 seconds](https://rare-lion-544.convex.site/film.html).
+Short on time? [Watch 85 seconds](https://rare-lion-544.convex.site/film.html).
 
 Three minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-lion-544.convex.site)**. To run it on your machine instead, `npm install && npm run preview:local` and open http://localhost:5199.
 

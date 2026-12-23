@@ -3502,3 +3502,7 @@ main {
 .home-care {
   padding-inline: clamp(1rem, 4vw, 3rem);
 }
+.board .primary:hover:not(:disabled) {
+  background: #dff3ea;
+  color: #12332c;
+}
