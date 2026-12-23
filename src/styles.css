@@ -2628,3 +2628,8 @@ main {
     display: none;
   }
 }
+
+/* Full-width walls are measured with 100vw, which counts the scrollbar too. */
+#root {
+  overflow-x: clip;
+}
