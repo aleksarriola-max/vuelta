@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { TOPICS } from "../convex/content";
+import { SCRIPTS } from "../convex/content";
 import { echoes } from "../convex/voice/echo";
 import { OPEN_QUESTIONS } from "../convex/voice/lines";
 import { understand } from "../convex/voice/understand";
@@ -11,7 +11,6 @@ import { SITE } from "./siteText";
 import { Suture, type TopicStatus } from "./Suture";
 
 const TOPIC = "dry";
-const DRY = TOPICS.find((x) => x.id === TOPIC)!;
 
 /**
  * The whole idea on the first screen: a wrong answer, another explanation, a
@@ -88,7 +87,7 @@ export function Try({ lang }: { lang: Lang }) {
       <div className="says">
         <Face mood={explaining ? "warm" : !done ? "listen" : good ? "proud" : "care"} />
         <p className="nurse-says">
-          {explaining ? DRY.scripts.reteach[lang] : OPEN_QUESTIONS[TOPIC][attempt - 1][lang]}
+          {explaining ? SCRIPTS[TOPIC].reteach[lang] : OPEN_QUESTIONS[TOPIC][attempt - 1][lang]}
         </p>
       </div>
       <div className="try-cut">
@@ -148,7 +147,7 @@ export function Try({ lang }: { lang: Lang }) {
         <button className="link" onClick={() => answer(t.mixed, 1)}>
           {t.mixedLabel}
         </button>{" "}
-        <button className="link" onClick={() => answer(DRY.scripts.main[lang], 1)}>
+        <button className="link" onClick={() => answer(SCRIPTS[TOPIC].main[lang], 1)}>
           {t.parrotLabel}
         </button>
       </p>

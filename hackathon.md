@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, elevenlabs-voice-clone, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-22T23:58:31Z
+- **Last updated:** 2026-12-23T00:23:04Z
 
 ## Partner evidence
 
@@ -107,3 +107,10 @@ screen plays a whole round: wrong answer, another explanation, new question, gol
 Wrote and committed 97 more answers before running them: 86 judged right, 1 of 41
 dangerous ones accepted. Then fixed what that showed (`convex/voice/echo.ts`,
 `convex/voice/live.ts`, `src/Try.tsx`, `eval/second.ts`, `eval/VERSUS.md`).
+
+### 2026-12-22 - bcf0194
+The patient now leaves with something: one printable page with the approved instructions
+and, beside each part, what they said when they got it right. A part that needs a call
+says so. The quiz's right answers had reached the browser bundle with the new first
+screen; they're out again, and a test builds the site to keep them out
+(`src/HomeSheet.tsx`, `convex/patient.ts`, `tests/bundle.test.ts`).

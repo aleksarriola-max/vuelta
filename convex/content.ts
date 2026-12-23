@@ -25,20 +25,46 @@ const q = (prompt: Text, right: number, options: [Text, Text, Text], why: Text):
   why,
 });
 
-export const TOPICS: Topic[] = [
+/** The words of every clip. Apart from TOPICS, so a page that needs them doesn't carry the quiz answers. */
+export const SCRIPTS: Record<"dry" | "signs" | "call", Record<Variant, Record<Lang, string>>> = {
+  dry: {
+    main: {
+      en: "For the first 24 to 48 hours, keep the wound clean and dry. After that, wash around it with cool water and soap. Don't rub the stitches.",
+      es: "Las primeras 24 a 48 horas, mantén la herida limpia y seca. Después, lava alrededor con agua fresca y jabón. No frotes los puntos.",
+    },
+    reteach: {
+      en: "Think of it this way: for the first two days, no water on the stitches. If they do get wet, pat them dry gently. Never rub.",
+      es: "Piénsalo así: los dos primeros días, nada de agua en los puntos. Si se mojan, seca con toques suaves. Nunca frotes.",
+    },
+  },
+  signs: {
+    main: {
+      en: "Look at your wound every day. If it gets redder, hurts more, or leaks yellow pus, it may be infected. A fever is a warning sign too.",
+      es: "Mira tu herida todos los días. Si está más roja, duele más o le sale pus amarillo, puede estar infectada. La fiebre también es una alerta.",
+    },
+    reteach: {
+      en: "Compare it with yesterday. Redder? More painful? Any pus? Do you have a fever? Just one yes is enough to tell the clinic.",
+      es: "Compárala con ayer. ¿Más roja? ¿Duele más? ¿Tiene pus? ¿Tienes fiebre? Con un solo sí, avisa a la clínica.",
+    },
+  },
+  call: {
+    main: {
+      en: "If you see a sign of infection, call the clinic right away. Call too if the wound opens, or if it won't stop bleeding.",
+      es: "Si ves una señal de infección, llama a la clínica de inmediato. Llama también si la herida se abre o si no deja de sangrar.",
+    },
+    reteach: {
+      en: "Don't wait for your appointment. Pus, a fever, or an open wound all mean the same thing: call now. You are not bothering anyone.",
+      es: "No esperes a tu cita. Pus, fiebre o una herida abierta significan lo mismo: llama ahora. No molestas a nadie.",
+    },
+  },
+};
+
+// Marked pure so the browser bundle leaves it out, right answers included, unless a page uses it.
+export const TOPICS: Topic[] = /* @__PURE__ */ (() => [
   {
     id: "dry",
     name: { en: "Keep it dry", es: "Mantenerla seca" },
-    scripts: {
-      main: {
-        en: "For the first 24 to 48 hours, keep the wound clean and dry. After that, wash around it with cool water and soap. Don't rub the stitches.",
-        es: "Las primeras 24 a 48 horas, mantén la herida limpia y seca. Después, lava alrededor con agua fresca y jabón. No frotes los puntos.",
-      },
-      reteach: {
-        en: "Think of it this way: for the first two days, no water on the stitches. If they do get wet, pat them dry gently. Never rub.",
-        es: "Piénsalo así: los dos primeros días, nada de agua en los puntos. Si se mojan, seca con toques suaves. Nunca frotes.",
-      },
-    },
+    scripts: SCRIPTS.dry,
     questions: [
       q(
         {
@@ -89,16 +115,7 @@ export const TOPICS: Topic[] = [
   {
     id: "signs",
     name: { en: "Spot an infection", es: "Notar una infección" },
-    scripts: {
-      main: {
-        en: "Look at your wound every day. If it gets redder, hurts more, or leaks yellow pus, it may be infected. A fever is a warning sign too.",
-        es: "Mira tu herida todos los días. Si está más roja, duele más o le sale pus amarillo, puede estar infectada. La fiebre también es una alerta.",
-      },
-      reteach: {
-        en: "Compare it with yesterday. Redder? More painful? Any pus? Do you have a fever? Just one yes is enough to tell the clinic.",
-        es: "Compárala con ayer. ¿Más roja? ¿Duele más? ¿Tiene pus? ¿Tienes fiebre? Con un solo sí, avisa a la clínica.",
-      },
-    },
+    scripts: SCRIPTS.signs,
     questions: [
       q(
         {
@@ -137,16 +154,7 @@ export const TOPICS: Topic[] = [
   {
     id: "call",
     name: { en: "Know when to call", es: "Saber cuándo llamar" },
-    scripts: {
-      main: {
-        en: "If you see a sign of infection, call the clinic right away. Call too if the wound opens, or if it won't stop bleeding.",
-        es: "Si ves una señal de infección, llama a la clínica de inmediato. Llama también si la herida se abre o si no deja de sangrar.",
-      },
-      reteach: {
-        en: "Don't wait for your appointment. Pus, a fever, or an open wound all mean the same thing: call now. You are not bothering anyone.",
-        es: "No esperes a tu cita. Pus, fiebre o una herida abierta significan lo mismo: llama ahora. No molestas a nadie.",
-      },
-    },
+    scripts: SCRIPTS.call,
     questions: [
       q(
         {
@@ -185,7 +193,7 @@ export const TOPICS: Topic[] = [
       ),
     ],
   },
-];
+])();
 
 /** Invented names. Nobody can type a real one, so no patient data gets in. */
 export const PATIENTS = [

@@ -3,7 +3,7 @@
  * would know what to do at home. This finds long runs of the clip's own words.
  * Short answers never count: "call the clinic right away" is how people talk.
  */
-import { TOPICS, type Lang } from "../content";
+import { SCRIPTS as CLIPS, type Lang } from "../content";
 
 /** This many of the clip's words in a row, and most of the answer made of them. */
 const RUN = 8;
@@ -17,8 +17,8 @@ const plain = (s: string) =>
     .split(/[^a-z0-9]+/)
     .filter(Boolean);
 
-const SCRIPTS = TOPICS.flatMap((t) =>
-  Object.values(t.scripts).flatMap((s) => (["en", "es"] as Lang[]).map((l) => plain(s[l]))),
+const SCRIPTS = Object.values(CLIPS).flatMap((t) =>
+  Object.values(t).flatMap((s) => (["en", "es"] as Lang[]).map((l) => plain(s[l]))),
 );
 
 export function echoes(raw: string): boolean {

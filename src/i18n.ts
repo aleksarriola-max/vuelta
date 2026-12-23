@@ -125,6 +125,11 @@ const en = {
   point: "Key point",
   boardChanged: "updated",
   score: (a: number, b: number) => `Understood first time: ${a} of 3. Now: ${b} of 3.`,
+  sheet: {
+    title: "Take this home",
+    yours: "You said:",
+    save: "Print or save it",
+  },
   status: {
     pending: "Not yet",
     understood: "Understood",
@@ -304,6 +309,11 @@ const es: typeof en = {
   point: "Idea clave",
   boardChanged: "actualizado",
   score: (a, b) => `Entendió a la primera: ${a} de 3. Ahora: ${b} de 3.`,
+  sheet: {
+    title: "Llévate esto a casa",
+    yours: "Dijiste:",
+    save: "Imprimir o guardar",
+  },
   status: {
     pending: "Aún no",
     understood: "Entendido",

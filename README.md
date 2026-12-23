@@ -9,9 +9,13 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Try the demo](https://rare-lion-544.convex.site/#/demo)** · **[Watch the agents](https://rare-lion-544.convex.site/#/crew)** · **[Judge's guide: 3 minutes](JUDGE.md)**
 
-![A patient misses a question, gets a second explanation, and the nurse sees it. Then the crew stops an unsafe draft.](docs/demo.gif)
+![The first screen plays one round. "I shower like always and wash it with soap" opens a cut. Alma explains it another way and asks something new. "I pat it dry with something clean, no rubbing" closes the cut in gold thread.](docs/demo.gif)
 
-<sub>Recorded from the local preview. The presenter is an illustrated stand-in that speaks with the browser's voice, because no Hedra video has been generated yet.</sub>
+<sub>The first screen of the site, recorded from the local preview. In the demo, Alma is still an animated stand-in: no Hedra video has been generated yet.</sub>
+
+| The nurse watches the words arrive | The patient takes this home |
+|---|---|
+| <img src="docs/demo.png" width="560" alt="The nurse's board shows a patient's words before they are judged, beside the patient's phone"> | <img src="docs/sheet.png" width="250" alt="A sheet with the approved instructions and the patient's own right answers, sewn"> |
 
 ## In one minute
 
@@ -19,6 +23,7 @@ Built for [Build Break](https://buildbreak.sh), week 2
 - **A miss gets a different explanation and a new question.** Never the same clip twice. A second miss gets a person: the nurse sees what was asked, what was said and what to talk about.
 - **Be the patient on your own phone.** On the [demo](https://rare-lion-544.convex.site/#/demo), press *Use your own phone* and scan the code. The board on your computer follows you live.
 - **You can't pass by repeating the video.** Recite a clip word for word and Alma asks what *you* would do. Of 24 recitals, 22 would have passed without that check. None do now.
+- **You leave with a sheet in your own words.** The approved instructions, and beside each part what you said when you got it right. It prints on one page.
 - **The nurse watches the words arrive.** Nothing is judged until the patient says "yes, that's it".
 - **It was measured against simpler ways.** 171 new answers in two sets, each marked and committed before anything read it:
 
@@ -128,7 +133,7 @@ Realtime board and crew trail, an evening shift of pretend patients answering on
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data and a fake Hedra: no account, no keys
-npm test                # 62 tests
+npm test                # 74 tests
 npm run eval            # guardrails, listening, and the comparison
 ```
 
