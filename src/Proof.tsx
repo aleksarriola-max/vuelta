@@ -1,3 +1,4 @@
+import { PageAlma } from "./Puppet";
 import { useQuery } from "convex/react";
 import { useMemo, useState } from "react";
 import { api } from "../convex/_generated/api";
@@ -27,6 +28,7 @@ export function ProofPage({ lang }: { lang: Lang }) {
       <header className="page-head">
         <h1>{t.title}</h1>
         <p className="lead">{t.intro}</p>
+        <PageAlma mood="warm" />
       </header>
       <Versus lang={lang} />
       <section>

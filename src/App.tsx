@@ -10,6 +10,7 @@ import { browserLang, UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
 import { ProofPage } from "./Proof";
 import { SITE } from "./siteText";
+import { setSound, soundOn } from "./sound";
 import { connectVoice } from "./voice";
 
 const Admin = lazy(() => import("./Admin"));
@@ -27,6 +28,7 @@ function useHash() {
 export function App() {
   const [page, token] = useHash();
   const [lang, setLang] = useState<Lang>(browserLang);
+  const [sound, hear] = useState(soundOn);
   // Alma's own ear and voice, when the server has them. Without them the browser's are used.
   const ready = useQuery(api.voice.speech.ready, {});
   const say = useAction(api.voice.speech.say);
@@ -67,7 +69,7 @@ export function App() {
   ] as const;
   return (
     <>
-      <header className={`top ${page ? "" : "over-hero"}`}>
+      <header className="top over-hero">
         <a className="brand" href="#/">
           Vuelta
         </a>
@@ -78,6 +80,27 @@ export function App() {
             </a>
           ))}
         </nav>
+        <button
+          className="sound"
+          aria-pressed={sound}
+          aria-label={t.sound}
+          title={t.sound}
+          onClick={() => {
+            setSound(!sound);
+            hear(!sound);
+          }}
+        >
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />
+            <path
+              d={sound ? "M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" : "M16.500 9.500l5 5m0-5l-5 5"}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+          </svg>
+        </button>
         <div className="langs" role="group" aria-label="Language / Idioma">
           <button aria-pressed={lang === "en"} aria-label="EN, English" onClick={() => setLang("en")}>
             EN

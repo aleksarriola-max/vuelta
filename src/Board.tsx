@@ -119,7 +119,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
         return (
           <article
             key={p.token}
-            className={`patient-row ${needsCall ? "needs-call" : ""} ${open ? "" : "slim"}`}
+            className={`patient-row ${mine ? "mine" : ""} ${needsCall ? "needs-call" : ""} ${open ? "" : "slim"}`}
           >
             <div className="row-head">
               <h3>{p.name}</h3>

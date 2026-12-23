@@ -1,3 +1,4 @@
+import { PageAlma } from "./Puppet";
 import { useEffect, useState } from "react";
 import { FOLLOW_UPS, LINES, OPEN_QUESTIONS } from "../convex/voice/lines";
 import { listen } from "../convex/voice/listen";
@@ -58,6 +59,7 @@ export function ListeningPage({ lang }: { lang: Lang }) {
       <header className="page-head">
         <h1>{t.title}</h1>
         <p className="lead">{t.intro}</p>
+        <PageAlma mood="listen" />
       </header>
       <section className="lab">
         <div className="lab-in">

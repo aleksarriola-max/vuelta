@@ -2378,3 +2378,253 @@ main {
     transition: none;
   }
 }
+
+/* The demo happens in two rooms: the ward, and the patient's home */
+.demo {
+  --pad: clamp(1rem, 4vw, 3rem);
+  --between: clamp(1.5rem, 4vw, 4rem);
+  --home: calc(max(var(--pad), (100vw - 90rem) / 2 + var(--pad)) + 25rem + var(--between) / 2);
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  padding-top: 5.4rem;
+  padding-bottom: 5rem;
+}
+.demo-wait {
+  padding-top: 7rem;
+  min-height: 100svh;
+  max-width: none;
+  background: #1c4a40;
+  color: #fff;
+}
+.walls {
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  overflow: hidden;
+}
+.walls i {
+  position: absolute;
+  inset: 0 0 0 auto;
+  width: var(--home);
+  background: #2f2342 center top / auto max(100svh, 46rem) no-repeat;
+}
+.walls i:first-child {
+  inset: 0 var(--home) 0 0;
+  width: auto;
+  background-color: #14362f;
+  background-size: max(100%, 62rem) max(100svh, 46rem);
+}
+.walls::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0 0 auto;
+  height: 14rem;
+  background: linear-gradient(#0a1f1b8c, #0a1f1b00);
+}
+.walls::after {
+  content: "";
+  position: absolute;
+  inset: 0 calc(var(--home) - 7px) 0 auto;
+  width: 14px;
+  background: linear-gradient(90deg, #1d2f33, #6d5a80 45%, #2b2038);
+  box-shadow: 0 0 22px #0008;
+}
+.demo .pane-label {
+  color: #fff;
+  text-shadow: 0 1px 6px #0007;
+}
+.demo .pane-label .ghost {
+  color: #fff;
+  border-color: #ffffff90;
+  background: #0b252199;
+}
+.demo .tour {
+  border-color: #ffffff30;
+  text-shadow: 0 1px 6px #0009;
+}
+.demo .tour li {
+  color: #d8e9e2;
+}
+.demo .tour .now {
+  color: #fff;
+}
+.demo .tour .did {
+  color: #a8f0cf;
+}
+.demo .tour li::after {
+  background: #a49dff;
+}
+.demo .board {
+  position: relative;
+  box-shadow: 0 18px 40px -12px #000a;
+}
+.demo .board::before {
+  content: "";
+  position: absolute;
+  inset: 9px;
+  border: 2px dashed #8fcbb870;
+  border-radius: 10px;
+  pointer-events: none;
+}
+.demo .phone {
+  color: var(--ink);
+  box-shadow: 0 20px 44px -10px #000b;
+}
+.thread {
+  position: absolute;
+  z-index: 3;
+  overflow: visible;
+  pointer-events: none;
+}
+.thread path {
+  fill: none;
+  stroke-linecap: round;
+}
+.thread .shade {
+  stroke: #0005;
+  stroke-width: 9;
+  filter: blur(3px);
+}
+.thread .yarn {
+  stroke: #5a4ff0;
+  stroke-width: 8;
+}
+.thread .twist {
+  stroke: #9d95ff;
+  stroke-width: 3;
+  stroke-dasharray: 1 8;
+}
+.thread .needle path {
+  fill: #f4f7f9;
+  stroke: #8d9aa6;
+  stroke-width: 0.8;
+}
+.thread .needle {
+  offset-distance: 100%;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .thread .needle {
+    animation: travel 1.5s 0.2s cubic-bezier(0.5, 0, 0.3, 1);
+  }
+  .thread .needle path {
+    transform: scale(1.5);
+  }
+  @keyframes travel {
+    0% {
+      offset-distance: 0%;
+      opacity: 0;
+    }
+    12%,
+    88% {
+      opacity: 1;
+    }
+    100% {
+      offset-distance: 100%;
+      opacity: 0;
+    }
+  }
+}
+.sound {
+  background: none;
+  border: 0;
+  color: inherit;
+  min-width: 44px;
+  min-height: 44px;
+  display: grid;
+  place-items: center;
+}
+.sound[aria-pressed="false"] {
+  opacity: 0.75;
+}
+@media (max-width: 860px) {
+  .demo {
+    padding-top: 7rem;
+  }
+  .walls i {
+    width: 100%;
+    background-size: auto 100svh;
+  }
+  .walls i:first-child {
+    display: none;
+  }
+  .demo:has(.pane-board.on) .walls i:first-child {
+    display: block;
+    inset: 0;
+    z-index: 1;
+    background-size: auto 100svh;
+  }
+  .walls::after {
+    display: none;
+  }
+  .demo .tabs button {
+    border-color: #fff;
+    color: #fff;
+    background: #0008;
+  }
+  .demo .tabs [aria-pressed="true"] {
+    background: #fff;
+    color: var(--scrub);
+  }
+  .top .sound {
+    margin-left: auto;
+  }
+}
+
+/* Every other page starts on the ward's wall, finished with a stitched hem */
+.page:has(> .page-head) {
+  padding-top: 0;
+}
+.page-head {
+  position: relative;
+  isolation: isolate;
+  color: #fff;
+  padding: 7rem 0 2.8rem;
+}
+.page-head::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 calc(50% - 50vw);
+  background:
+    repeating-linear-gradient(90deg, #a49dff 0 0.9rem, #0000 0.9rem 1.5rem) 0 calc(100% - 0.7rem) / 100% 4px
+      no-repeat,
+    linear-gradient(#0a1f1ba0, #0a1f1b30),
+    #14362f url("/felt/room-ward.webp?v=3") right top / max(125%, 90rem) auto;
+}
+.page-head .lead,
+.page-head p {
+  color: #e3f1eb;
+}
+.page-head a {
+  color: #fff;
+}
+@media (max-width: 860px) {
+  .page-head {
+    padding-top: 8rem;
+  }
+}
+.page-alma {
+  position: absolute;
+  right: 2%;
+  bottom: 0;
+  width: 15rem;
+  height: 14rem;
+  overflow: hidden;
+}
+.page-alma .face.big {
+  display: block;
+  width: 100%;
+}
+@media (min-width: 1001px) {
+  .page-head > :is(h1, .lead) {
+    max-width: min(58ch, calc(100% - 19rem));
+  }
+}
+@media (max-width: 1000px) {
+  .page-alma {
+    display: none;
+  }
+}

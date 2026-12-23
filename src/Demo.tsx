@@ -5,6 +5,8 @@ import { Board } from "./Board";
 import { UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
 import { PhoneCode } from "./PhoneCode";
+import { Thread } from "./Thread";
+import { art } from "./felt";
 
 type Demo = { boardToken: string; patientToken: string; lang: Lang };
 
@@ -17,6 +19,7 @@ export function DemoPage({ lang }: { lang: Lang }) {
   const [error, setError] = useState("");
   const [seen, setSeen] = useState("");
   const asked = useRef<Lang | null>(null);
+  const room = useRef<HTMLElement>(null);
   const live = useQuery(api.boards.get, demo ? { boardToken: demo.boardToken } : "skip");
   const news = live?.patients.map((p) => p.statuses.join()).join("|") ?? "";
   useEffect(() => {
@@ -57,7 +60,7 @@ export function DemoPage({ lang }: { lang: Lang }) {
 
   if (!demo || demo.lang !== lang)
     return (
-      <main className="page">
+      <main className="page demo-wait">
         <h1>{UI[lang].phoneTab}</h1>
         {error ? (
           <>
@@ -74,7 +77,12 @@ export function DemoPage({ lang }: { lang: Lang }) {
       </main>
     );
   return (
-    <main className="demo">
+    <main className="demo" ref={room}>
+      <div className="walls" aria-hidden="true">
+        <i style={{ backgroundImage: `url(${art("room-ward.webp")})` }} />
+        <i style={{ backgroundImage: `url(${art("room-home.webp")})` }} />
+      </div>
+      <Thread within={room} pulse={me ? `${me.statuses.join()} ${me.missed.length}` : ""} />
       <h1 className="sr-only">Demo</h1>
       <ol className="tour" aria-label={t.tourLabel}>
         {t.tour.map((text, i) => (
