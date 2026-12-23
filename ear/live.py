@@ -71,11 +71,14 @@ with sync_playwright() as p:
         g.get_by_text("Yes, that's it").first.wait_for(timeout=15000)
         words = g.locator(".talk").inner_text()
         g.get_by_text("Yes, that's it").first.click()
-        g.wait_for_selector(".says-verdict", timeout=15000)
-        verdict = g.locator(".says-verdict").inner_text()
+        try:
+            g.wait_for_selector(".says-verdict", timeout=12000)
+            verdict = g.locator(".says-verdict").inner_text()
+        except Exception:  # Alma may ask for the other half instead of deciding
+            verdict = "NO DECISION: " + g.locator(".phone").inner_text()[:600]
         g.wait_for_timeout(1500)
         g.screenshot(path=f"/tmp/live/{name}-2.png")
-        out = dict(said=text, screen=words[:200], verdict=verdict[:120], heard_by=heard_by, alma=played, errors=errors)
+        out = dict(said=text, screen=words[:400], verdict=verdict[:700], heard_by=heard_by, alma=played, errors=errors)
         out["board_while_speaking"] = [x for x in on_board.split("\n") if len(x) > 20][:4]
         print(json.dumps(out, ensure_ascii=False))
         bad += not heard_by or not played
