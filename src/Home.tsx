@@ -1,10 +1,12 @@
 import { useState } from "react";
+import { guideOf } from "../convex/care/guides";
 import { Face, type Mood } from "./Puppet";
-import { art } from "./felt";
 import { UI, type Lang } from "./i18n";
 import { Scene } from "./Scene";
 import { Stage } from "./Stage";
 import { SITE } from "./siteText";
+
+const ANKLE = guideOf("ankle");
 
 export function Home({ lang }: { lang: Lang }) {
   const t = SITE[lang].home;
@@ -30,9 +32,17 @@ export function Home({ lang }: { lang: Lang }) {
         </ol>
       </section>
       <section className="home-care on-dark">
-        <a href="#/care" className="home-doll" tabIndex={-1} aria-hidden="true">
-          <img src={art("doll.webp")} alt="" width="1080" height="1440" loading="lazy" />
-        </a>
+        <div className="home-days">
+          <h3>{ANKLE.name[lang]}</h3>
+          <ol className="plan-days">
+            {ANKLE.days.map((d) => (
+              <li key={d.from}>
+                <b>{d.when[lang]}</b>
+                <span>{d.text[lang]}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
         <div>
           <h2>{t.care.title}</h2>
           <p className="lead">{t.care.lead}</p>

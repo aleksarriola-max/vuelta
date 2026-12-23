@@ -15,7 +15,7 @@ Built for [Build Break](https://buildbreak.sh), week 2
 
 <sub>**[Watch the 72-second film](https://rare-lion-544.convex.site/film.html).** The real app, filmed with a simulated microphone. Alma's Hedra clips aren't made yet.</sub>
 
-![Alma stands in front of a felt moon and asks about tonight's shower. A wrong answer opens the cut. She explains it another way and asks something new. A right answer sews the cut in gold and the lights come on down the street.](docs/demo.gif)
+![Someone touches the doll's head and Alma asks about a knock to the head. A wrong answer opens the cut. She explains it another way and asks something new. A right answer sews the cut in gold and the lights come on down the street.](docs/demo.gif)
 
 <sub>The first screen of the site, recorded from the local preview. In the demo, Alma is still an animated stand-in: no Hedra video has been generated yet.</sub>
 

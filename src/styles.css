@@ -3385,3 +3385,120 @@ main {
 .board .to-shift {
   margin-bottom: 0.9rem;
 }
+
+/* The doll beside Alma on the first screen. Touch it and she asks about that. */
+.opening-doll {
+  grid-area: 1 / 2 / 3;
+  justify-self: end;
+  align-self: end;
+  position: relative;
+  z-index: 3;
+  width: min(19.5vw, 34svh, 21rem);
+  margin: 5.5rem clamp(0.3rem, 1vw, 1.4rem) -1.2rem 0;
+}
+.opening-doll .doll {
+  width: 100%;
+}
+.opening-doll .doll button {
+  width: clamp(28px, 11.5%, 46px);
+}
+.opening .doll button[aria-pressed="true"] svg {
+  stroke: #cf4a2c;
+  transform: scale(1.25);
+}
+.opening .sews-violet button[aria-pressed="true"] svg {
+  stroke: #3f35c8;
+}
+.opening .sews-gold button[aria-pressed="true"] svg {
+  stroke: #e0a11b;
+}
+/* Here the name sits at the doll's feet, clear of Alma's face. */
+.opening .doll-tag {
+  left: 50% !important;
+  top: 100% !important;
+  transform: translate(-50%, -0.6rem);
+}
+.opening-touch {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  bottom: calc(100% - 0.4rem);
+  transform: translateX(-50%) rotate(-2deg);
+  white-space: nowrap;
+  background: #f2c14e;
+  color: #1c1503;
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 0.35rem 0.8rem;
+  box-shadow: 0 6px 16px #04110e70;
+}
+.opening-touch::after {
+  content: "";
+  position: absolute;
+  left: calc(50% - 0.5rem);
+  top: 100%;
+  border: 0.5rem solid transparent;
+  border-top-color: #f2c14e;
+}
+.doll-turn {
+  display: none;
+}
+.home-days {
+  background: #fffdf6;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 1.4rem 1.5rem 0.5rem;
+  transform: rotate(-1.5deg);
+  box-shadow: 0 18px 34px #04110e80;
+}
+.home-days h3 {
+  font-size: 1.4rem;
+  margin-bottom: 0.8rem;
+}
+.home-days .plan-days li::before {
+  background: #fffdf6;
+}
+@media (min-width: 761px) {
+  .home-care {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+@media (max-width: 760px) {
+  .opening-doll {
+    grid-area: 3 / 1;
+    justify-self: start;
+    width: 9.2rem;
+    margin: 2.2rem 0 -1.4rem 0.9rem;
+  }
+  .opening-doll .doll button {
+    pointer-events: none;
+    visibility: hidden;
+  }
+  .opening-doll .doll button[aria-pressed="true"] {
+    visibility: visible;
+    width: 1.9rem;
+  }
+  .opening-alma {
+    margin-left: calc(74% - var(--alma) / 2);
+  }
+  .opening-says::after {
+    right: 23%;
+  }
+  .opening-touch {
+    font-size: 0.95rem;
+    left: 0;
+    transform: rotate(-2deg);
+    bottom: calc(100% + 0.1rem);
+  }
+  .doll-turn {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: none;
+    border: 0;
+    border-radius: 1rem;
+  }
+}
+.home-care {
+  padding-inline: clamp(1rem, 4vw, 3rem);
+}

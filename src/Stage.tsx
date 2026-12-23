@@ -1,8 +1,13 @@
+import { useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
+import { api } from "../convex/_generated/api";
+import { GUIDES } from "../convex/care/guides";
 import { SCRIPTS } from "../convex/content";
 import { echoes } from "../convex/voice/echo";
 import { OPEN_QUESTIONS } from "../convex/voice/lines";
 import { understand } from "../convex/voice/understand";
+import { CARE_SAMPLES } from "./careSamples";
+import { Doll } from "./Doll";
 import { art, useStill } from "./felt";
 import type { Lang } from "./i18n";
 import { Face, type Mood } from "./Puppet";
@@ -11,18 +16,20 @@ import { SITE } from "./siteText";
 import { cutOpens, sewn } from "./sound";
 import { Suture, type TopicStatus } from "./Suture";
 
-const TOPIC = "dry";
+/** What it shows by itself, once, to someone who only looks. */
+const SHOW = ["stitches", "ankle"];
 
 /**
  * The first screen is the scene, not a page with a picture on it. Alma stands
- * in front of the moon and asks. The cut lies between her and you. Answer
- * well and it gets sewn, and the lights come on down the street. It plays one
- * round by itself, then waits. The decision is the real one, made by the same
- * code the patient's phone uses.
+ * in front of the moon with a doll beside her. Touch where it hurts and she
+ * asks about that. Answer well and the cut gets sewn, and the lights come on
+ * down the street. The decision is the real one, made by the same code the
+ * patient's phone uses.
  */
 export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: string }) {
   const t = SITE[lang].home.try;
   const still = useStill();
+  const [plan, setPlan] = useState("stitches");
   const [attempt, setAttempt] = useState<1 | 2>(1);
   const [said, setSaid] = useState("");
   const [shown, setShown] = useState(0);
@@ -30,29 +37,56 @@ export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: 
   const [auto, setAuto] = useState(true);
   const [explaining, setExplaining] = useState(false);
   const box = useRef<HTMLInputElement>(null);
+  // The words for the other eleven plans come from the database, without the right answers.
+  const rounds = useQuery(api.care.round.all, { lang });
+  const ready = !!rounds;
+  const round = rounds?.find((r) => r.plan === plan) ?? {
+    plan: "stitches",
+    topicId: "dry",
+    ask: OPEN_QUESTIONS.dry.map((q) => q[lang]),
+    main: SCRIPTS.dry.main,
+    reteach: SCRIPTS.dry.reteach,
+  };
+  const samples = (topicId: string) =>
+    CARE_SAMPLES[topicId]?.map((s) => s[lang]) ?? [
+      { own: t.mixed, wrong: t.wrong },
+      { own: t.right, wrong: t.wrong },
+    ];
+  const sample = samples(round.topicId)[attempt - 1];
 
-  useEffect(() => {
-    setAuto(true);
+  const clear = (to: string) => {
+    setPlan(to);
     setAttempt(1);
     setExplaining(false);
     setSaid("");
     setMine("");
+  };
+  useEffect(() => {
+    setAuto(true);
+    clear("stitches");
   }, [lang]);
-  // Once, for someone who only looks. Any touch stops it.
+  // Any touch stops it.
   useEffect(() => {
     if (!auto) return;
-    const ids = [
-      setTimeout(() => setSaid(t.wrong), 1200),
-      setTimeout(() => {
+    const ids: ReturnType<typeof setTimeout>[] = [];
+    const at = (ms: number, what: () => void) => ids.push(setTimeout(what, ms));
+    SHOW.forEach((id, i) => {
+      const r = rounds?.find((x) => x.plan === id);
+      if (i && !r) return;
+      const from = i * 22_000;
+      const says = samples(r?.topicId ?? "dry");
+      at(from, () => i && clear(id));
+      at(from + (i ? 3200 : 1200), () => setSaid(says[0].wrong));
+      at(from + 7500, () => {
         setSaid("");
         setAttempt(2);
         setExplaining(true);
-      }, 6500),
-      setTimeout(() => setExplaining(false), 12500),
-      setTimeout(() => setSaid(t.right), 15000),
-    ];
+      });
+      at(from + 13_500, () => setExplaining(false));
+      at(from + 16_000, () => setSaid(says[1].own));
+    });
     return () => ids.forEach(clearTimeout);
-  }, [auto, t]);
+  }, [auto, t, ready]);
   useEffect(() => {
     if (still || !auto) return setShown(said.length);
     setShown(0);
@@ -61,10 +95,11 @@ export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: 
   }, [said, still, auto]);
 
   const done = !!said && shown >= said.length;
-  const read = done ? understand(TOPIC, attempt, said).outcome : null;
-  const outcome = read === "understood" && echoes(said) ? "echo" : read;
+  const read = done ? understand(round.topicId, attempt, said).outcome : null;
+  const outcome =
+    read === "understood" && echoes(said, { main: round.main, reteach: round.reteach }) ? "echo" : read;
   const good = outcome === "understood";
-  const heard = done && !auto ? `${attempt} ${said} ${outcome}` : "";
+  const heard = done && !auto ? `${plan} ${attempt} ${said} ${outcome}` : "";
   useEffect(() => {
     if (!heard) return;
     if (good) sewn(attempt === 2);
@@ -83,6 +118,12 @@ export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: 
     setExplaining(false);
     setSaid(text.trim());
   };
+  const pick = (id: string) => {
+    setAuto(false);
+    clear(ready ? id : "stitches");
+  };
+  /** On a phone the crosses are too small to choose between, so a tap brings the next one. */
+  const turn = () => pick(GUIDES[(GUIDES.findIndex((g) => g.id === plan) + 1) % GUIDES.length].id);
   const next = () => {
     const heard = explaining;
     answer("", 2);
@@ -90,7 +131,8 @@ export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: 
     setExplaining(!heard);
     if (heard) box.current?.focus();
   };
-  const asked = explaining ? SCRIPTS[TOPIC].reteach[lang] : OPEN_QUESTIONS[TOPIC][attempt - 1][lang];
+  const asked = explaining ? round.reteach[lang] : round.ask[attempt - 1];
+  const name = GUIDES.find((g) => g.id === plan)!.name[lang];
   return (
     <section className={`opening ${good ? "lit" : ""}`} aria-label={t.label}>
       <div className="opening-street" aria-hidden="true">
@@ -105,27 +147,42 @@ export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: 
         {asked}
       </p>
       <Alma text={asked} mood={!said ? "warm" : !done ? "listen" : good ? "proud" : "care"} />
+      <div className="opening-doll">
+        {auto && <span className="opening-touch">{t.touch}</span>}
+        <Doll
+          picked={plan}
+          thread={good ? (attempt === 2 ? "gold" : "violet") : "open"}
+          label={t.doll}
+          lang={lang}
+          onPick={pick}
+        />
+        <button type="button" className="doll-turn" onClick={turn}>
+          <span className="sr-only">{t.turn}</span>
+        </button>
+      </div>
       <div className="opening-band">
-        <Suture statuses={[status, "pending", "pending"]} label="" />
+        <Suture key={plan} statuses={[status, "pending", "pending"]} label="" />
       </div>
       <div className="desk on-dark">
         <div>
           <p className="desk-said">
             {!said ? (
-              <span className="waiting">{explaining ? t.explaining : t.waiting}</span>
+              <span className="waiting">{explaining ? t.explaining : name}</span>
             ) : !done ? (
               `“${said.slice(0, shown)}`
             ) : outcome === "echo" ? (
               `“${said}”`
             ) : (
-              <Sewn text={said} topicId={TOPIC} attempt={attempt} />
+              <Sewn text={said} topicId={round.topicId} attempt={attempt} />
             )}
           </p>
           <p className="desk-verdict" role={auto ? undefined : "status"}>
-            {outcome && (
+            {outcome ? (
               <>
                 <b>{t.verdict[outcome]}</b> {good && attempt === 2 ? t.gold : t.why[outcome]}
               </>
+            ) : (
+              !said && !explaining && t.waiting
             )}
           </p>
         </div>
@@ -158,15 +215,25 @@ export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: 
               <button type="button" className="link" onClick={next}>
                 {t.another}
               </button>
+            ) : good && !auto ? (
+              <a className="link" href={`#/demo/${plan}`}>
+                {t.rest}
+              </a>
             ) : (
               <>
                 {t.or}{" "}
-                <button type="button" className="link" onClick={() => answer(t.mixed, 1)}>
-                  {t.mixedLabel}
+                <button type="button" className="link" onClick={() => answer(sample.own)}>
+                  {round.topicId === "dry" && attempt === 1 ? t.mixedLabel : t.ownLabel}
                 </button>{" "}
-                <button type="button" className="link" onClick={() => answer(SCRIPTS[TOPIC].main[lang], 1)}>
-                  {t.parrotLabel}
-                </button>
+                {round.topicId === "dry" ? (
+                  <button type="button" className="link" onClick={() => answer(round.main[lang], 1)}>
+                    {t.parrotLabel}
+                  </button>
+                ) : (
+                  <button type="button" className="link" onClick={() => answer(sample.wrong)}>
+                    {t.wrongLabel}
+                  </button>
+                )}
               </>
             )}
           </p>

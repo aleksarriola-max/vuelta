@@ -72,7 +72,7 @@ const en = {
   },
   home: {
     title: "Understood, before the first night home.",
-    lead: "Alma explains how to care for your stitches. You say it back. Your nurse sees what didn't stick.",
+    lead: "Alma explains how to care for yourself. You say it back. Your nurse sees what didn't stick.",
     demo: "Try the demo",
     crew: "Watch the agents work",
     hint: "No account. About 90 seconds.",
@@ -90,6 +90,12 @@ const en = {
       mixedLabel: "two languages at once",
       parrotLabel: "repeating the video word for word",
       next: "Get the next question",
+      touch: "Touch where it hurts",
+      doll: "A felt doll. Each cross is a reason for going home. Alma asks about the one you touch.",
+      turn: "Ask about something else",
+      ownLabel: "a good answer",
+      wrongLabel: "a dangerous one",
+      rest: "Practice the other two parts with Alma",
       gold: "The gold thread means it took a second explanation. Your nurse sees that too.",
       verdict: {
         understood: "Sewn.",
@@ -120,9 +126,9 @@ const en = {
       ["Hand over", "Two misses put a call on the nurse's board, with what to talk about."],
     ],
     care: {
-      title: "Not only stitches",
-      lead: "A burn, a sprained ankle, a C-section, a weak heart. Touch the doll and get the care for each one, day by day. Ask about dengue or anything else, and Alma opens the public medical library.",
-      go: "Touch the doll",
+      title: "And every day after",
+      lead: "Twelve plans, from a burn to a C-section, say what each day asks and when to call. Note how it's going, and it stays on your device. For anything else, Alma opens the public medical library.",
+      go: "Find my care",
     },
     alma: {
       title: "Meet Alma",
@@ -396,7 +402,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
     },
     home: {
       title: "Entendido, antes de la primera noche en casa.",
-      lead: "Alma te explica cómo cuidar tus puntos. Tú se lo cuentas. Tu enfermera ve lo que no quedó claro.",
+      lead: "Alma te explica cómo cuidarte. Tú se lo cuentas. Tu enfermera ve lo que no quedó claro.",
       demo: "Probar la demo",
       crew: "Ver trabajar a los agentes",
       hint: "Sin cuenta. Unos 90 segundos.",
@@ -414,6 +420,12 @@ export const SITE: Record<"en" | "es", typeof en> = {
         mixedLabel: "dos idiomas a la vez",
         parrotLabel: "repetir el video palabra por palabra",
         next: "Ver la siguiente pregunta",
+        touch: "Toca donde te duele",
+        doll: "Un muñeco de fieltro. Cada cruz es un motivo de alta. Alma pregunta sobre el que toques.",
+        turn: "Preguntar sobre otra cosa",
+        ownLabel: "una buena respuesta",
+        wrongLabel: "una peligrosa",
+        rest: "Practicar las otras dos partes con Alma",
         gold: "El hilo dorado significa que hizo falta otra explicación. Tu enfermera también lo ve.",
         verdict: {
           understood: "Cosido.",
@@ -450,9 +462,9 @@ export const SITE: Record<"en" | "es", typeof en> = {
         ],
       ],
       care: {
-        title: "No solo puntos",
-        lead: "Una quemadura, un esguince, una cesárea, un corazón débil. Toca el muñeco y mira el cuidado de cada caso, día por día. Pregunta por el dengue o lo que sea, y Alma abre la biblioteca médica pública.",
-        go: "Tocar el muñeco",
+        title: "Y cada día que sigue",
+        lead: "Doce planes, de una quemadura a una cesárea, dicen qué toca cada día y cuándo llamar. Anota cómo vas y se queda en tu dispositivo. Para lo demás, Alma abre la biblioteca médica pública.",
+        go: "Ver mi cuidado",
       },
       alma: {
         title: "Te presento a Alma",

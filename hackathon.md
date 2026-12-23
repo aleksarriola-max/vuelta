@@ -157,3 +157,10 @@ patient's language sees what the answer means in hers. Each shift has a record t
 download, and a button that deletes the board. Listening sessions queue, five a minute, and
 the microphone sends raw sound; neither has met the live service yet (`convex/boards.ts`,
 `convex/voice/speech.ts`, `src/Shift.tsx`, `src/ideas.ts`, `src/ear.ts`).
+
+### 2026-12-22 - first screen
+The first screen now holds the whole idea instead of only stitches. A felt doll stands beside
+Alma: touch where it hurts and she asks about that, right there. All twelve plans can be
+played, and the cross is sewn in the same thread as the cut. The questions come from a Convex
+query that never carries the right answers (`convex/care/round.ts`, `src/Stage.tsx`,
+`src/Doll.tsx`).

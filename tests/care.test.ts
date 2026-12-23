@@ -183,3 +183,19 @@ test("every idea the listener can find has a name for the nurse, in both languag
   for (const r of all)
     for (const { idea } of [...r.need, ...r.danger]) expect(IDEAS[idea], idea).toBeDefined();
 });
+
+test("the first screen can ask about every plan, and never gets the right answers", async () => {
+  const t = convexTest(schema, modules);
+  for (const lang of ["en", "es"] as const) {
+    const rounds = await t.query(api.care.round.all, { lang });
+    expect(rounds.map((r) => r.plan)).toEqual(PLAN_IDS);
+    const sent = JSON.stringify(rounds);
+    for (const r of rounds) {
+      expect(r.ask.every(Boolean)).toBe(true);
+      for (const q of topicsOf(r.plan)[0].questions) {
+        expect(sent).not.toContain(q.why[lang]);
+        expect(sent).not.toContain('"correct"');
+      }
+    }
+  }
+});

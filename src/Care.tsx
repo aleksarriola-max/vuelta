@@ -14,7 +14,7 @@ import { LINES } from "../convex/voice/lines";
 import { understand } from "../convex/voice/understand";
 import { CARE, type CareText } from "./careText";
 import { addCare, CareHistory, inHistory } from "./CareHistory";
-import { art } from "./felt";
+import { Doll } from "./Doll";
 import type { Lang } from "./i18n";
 import { Library } from "./Library";
 import { sewn } from "./sound";
@@ -28,7 +28,6 @@ export function CarePage({ lang, plan }: { lang: Lang; plan?: string }) {
   const [text, setText] = useState("");
   const [asked, setAsked] = useState("");
   const [look, setLook] = useState(false); // the plans don't cover it: ask the library
-  const [near, setNear] = useState<Guide | null>(null); // the pin under the pointer
   const card = useRef<HTMLDivElement>(null);
   const urgent = asked ? understand("call", 1, asked).outcome : "";
   const alarm = urgent === "urgent" || urgent === "distress" ? urgent : null;
@@ -48,8 +47,6 @@ export function CarePage({ lang, plan }: { lang: Lang; plan?: string }) {
       open(g.id);
     }
   };
-  const shown = near ?? (look ? null : guide);
-
   return (
     <main className="care">
       <section className="care-top on-dark">
@@ -117,53 +114,25 @@ export function CarePage({ lang, plan }: { lang: Lang; plan?: string }) {
             )
           )}
         </div>
-        <div className="doll" role="group" aria-label={t.doll}>
-          <img src={art("doll.webp")} alt="" width="1080" height="1440" />
-          {GUIDES.map((g) => (
-            <button
-              key={g.id}
-              style={{ left: `${g.spot[0]}%`, top: `${g.spot[1]}%` }}
-              aria-pressed={!look && g.id === guide?.id}
-              aria-label={g.name[lang]}
-              onClick={() => {
-                setAsked("");
-                sewn(false);
-                open(g.id);
-                // On a phone the card sits above the doll.
-                if (innerWidth <= 860)
-                  setTimeout(() => card.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
-              }}
-              onPointerEnter={(e) => e.pointerType === "mouse" && setNear(g)}
-              onPointerLeave={() => setNear(null)}
-              onFocus={() => setNear(g)}
-              onBlur={() => setNear(null)}
-            >
-              <Cross />
-            </button>
-          ))}
-          {shown && (
-            <span
-              className={`doll-tag ${shown.spot[0] > 60 ? "left" : ""}`}
-              style={{ left: `${shown.spot[0]}%`, top: `${shown.spot[1]}%` }}
-              aria-hidden="true"
-            >
-              {shown.name[lang]}
-            </span>
-          )}
-        </div>
+        <Doll
+          picked={look ? null : (guide?.id ?? null)}
+          label={t.doll}
+          lang={lang}
+          onPick={(id) => {
+            setAsked("");
+            sewn(false);
+            open(id);
+            // On a phone the card sits above the doll.
+            if (innerWidth <= 860)
+              setTimeout(() => card.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
+          }}
+        />
       </section>
       {guide && !look && <Plan key={guide.id} guide={guide} lang={lang} t={t} />}
       <CareHistory lang={lang} />
     </main>
   );
 }
-
-const Cross = () => (
-  <svg viewBox="0 0 40 40" aria-hidden="true">
-    <path d="M9 9 31 31" />
-    <path d="M31 9 9 31" />
-  </svg>
-);
 
 function Plan({ guide, lang, t }: { guide: Guide; lang: Lang; t: CareText }) {
   const [flags, setFlags] = useState<Flag[]>([]);
