@@ -2,6 +2,7 @@
 import { CARE_RULES } from "../care/rules";
 import type { Lang } from "../content";
 import { listen, type Heard, type Term } from "./listen";
+import { lastWord, promise } from "./promise";
 
 export type Outcome =
   | "understood"
@@ -165,7 +166,16 @@ const HYPOTHETICAL = /\b(if|when|si|cuando|would|haria|llamaria)\b/;
 const DISTRESS =
   /\b(kill myself|want to die|end my life|hurt myself|suicide|quiero morir(me)?|matarme|quitarme la vida|hacerme dano|suicid\w*)\b/;
 
-export function understand(topicId: string, attempt: number, raw: string): Reading {
+export function understand(topicId: string, attempt: number, whole: string): Reading {
+  const raw = lastWord(whole);
+  // Waiting for an answer after calling isn't waiting to call.
+  const r = read(topicId, attempt, raw.replace(/\b(while|mientras) (i |we |me )?(wait|espero)\b.*$/i, ""));
+  if (r.outcome !== "understood") return r;
+  const { doubt } = promise(topicId, attempt, raw);
+  return doubt ? { ...r, outcome: "partial", missing: [doubt] } : r;
+}
+
+function read(topicId: string, attempt: number, raw: string): Reading {
   const plain = raw
     .normalize("NFD")
     .replace(/[\u0300-\u036f’']/g, "")

@@ -61,6 +61,10 @@ export const FOLLOW_UPS: Record<string, Text> = {
     en: "That's one. What else would worry you?",
     es: "Esa es una. ¿Qué más te preocuparía?",
   },
+  "for sure": {
+    en: "Would you do that for sure, or only sometimes?",
+    es: "¿Eso lo harías seguro, o solo a veces?",
+  },
   "rests it": { en: "What would you do with that foot?", es: "¿Qué harías con ese pie?" },
   "one trigger": { en: "What makes it worse?", es: "¿Qué lo empeora?" },
   "a second trigger": { en: "That's one. What else?", es: "Esa es una. ¿Qué más?" },

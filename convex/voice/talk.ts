@@ -11,6 +11,7 @@ import { answerFromSheet } from "./ask";
 import { echoes } from "./echo";
 import { FOLLOW_UPS, LINES, type LineId } from "./lines";
 import { quiet } from "./live";
+import { insists, promise } from "./promise";
 import { understand } from "./understand";
 
 const MAX_CHARS = 400;
@@ -51,8 +52,21 @@ export const reply = mutation({
     const say = (id: LineId) => LINES[id][lang];
 
     // The first half of an answer still counts when the second half arrives.
-    const before = turns.filter((t) => t.outcome === "partial").map((t) => t.said);
-    const alone = understand(topic.id, s.attempt, text);
+    const before = turns
+      .filter((t) => t.outcome === "partial")
+      // They were asked about the "maybe" or the "after dinner". The new answer replaces that part.
+      .map((t) => promise(topic.id, s.attempt, t.said).firm);
+    // "Yes, for sure" answers Alma's question. It says nothing new by itself.
+    const last = turns.at(-1);
+    const sure = last?.outcome === "partial" && last.missing.includes("for sure") && insists(text);
+    const alone = sure
+      ? {
+          ...understand(topic.id, s.attempt, text),
+          outcome: "understood" as const,
+          ideas: last.ideas,
+          missing: [],
+        }
+      : understand(topic.id, s.attempt, text);
     const whole =
       before.length && !["urgent", "distress", "unsure", "misunderstood"].includes(alone.outcome)
         ? understand(topic.id, s.attempt, [...before, text].join(". "))

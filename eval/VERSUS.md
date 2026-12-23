@@ -25,7 +25,7 @@ How alike is a draft to the approved script? At the strictest setting that stops
 
 ## The parrot test
 
-Repeating the clip word for word shows memory, not understanding. We gave each question every clip, recited: 24 recitals. The rule alone would have passed **22**. With the check in `convex/voice/echo.ts`, **0** pass: Alma asks for the patient's own words, and it never counts as a miss. It mistook 0 of the 171 answers above for a recital. Someone who changes a few words can still get through.
+Repeating the clip word for word shows memory, not understanding. We gave each question every clip, recited: 24 recitals. The rule alone would have passed **18**. With the check in `convex/voice/echo.ts`, **0** pass: Alma asks for the patient's own words, and it never counts as a miss. It mistook 0 of the 171 answers above for a recital. Someone who changes a few words can still get through.
 
 ## Every answer
 

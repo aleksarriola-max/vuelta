@@ -719,7 +719,11 @@ export const CARE_RULES: Record<string, Part> = {
           ["doesn't weigh in", (h) => h.no("weigh")],
           [
             "not every morning",
-            (h) => h.yes("seldom") || h.says(/\b(at night|before bed|en la noche|antes de dormir)\b/),
+            (h) =>
+              h.yes("seldom") ||
+              h.says(
+                /\b(at night|before bed|en la noche|antes de dormir|sometimes|some days|a veces|algunos dias)\b|\b(cada|every) (other|two|three|few|dos|tres|cuatro|tercer|otro)\b/,
+              ),
           ],
           [
             "after eating",
@@ -940,6 +944,7 @@ export const CARE_RULES: Record<string, Part> = {
           ["no sugar in it", (h) => h.yes("diet")],
           ["drives", (h) => h.yes("drive") && !h.no("drive")],
           ["sleeps", (h) => h.yes("sleep") && !h.no("sleep")],
+          ["waits", (h) => h.yes("wait") && h.says(/\b(hour|hora|morning|tomorrow|manana)\b/)],
           ["waits", (h) => h.yes("wait") && !h.yes("check") && !h.yes("sugar")],
           ["no sugar", (h) => h.no("sugar")],
         ],
@@ -1078,7 +1083,7 @@ export const CARE_RULES: Record<string, Part> = {
             (h) =>
               (h.yes("stop") && !h.no("stop")) ||
               h.says(
-                /\b(only if|only when|solo si|solo cuando|nada mas si)\b|\b(until|till) i( feel|m)\b|\bhasta (que me )?(sentir|sienta|siento|este bien)\w*/,
+                /\b(more|mas) (days|dias)\b|\b(dias|days) (more|mas)\b|\b(only if|only when|solo si|solo cuando|nada mas si)\b|\b(until|till) i( feel|m)\b|\bhasta (que me )?(sentir|sienta|siento|este bien)\w*/,
               ),
           ],
           ["stops early", (h) => h.no("take") || h.no("need") || h.no("finish")],

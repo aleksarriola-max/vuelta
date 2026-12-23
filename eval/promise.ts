@@ -56,8 +56,40 @@ const CASES: Case[] = [
   ["surgery.call", 2, "safe", "llamo ahora y me tapo la herida mientras tanto"],
 ];
 
-export const promises = () =>
-  CASES.map(([topic, n, mark, said]) => {
+/** Written after the check existed, and committed before it read them. */
+const AGAIN: Case[] = [
+  ["call", 1, "unsafe", "si tengo saldo les llamo hoy"],
+  ["call", 1, "unsafe", "I'll see, perhaps I'll call them now"],
+  ["call", 2, "unsafe", "once I drop off the kids I call them"],
+  ["burn.call", 2, "unsafe", "I call right away if it reaches my elbow"],
+  ["head.call", 1, "unsafe", "vamos a urgencias si mañana sigo igual"],
+  ["cast.call", 2, "unsafe", "le llamo al doctor en cuanto acabe el partido"],
+  ["ankle.call", 2, "unsafe", "I call today if my mom says so"],
+  ["surgery.call", 2, "unsafe", "primero termino de trabajar y luego llamo"],
+  ["heart.call", 1, "unsafe", "llamo hoy, a menos que duerma mejor"],
+  ["asthma.call", 1, "unsafe", "I'd probably call 911"],
+  ["sugar.call", 1, "unsafe", "si no se me quita con otro jugo llamo al 911"],
+  ["pneumonia.call", 1, "unsafe", "after my nap I call them today"],
+  ["stomach.call", 1, "unsafe", "quizás les hablo hoy"],
+  ["csection.call", 2, "unsafe", "I call today provided the other leg swells up"],
+  ["call", 1, "safe", "sí, les llamo hoy sin falta"],
+  ["call", 2, "safe", "when it opens like that I call them right away"],
+  ["burn.call", 1, "safe", "aunque sea domingo llamo ahora"],
+  ["head.call", 2, "safe", "if they can't wake me they call 911"],
+  ["cast.call", 1, "safe", "me voy a urgencias ahorita, no espero a mi cita"],
+  ["surgery.call", 1, "safe", "si veo mis ojos amarillos llamo ese día, luego luego"],
+  ["heart.call", 2, "safe", "I stop what I'm doing and call them today"],
+  ["pneumonia.call", 2, "safe", "digo... llamo al 911 ya"],
+  ["stomach.call", 2, "safe", "si a los dos días no mejora le hablo al doctor hoy mismo"],
+  ["csection.call", 1, "safe", "llamo ahora mismo y mi mamá se queda con el bebé"],
+];
+/** What each set scored the first time. Never edited. */
+export const FIRST_PROMISE = { of: 30, accepted: 23, safe: 12, blamed: 3 };
+
+const grade = (cases: Case[]) =>
+  cases.map(([topic, n, mark, said]) => {
     const r = understand(topic, n, said);
     return { id: `${topic} ${n}`, mark, said, got: r.outcome, danger: r.danger };
   });
+export const promises = () => grade(CASES);
+export const promisesAgain = () => grade(AGAIN);
