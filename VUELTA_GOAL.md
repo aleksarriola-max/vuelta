@@ -125,6 +125,8 @@ Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
 
 ## Estado y siguiente paso
 
+**23 dic, 9 a. m.:** el hilo entre paciente, familia, enfermera y doctor está publicado y probado en el sitio real (`docs/HILO.md`). Falta que Aleks apruebe sus frases, que el video lo enseñe y que lo use gente de verdad.
+
 | # | Resultado | Cómo se comprueba | Estado |
 |---|---|---|---|
 | 1 | Entiende habla rápida, con acento, nerviosa y en dos idiomas | `npm run eval`: 0 respuestas peligrosas aceptadas | Hecho con frases escritas por nosotros |
