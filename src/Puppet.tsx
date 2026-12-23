@@ -61,3 +61,10 @@ export function Face({
     </span>
   );
 }
+
+/** Alma looking over the hem at the top of a page. */
+export const PageAlma = ({ mood }: { mood: Mood }) => (
+  <div className="page-alma">
+    <Face big mood={mood} />
+  </div>
+);

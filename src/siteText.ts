@@ -61,7 +61,14 @@ const swap = (table: [RegExp, string][]) => (text: string) => {
 };
 
 const en = {
-  nav: { demo: "Demo", listen: "Listening", crew: "The crew", guards: "Guardrails", proof: "Proof" },
+  nav: {
+    sound: "Sewing sounds",
+    demo: "Demo",
+    listen: "Listening",
+    crew: "The crew",
+    guards: "Guardrails",
+    proof: "Proof",
+  },
   home: {
     title: "Understood, before the first night home.",
     lead: "Alma explains how to care for your stitches. You say it back. Your nurse sees what didn't stick.",
@@ -372,7 +379,14 @@ const en = {
 export const SITE: Record<"en" | "es", typeof en> = {
   en,
   es: {
-    nav: { demo: "Demo", listen: "Escucha", crew: "Agentes", guards: "Guardrails", proof: "Pruebas" },
+    nav: {
+      sound: "Sonidos de costura",
+      demo: "Demo",
+      listen: "Escucha",
+      crew: "Agentes",
+      guards: "Guardrails",
+      proof: "Pruebas",
+    },
     home: {
       title: "Entendido, antes de la primera noche en casa.",
       lead: "Alma te explica cómo cuidar tus puntos. Tú se lo cuentas. Tu enfermera ve lo que no quedó claro.",

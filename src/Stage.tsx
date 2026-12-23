@@ -8,6 +8,7 @@ import type { Lang } from "./i18n";
 import { Face, type Mood } from "./Puppet";
 import { Sewn } from "./Sewn";
 import { SITE } from "./siteText";
+import { cutOpens, sewn } from "./sound";
 import { Suture, type TopicStatus } from "./Suture";
 
 const TOPIC = "dry";
@@ -63,6 +64,12 @@ export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: 
   const read = done ? understand(TOPIC, attempt, said).outcome : null;
   const outcome = read === "understood" && echoes(said) ? "echo" : read;
   const good = outcome === "understood";
+  const heard = done && !auto ? `${attempt} ${said} ${outcome}` : "";
+  useEffect(() => {
+    if (!heard) return;
+    if (good) sewn(attempt === 2);
+    else if (outcome === "misunderstood") cutOpens();
+  }, [heard]);
   const status: TopicStatus = good
     ? attempt === 2
       ? "recovered"

@@ -41,3 +41,6 @@ if hero:
 for n in ("off", "on"):
     if os.path.exists(f"{src}/stage/street_{n}.png"):
         Image.open(f"{src}/stage/street_{n}.png").convert("RGB").save(f"{out}/street-{n}.webp", quality=80, method=6)
+for n in ("ward", "home"):
+    if os.path.exists(f"{src}/rooms/room_{n}.png"):
+        Image.open(f"{src}/rooms/room_{n}.png").convert("RGB").crop((0, 135, 1400, 980)).save(f"{out}/room-{n}.webp", quality=80, method=6)  # the lamps stay above the page, only their light shows

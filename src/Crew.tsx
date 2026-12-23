@@ -1,3 +1,4 @@
+import { PageAlma } from "./Puppet";
 import { useMutation, useQuery } from "convex/react";
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
@@ -53,6 +54,7 @@ export function CrewPage({ lang }: { lang: Lang }) {
       <header className="page-head">
         <h1>{t.title}</h1>
         <p className="lead">{t.intro}</p>
+        <PageAlma mood="care" />
       </header>
 
       <section className="console" aria-label={t.runLabel}>
@@ -311,6 +313,7 @@ export function GuardrailsPage({ lang }: { lang: Lang }) {
       <header className="page-head">
         <h1>{t.title}</h1>
         <p className="lead">{t.intro}</p>
+        <PageAlma mood="warm" />
       </header>
       <section className="lab">
         <div className="lab-in">

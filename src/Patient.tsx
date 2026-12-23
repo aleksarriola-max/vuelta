@@ -6,6 +6,7 @@ import { UI, type Lang, type Strings } from "./i18n";
 import { HomeSheet } from "./HomeSheet";
 import { Face } from "./Puppet";
 import { Sewn } from "./Sewn";
+import { cutOpens, sewn } from "./sound";
 import { Suture } from "./Suture";
 import { AskNurse, Talk, type Settled } from "./Talk";
 
@@ -165,15 +166,17 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           step={step}
           demo={data.kind === "demo"}
           onSending={(sending) => setHeld(sending ? live : null)}
-          onSettled={(said, result, say) =>
+          onSettled={(said, result, say) => {
+            if (result.correct) sewn(step.attempt === 2);
+            else cutOpens();
             setShown({
               picked: said,
               reply: result,
               say,
               own: true,
               at: { topicId: step.topicId, attempt: step.attempt },
-            })
-          }
+            });
+          }}
           onChoices={() => setChoicesFor(key)}
         />
         <button className="ghost" onClick={() => void go("watch")}>
