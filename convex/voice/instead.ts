@@ -1,6 +1,7 @@
 /**
- * "No, but..." A no only counts if nothing else is left in the answer. "I won't
- * pop it, I just drain it with a needle" has a right no and a wrong plan.
+ * An answer only counts if nothing else is left in it. "I won't pop it, I just
+ * drain it with a needle" has a right no and a wrong plan. "I leave it alone and
+ * put toothpaste on it" has a right yes and a wrong plan.
  *
  * Bad ideas can't be listed: toothpaste, egg white, a comb, the slide. So this
  * works the other way around. It takes the answer apart, sets aside the no, the
@@ -39,8 +40,8 @@ const EMPTY = set(`
   just only even still really very well okay ok oh um uh yeah yes sure please thanks thank sorry like about again too also else either now
   go going goes come say says said dice primero down itch itches comezon da worse peor empeora
   think guess know mean promise understand remember believe suppose want need try trying plan make let
-  ahora
-  tonight today tomorrow yesterday morning night day days week weekend weeks hour hours minute minutes time times while until till later soon first next after before
+  algo ahora media half away before mucho few couple several varias else other otra otro definitely
+    tonight today tomorrow yesterday morning night day days week weekend weeks hour hours minute minutes time times while until till later soon first next after before
   monday tuesday wednesday thursday friday saturday sunday always ever all more much better
   yo mi mis tu su sus lo la los las le les me se nos te un una unos unas el al del de en a con por para que como es son esta este esto eso esa ese
   ya mas muy bien pues bueno asi solo nomas nada todo toda siempre hoy manana ayer noche dia dias semana semanas hora horas rato ratito momento vez veces tarde hasta
@@ -49,19 +50,20 @@ const EMPTY = set(`
 `);
 /** Fine in every plan: leaving it, resting, asking, telling someone. */
 const FINE = set(`
+  wound herida cut cortada stitches puntos
   leave leaving left alone be ignore wait waiting resist hold rest resting sit sitting relax watch watching look read book tv movie music breathe breathing calm distract distracting think thinking something
   stay home bench side sidelines stands couch cheer edge shade outside talk chat
   call calling phone ask asking tell telling nurse doctor clinic surgeon help someone somebody friend friends son daughter husband wife mom mother dad father sister brother neighbor family person people
   dejo dejar dejarla dejarlo dejaria queda quieta quieto quietecita tranquila tranquilo paz sola solita intacta entera aguanto aguantar aguantarme espero esperar esperarme descanso descansar quedo quedarme
   siento sentado sentada sentarme veo ver mirar miro leo libro tele pelicula respiro distraigo distraerme platicando platico plato sombra orilla banca casa afuera
-  llamo llamar aviso avisar avisarle digo decir decirle pregunto preguntar pido pedir hablo hablar enfermera doctor doctora clinica medico cirujano ayuda alguien amigo amiga hijo hija esposo esposa marido mama papa hermano hermana vecino vecina familia
+  llamo llamar aviso avisar avisarle digo decir decirle pregunto preguntar pido pedir hablo hablar enfermera doctor doctora clinica medico cirujano ayuda ayude ayuden partner pareja alguien amigo amiga hijo hija esposo esposa marido mama papa hermano hermana vecino vecina familia
   agree careful safe heal heals healing sana sanar cuido cuidar cuidado cuidadosa aunt tia tio uncle cousin primo prima grandma abuela abuelo
 `);
 /** Fine only for this question. */
 const HERE: Record<string, [string, string]> = {
   dry: [
-    "kip dray mantengo mantener put pongo encima take esponja dry keep keeping seca seco cover covered bag plastic wrap wrapped tapo tapada cubro bolsa plastico sponge esponja cloth wipe rest body cuerpo cuello face cara outside curtain arm brazo away stay out water shower thursday bano banarme mojar",
-    "dry pat patting dab blot gently gentle softly soft soften towel clean cloth gauze air tap press lightly carefully seco secar secarla secarlo toallita toalla limpia limpio gasa trapo toques toquecitos golpecitos palmaditas suave suaves suavecito despacio despacito aire poquito",
+    "skip skipping wash everything else sponge bath stitches clean esponja cut cuidado kip dray mantengo mantener put pongo encima take esponja dry keep keeping seca seco cover covered bag plastic wrap wrapped tapo tapada cubro bolsa plastico sponge esponja cloth wipe rest body cuerpo cuello face cara outside curtain arm brazo away stay out water shower thursday bano banarme mojar",
+    "pats dray yentle wit des voy grab area something tap take agarro voy secando toaya suabemente quito agua toallita toquecitos doy dry pat patting dab blot gently gentle softly soft soften towel clean cloth gauze air tap press lightly carefully seco secar secarla secarlo toallita toalla limpia limpio gasa trapo toques toquecitos golpecitos palmaditas suave suaves suavecito despacio despacito aire poquito",
   ],
   "burn.skin": [
     "cover gauze bandage loose loosely clean cubro tapo gasa venda limpia limpio whole protect break breaks burst own itself popped",
@@ -77,22 +79,22 @@ const HERE: Record<string, [string, string]> = {
   ],
   "cast.inside": [
     "tap ice bag top over encima hielo itch itches comezon",
-    "cool air dryer cold setting aire frio secadora dry seco call",
+    "hair blower setting cool air dryer cold setting aire frio secadora dry seco call",
   ],
   "cast.up": [
-    "pillow pillows cushion high raised almohada almohadas cojin alto arriba",
+    "up couple encima sobre put pillow pillows cushion high raised almohada almohadas cojin alto arriba",
     "other hand finger off away keep put drawer pocket purse box chain necklace safe otra mano guardo guardarlo cajon bolsa caja cadena save",
   ],
   "ankle.up": [
-    "pillow pillows raise raised high up couch cushion foot leg almohada almohadas cojin alto arriba subo levanto pie pierna sillon cama",
+    "up put pillow pillows raise raised high up couch cushion foot leg almohada almohadas cojin alto arriba subo levanto pie pierna sillon cama",
     "stop stopping rest raise pillow foot paro descanso pie",
   ],
   "ankle.ice": [
     "towel cloth shirt sock wrap wrapped between toalla trapo pano camiseta calcetin envuelvo envuelto entre medio",
-    "off remove take break quito quitar quitarlo quitarmelo saco descanso",
+    "half media off remove take break quito quitar quitarlo quitarmelo saco descanso",
   ],
   "surgery.water": [
-    "pool sun chair feet dry alberca sol silla seca seco umbrella towel",
+    "go stay out water pool sun chair feet dry alberca sol silla seca seco umbrella towel",
     "shower quick standing regadera ducha bano parada rapido",
   ],
   "surgery.move": [
@@ -100,12 +102,12 @@ const HERE: Record<string, [string, string]> = {
     "bags groceries carry carries bolsas mandado cargue lleve suba reparto delivery person deje dejen puerta door floor",
   ],
   "csection.cut": [
-    "take shower bath bano regadera ducha weeks semanas",
-    "pat dry dab towel clean gently air soft seco toquecitos toques toalla limpia suave aire palmaditas",
+    "ducho banarme take shower bath bano regadera ducha weeks semanas",
+    "softly dabbing suavecito pat dry dab towel clean gently air soft seco toquecitos toques toalla limpia suave aire palmaditas",
   ],
   "csection.lift": [
-    "hug hold hand cuddle kneel floor bed lap next beside sit abrazo abrazar mano cama siento sentada juego jugar cuento story play cariño carino",
-    "carry carries laundry basket small loads lleve cargue suba canasta ropa poquita",
+    "climb floor hug hold hand cuddle kneel floor bed lap next beside sit abrazo abrazar mano cama siento sentada juego jugar cuento story play cariño carino",
+    "partner carry carries laundry basket small loads lleve cargue suba canasta ropa poquita",
   ],
   "heart.salt": [
     "chicken homemade home pollo casero less salt sal menos",
@@ -113,24 +115,21 @@ const HERE: Record<string, [string, string]> = {
   ],
   "asthma.smoke": [
     "outside grandpa abuelo sal street yard patio afuera calle salga salte house casa kitchen cocina smoke fume",
-    "coat jacket shirt change wash hands off chamarra abrigo saco ropa quite cambie lave manos",
+    "take leave outside before hug her him abrazar coat jacket shirt change wash hands off chamarra abrigo saco ropa quite cambie lave manos",
   ],
-  "asthma.trigger": ["", "warm warms slow slowly walk stretch calienta calentar despacio camina estira"],
   "pneumonia.lungs": [
-    "ask asking syrup jarabe consult consulto honey tea water miel te agua",
-    "deep breaths breath cough hondo profundo respiro respirar tos toso",
+    "before taking any ask asking syrup jarabe consult consulto honey tea water miel te agua",
+    "big couple take varias times deep breaths breath cough hondo profundo respiro respirar tos toso",
   ],
   "pneumonia.finish": [
-    "finish finished keep taking take pills all termino acabar acabo sigo tomando tomo tomar pastillas todas",
-    "take bring pack bag pills llevo llevar maleta bolsa pastillas",
+    "terminarlas acabarlas finish finished keep taking take pills all termino acabar acabo sigo tomando tomo tomar pastillas todas",
+    "echo meto maleta take bring pack bag pills llevo llevar maleta bolsa pastillas",
   ],
-  "stomach.drink": ["drink water cup sip suero agua tomo bebo vaso taza", "water agua"],
+  "stomach.drink": ["glass drink water cup sip suero agua tomo bebo vaso taza", "definitely water agua"],
   "stomach.eat": [
-    "rice toast bread banana soup crackers plain arroz pan tostado platano sopa galletas como eat",
-    "small little bits portions poquito poco pequenas chiquitas comidas como eat",
+    "some white arrocito blanco caldito pollo rice toast bread banana soup crackers plain arroz pan tostado platano sopa galletas como eat",
+    "meals small several varias bit small little bits portions poquito poco pequenas chiquitas comidas como eat",
   ],
-  "sugar.fast": ["", ""],
-  "sugar.ready": ["", ""],
 };
 const here = new Map(Object.entries(HERE).map(([id, two]) => [id, two.map((w) => set(w))]));
 
@@ -151,11 +150,11 @@ function clauses(text: string) {
 const TAIL =
   /(?<=\S )(if|when|until|till|because|cause|instead of|rather than|hasta que|cuando|porque|para que|en vez de|en lugar de)\b[^,.]*/g;
 
-/** What is still standing in an answer that leans on a no. Empty when the no is the whole plan. */
+/** What is still standing. Empty when what they said is the whole plan. Not used where the answer is a list of things. */
 export function leftover(topicId: string, attempt: number, raw: string): string[] {
   const text = flat(raw);
   const known = here.get(topicId)?.[attempt - 1];
-  if (!known || !NO.test(text)) return [];
+  if (!known) return [];
   const out: string[] = [];
   let refused = false;
   for (const c of clauses(text.replace(TAIL, " "))) {

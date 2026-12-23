@@ -19,7 +19,7 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - name: Exams are up to date
-        run: npm run eval && git diff --exit-code eval/REPORT.md eval/LISTENING.md
+        run: npm run eval && git diff --exit-code eval/REPORT.md eval/LISTENING.md eval/INSTEAD.md
       - run: npm run check:secrets
       - run: npm run build
         env:

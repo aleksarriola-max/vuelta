@@ -7,18 +7,19 @@
 - **Repo:** https://github.com/aleksarriola-max/vuelta
 - **Frontend:** Convex static hosting
 - **Convex deployment:** https://rare-lion-544.convex.cloud
-- **Components:** @convex-dev/static-hosting
-- **Partner stack:** convex, hedra
+- **Components:** @convex-dev/static-hosting, @convex-dev/rate-limiter
+- **Partner stack:** convex, assemblyai
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP actions, crons, scheduled functions, file storage, realtime queries
 - **Auth:** none
-- **AI models:** hedra-avatar, elevenlabs-v3, elevenlabs-voice-clone, gpt-image-2, glm-5.3-flash (all through Hedra)
+- **AI models:** assemblyai-stt-3-7-realtime-agent (ear), assemblyai-tts-1-1 (voice). No model judges a patient.
 - **Started:** 2026-12-22T06:07:29Z
 - **Last updated:** 2026-12-23T14:10:00Z
 
 ## Partner evidence
 
 - **Convex:** schema, realtime board, spend limit, file storage, signed webhook endpoint (`convex/schema.ts`, `convex/boards.ts`, `convex/jobs.ts`, `convex/http.ts`)
-- **Hedra:** voice, a nurse's cloned voice, presenter portrait, avatar clips and the text model for the writer and skeptic agents, through the v3 API; written and tested against a fake API, no real job run yet (`convex/hedra.ts`, `convex/pipeline.ts`, `convex/webhook.ts`, `convex/crew/model.ts`)
+- **AssemblyAI:** live ear with a short pass, voice, one lent nurse's voice (`convex/voice/speech.ts`), 171 answers said out loud (`ear/README.md`)
+- **Hedra:** code for voice and avatar clips, written and never run. No credits, so nothing here depends on it.
 
 ## Log
 
@@ -251,3 +252,9 @@ prediction for the listening exam (`ear/README.md`) before running it.
 Vuelta accepted it. Ten new sentences were scored before the rule changed: five of seven dangerous ones got through, now none does.
 Our first version of the exam blamed the ear for words our own program had cut. A browser now answers Alma out loud on the
 live site after each publish.
+
+### 2026-12-23 - Alma praised a dangerous answer
+Attacked the promise itself, "Alma knows if you understood". "I won't pop it, I just drain it with a needle" passed. So did
+64 of 86 answers with a second plan behind the right one. The cause was the way of deciding, not a missing word: it looked
+for the right idea and stopped. Now whatever is left in the answer makes Alma ask one more question, and the nurse reads both
+answers (`convex/voice/instead.ts`, `eval/INSTEAD.md`). Every set was committed before the rules read it.

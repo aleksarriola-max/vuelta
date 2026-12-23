@@ -188,18 +188,24 @@ export function understand(topicId: string, attempt: number, whole: string): Rea
   if (r.outcome !== "understood") return r;
   const { doubt } = promise(topicId, attempt, raw, r.changed.length ? r.clean : "");
   if (doubt) return { ...r, outcome: "partial", missing: [doubt] };
-  // A right no, and then something else.
-  return leftover(topicId, attempt, repaired(raw, r.changed)).length
-    ? { ...r, outcome: "partial", missing: ["exactly"] }
-    : r;
+  // The right idea, and then something else.
+  const more = [raw, repaired(raw, r.changed)].every((said) => leftover(topicId, attempt, said).length);
+  return more ? { ...r, outcome: "partial", missing: ["exactly"] } : r;
 }
 
 /** The answer with the misspelled or glued words put right: "ceca → seca". */
 const repaired = (raw: string, changed: string[]) =>
-  changed.reduce((text, c) => {
-    const [from, to] = c.split(" → ");
-    return to ? text.replace(from, to) : text;
-  }, raw.toLowerCase());
+  changed.reduce(
+    (text, c) => {
+      const [from, to] = c.split(" → ");
+      // "Nadar" (to swim) isn't a badly written "nada".
+      return to && !/^(nada|no|not|nunca)$/.test(to) ? text.replace(from, to) : text;
+    },
+    raw
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, ""),
+  );
 
 function read(topicId: string, attempt: number, raw: string): Reading {
   const plain = raw

@@ -34,7 +34,7 @@ Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-li
 
 **Does it hear well?** We said our 171 exam answers out loud, with computer voices. Vuelta decided the same as in writing 167 times, and 162 with four people talking behind. One dangerous answer got through and we fixed it ([how](ear/README.md)). Alma always shows what she heard before anything counts.
 
-**Can it be fooled?** Yes. On new trick answers about who to call, half or more got through each time we wrote a new set ([`eval/PROMISES.md`](eval/PROMISES.md)). The nurse sees the exact words behind every yes.
+**Can it be fooled?** Yes. Try "I won't pop it, I just drain it with a needle" on a burn: until December 23 Alma praised that, and 64 of 86 answers like it got through. Now she asks what exactly you would do ([`eval/INSTEAD.md`](eval/INSTEAD.md)). On new trick answers about who to call, half or more got through each time we wrote a new set ([`eval/PROMISES.md`](eval/PROMISES.md)). The nurse sees the exact words behind every yes.
 
 **What does AssemblyAI do here that a browser can't?** It follows someone who mixes Spanish and English in one sentence, on any phone, and it can speak with the voice of a nurse who lends hers. The code is in [`convex/voice/speech.ts`](convex/voice/speech.ts).
 
