@@ -12,6 +12,11 @@ jobs:
   load:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # In how many parts the shared count is split. "none" takes the count away, to see what is left.
+        shards: ["40", "1", "5", "10", "20", "80", "160", "none"]
     env:
       CONVEX_AGENT_MODE: anonymous
     steps:
@@ -21,6 +26,10 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - if: matrix.shards != '40' && matrix.shards != 'none'
+        run: sed -i -E '/reply:/s/shards. [0-9]+/shards: ${{ matrix.shards }}/' convex/lib.ts && grep "reply:" convex/lib.ts
+      - if: matrix.shards == 'none'
+        run: sed -i '/limitCrowd(ctx, "reply")/d' convex/voice/talk.ts
       - name: start the engine
         run: |
           npx convex dev --tail-logs disable > /tmp/convex.log 2>&1 &
@@ -30,6 +39,9 @@ jobs:
       - name: load
         run: |
           URL=$(grep -m1 -oE "http://127.0.0.1:[0-9]+" .env.local)
-          node load/run.mjs "$URL" "${GITHUB_REF_NAME//\//-}"
+          if [ "${{ matrix.shards }}" = 40 ]; then node load/run.mjs "$URL" shards-40; fi
+          if [ "${{ matrix.shards }}" != 40 ]; then
+            SIZES=128,128,128,256,256,256 PHONES=0 node load/run.mjs "$URL" "shards-${{ matrix.shards }}"
+          fi
       - if: always()
         run: cat load/results/*.json; tail -40 /tmp/convex.log

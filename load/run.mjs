@@ -15,9 +15,11 @@ if (!/^http:\/\/(127\.0\.0\.1|localhost)/.test(url ?? "")) throw new Error("Only
 const SIZES = (process.env.SIZES ?? "8,32,64,128,256").split(",").map(Number);
 const PER_BOARD = 8;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const code = (e) =>
-  e?.data?.code ??
-  (/OptimisticConcurrency|changed while/i.test(String(e)) ? "CONFLICT" : String(e).slice(0, 160));
+const code = (e) => {
+  const words = e?.data?.code ?? e?.message ?? JSON.stringify(e);
+  const short = typeof words === "string" ? words : JSON.stringify(words);
+  return /OptimisticConcurrency|changed while/i.test(short) ? "CONFLICT" : short.slice(0, 200);
+};
 const at = (list, p) => {
   const s = [...list].sort((a, b) => a - b);
   return s.length ? Math.round(s[Math.min(s.length - 1, Math.ceil(p * s.length) - 1)]) : null;
@@ -227,7 +229,7 @@ for (const n of SIZES) {
   out.atOnce.push(r);
   console.log(JSON.stringify(r));
 }
-for (const how of ["convex", "http"]) {
+for (const how of process.env.PHONES === "0" ? [] : ["convex", "http"]) {
   for (let round = 1; round <= 3; round++) {
     await sleep(61_000); // a fresh minute, so our own limit on questions doesn't count against either way
     const r = await hallway(Number(process.env.PHONES ?? 120), how);
