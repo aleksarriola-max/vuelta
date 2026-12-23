@@ -169,3 +169,8 @@ query that never carries the right answers (`convex/care/round.ts`, `src/Stage.t
 An 85-second film replaces the first one: the doll, one whole round, a patient answering out
 loud, the evening shift and the call. Filming it showed a button on the nurse's board that
 couldn't be read under the mouse; fixed (`public/vuelta-film.mp4`, `blender/film/`).
+
+### 2026-12-23 - plain words
+Every sentence a patient reads or hears was measured in both languages, and the hard ones rewritten
+and compared with their MedlinePlus pages (`eval/READING.md`, `docs/FRASES.md`). It showed a gap: the
+C-section plan never said when bleeding is too much. Now it does. The owner still has to approve the changes.

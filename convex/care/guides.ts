@@ -4,7 +4,8 @@
  * Every line is in our own words from the page named in `source`, read on
  * December 22, 2026. A line with `src` comes from that other page. Nothing here
  * is written by a model at runtime, and no line gives a medicine's name or dose.
- * The owner read and approved them that day. No clinician has reviewed them yet, and the page says so.
+ * The owner read and approved them that day. On December 23 the wording was made simpler; those changes wait for
+ * the owner in docs/NOCHE.md. No clinician has reviewed them yet, and the page says so.
  *
  * `k` holds the starts of the words people use to ask about a line, in both
  * languages and without accents. One that ends in a dot is a whole word. The quiz answers live in checks.ts, so they
@@ -60,16 +61,16 @@ export const FLAG_SOURCE: Record<Flag, string> = {
   alone: `${PAGE}000126.htm`,
 };
 const slowWound = x(
-  "With diabetes, a wound is more likely to be slow to heal. Look at it every day, and tell the clinic if it isn't closing.",
-  "Con diabetes es más probable que una herida tarde en sanar. Mírala todos los días y avisa a la clínica si no va cerrando.",
+  "With diabetes, a wound can take longer to heal. Look at it every day. Tell the clinic if it isn't closing.",
+  "Con diabetes, una herida puede tardar más en sanar. Mírala todos los días. Avisa a la clínica si no se va cerrando.",
 );
 const bleeds = x(
-  "Your blood thinner makes you bleed more easily. Call about a lot of bleeding or bruising.",
-  "Tu anticoagulante hace que sangres con más facilidad. Llama si sangras mucho o te salen muchos moretones.",
+  "Your blood thinner makes you bleed more easily. Call if you bleed or bruise a lot.",
+  "Con tu anticoagulante sangras más fácil. Llama si sangras mucho o te salen muchos moretones.",
 );
 const hitHead = x(
-  "You take a blood thinner: contact your provider about any serious fall or knock to the head.",
-  "Tomas anticoagulante: comunícate con tu médico por cualquier caída fuerte o golpe en la cabeza.",
+  "You take a blood thinner. Call your doctor about any bad fall or knock to the head.",
+  "Tomas anticoagulante. Llama a tu médico por cualquier caída fuerte o golpe en la cabeza.",
 );
 
 export const GUIDES: Guide[] = [
@@ -107,8 +108,8 @@ export const GUIDES: Guide[] = [
       ),
       no("Don't rub the stitches.", "No frotes los puntos.", "rub scrub scratch frot tall rasc"),
       call(
-        "Call right away for redness, pain or yellow pus. It could be an infection.",
-        "Llama de inmediato si hay enrojecimiento, dolor o pus amarillo. Puede ser una infección.",
+        "Call right away if it gets red, hurts or leaks yellow pus. It could be an infection.",
+        "Llama de inmediato si se pone roja, duele o le sale pus amarillo. Puede ser una infección.",
         "red pus. infect pain hurt yellow roj infecc duel dolor amarill",
       ),
       call(
@@ -122,8 +123,8 @@ export const GUIDES: Guide[] = [
         "open split fell abr abier sali solt cay",
       ),
       call(
-        "Call right away if it keeps bleeding after 10 minutes of direct pressure, or if you feel new numbness or tingling.",
-        "Llama de inmediato si sigue sangrando tras 10 minutos de presión directa, o si sientes adormecimiento u hormigueo nuevo.",
+        "Call right away if it still bleeds after you press on it for 10 minutes. Call too if you feel new numbness or tingling.",
+        "Llama de inmediato si sigue sangrando después de apretarla 10 minutos. Llama también si algo se te duerme o te hormiguea y antes no.",
         "bleed blood numb tingl sangr adorm dorm hormig",
       ),
     ],
@@ -188,8 +189,8 @@ export const GUIDES: Guide[] = [
         "butter oil egg cream lotion toothpaste mantequill aceit huevo crema locion pasta",
       ),
       call(
-        "Call if there is more pain, redness, swelling, pus, fever, or a red streak coming from the burn.",
-        "Llama si hay más dolor, enrojecimiento, hinchazón, pus, fiebre o una línea roja que sale de la quemadura.",
+        "Call if it hurts more, gets redder, swells or leaks pus. Call too for a fever, or a red line coming from the burn.",
+        "Llama si duele más, está más roja, se hincha o le sale pus. Llama también si hay fiebre o una línea roja que sale de la quemadura.",
         "pain red swell pus. fever streak line infect dolor duel roj hinch fiebre linea infecc",
       ),
       call(
@@ -198,8 +199,8 @@ export const GUIDES: Guide[] = [
         "tetan shot vaccin vacun",
       ),
       now(
-        "Get care right away if the burn is larger than 2 inches (5 cm), is on the face, hand, foot, groin or a joint, or came from fire, electricity or chemicals.",
-        "Busca atención de inmediato si mide más de 5 cm, si está en la cara, mano, pie, ingle o una articulación, o si fue por fuego, electricidad o químicos.",
+        "Get care right away if the burn is bigger than 2 inches (5 cm). Also if it is on the face, hand, foot, groin, bottom or a joint, like the knee. Also if it came from fire, electricity or chemicals.",
+        "Busca atención de inmediato si mide más de 5 cm. También si está en la cara, mano, pie, ingle, nalgas o una articulación, como la rodilla. También si fue por fuego, electricidad o químicos.",
         "big large face hand foot chemic electric grande cara. mano pie. pies. quimic",
       ),
     ],
@@ -238,7 +239,7 @@ export const GUIDES: Guide[] = [
         "alone stay someone adult night solo sola qued alguien adulto noche acompan",
       ),
       yes(
-        "Sleeping is fine. Ask your provider if someone should wake you every 2 or 3 hours the first night.",
+        "Sleeping is fine. Ask your doctor if someone should wake you every 2 or 3 hours the first night.",
         "Puedes dormir. Pregunta si alguien debe despertarte cada 2 o 3 horas la primera noche.",
         "sleep wake nap dorm despert siesta",
       ),
@@ -248,28 +249,28 @@ export const GUIDES: Guide[] = [
         "bed walk rest activ work cama camin descans trabaj",
       ),
       no(
-        "No sports, heavy work or anything that could mean another knock while you have symptoms.",
-        "Nada de deportes, trabajo pesado ni nada que pueda causar otro golpe mientras tengas síntomas.",
+        "No sports or heavy work while you have symptoms. Do nothing where you could hit your head again.",
+        "Mientras tengas síntomas, nada de deportes ni trabajo pesado. No hagas nada donde te puedas pegar otra vez.",
         "sport soccer footbal gym exercis bike run play deport futbol gimnas ejerc bici corr jug",
       ),
       no(
-        "No alcohol or drugs until you have fully recovered.",
-        "Nada de alcohol ni drogas hasta que te recuperes por completo.",
+        "No alcohol or drugs until you are fully well.",
+        "Nada de alcohol ni drogas hasta que estés bien del todo.",
         "alcohol beer drink wine cervez tom beb vino trag drog",
       ),
       no(
-        "Don't drive until your provider says you can.",
+        "Don't drive until your doctor says you can.",
         "No manejes hasta que tu médico te lo permita.",
         "driv car. cars. manej conduc carro coche",
       ),
       now(
-        "Get help now for vomiting more than 3 times, a headache that keeps getting worse, a seizure, or fluid or blood from the nose or ears.",
-        "Busca ayuda ya si vomitas más de 3 veces, el dolor de cabeza empeora, hay convulsiones, o sale líquido o sangre de la nariz o los oídos.",
+        "Get help now if you vomit more than 3 times, or your headache keeps getting worse. Also for a seizure, or fluid or blood from the nose or ears.",
+        "Busca ayuda ya si vomitas más de 3 veces o el dolor de cabeza empeora. También si hay convulsiones, o sale líquido o sangre de la nariz o los oídos.",
         "vomit throw headach seizur ear. ears. nose blood devuel dolor convuls oido nariz sangr",
       ),
       now(
-        "Get help now if you are hard to wake, sleepier than before, confused, or have trouble walking, talking or seeing.",
-        "Busca ayuda ya si cuesta despertarte, tienes más sueño que antes, estás confundido, o te cuesta caminar, hablar o ver.",
+        "Get help now if you are hard to wake, sleepier than before or confused. Also if it's hard to walk, talk or see.",
+        "Busca ayuda ya si cuesta despertarte, tienes más sueño que antes o estás confundido. También si te cuesta caminar, hablar o ver.",
         "sleepy wake confus walk talk speech vision double sueno despert confund camin habl doble",
       ),
       call(
@@ -294,7 +295,7 @@ export const GUIDES: Guide[] = [
       day(
         14,
         week(2),
-        "Still have symptoms and no improvement? Talk to your provider.",
+        "Still have symptoms and no improvement? Talk to your doctor.",
         "¿Sigues con síntomas y sin mejorar? Habla con tu médico.",
       ),
     ],
@@ -314,7 +315,7 @@ export const GUIDES: Guide[] = [
     find: "cast yeso escayol ferula splint fractur broke broken bone hueso romp rompi roto quebr",
     lines: [
       yes(
-        "Rest the limb, raised above the level of your heart, on pillows or a chair.",
+        "Rest the arm or leg on pillows or a chair, higher than your heart.",
         "Descansa el brazo o la pierna más arriba del corazón, sobre almohadas o una silla.",
         "raise pillow swell up rest elev almohad hinch arriba levant descans subir",
       ),
@@ -324,8 +325,8 @@ export const GUIDES: Guide[] = [
         "shower wash cover duch ban regad cubr funda",
       ),
       yes(
-        "If the cast gets wet, dry it with a hair dryer on the cool setting and call whoever put it on.",
-        "Si el yeso se moja, sécalo con una secadora en aire frío y llama a quien te lo puso.",
+        "If the cast gets wet, dry it with a hair dryer on cool. Then call whoever put it on.",
+        "Si el yeso se moja, sécalo con una secadora en aire frío. Después llama a quien te lo puso.",
         "wet water rain dry moj agua lluvia sec",
       ),
       yes(
@@ -339,7 +340,7 @@ export const GUIDES: Guide[] = [
         "itch scratch inside powder stick comez pic rasc met talco palo gancho",
       ),
       no(
-        "No rings on that hand or foot until your provider says so.",
+        "No rings on that hand or foot until your doctor says so.",
         "Nada de anillos en esa mano o pie hasta que tu médico lo permita.",
         "ring jewel anill joya",
       ),
@@ -349,13 +350,13 @@ export const GUIDES: Guide[] = [
         "bath tub swim pool sport driv tina nad alberc piscin deport manej conduc",
       ),
       call(
-        "Call if the cast feels too tight or too loose, cracks, gets soft or smells bad, or if you have a fever.",
-        "Llama si el yeso aprieta o queda flojo, se rompe, se ablanda o huele mal, o si tienes fiebre.",
+        "Call if the cast feels too tight or too loose, cracks, gets soft or smells bad. Call too if you have a fever.",
+        "Llama si el yeso aprieta o queda flojo, se rompe, se ablanda o huele mal. Llama también si tienes fiebre.",
         "tight loose crack soft smell fever apriet flojo romp bland huel fiebre",
       ),
       now(
-        "Go to the emergency room if the limb is numb or tingling, fingers or toes look pale or blue or are hard to move, or pain won't go away.",
-        "Ve a urgencias si se te duerme o te hormiguea, si los dedos están pálidos o azules o cuesta moverlos, o si el dolor no se quita.",
+        "Go to the emergency room if the arm or leg is numb or tingles, or the pain won't go away. Also if your fingers or toes look pale or blue, or are hard to move.",
+        "Ve a urgencias si el brazo o la pierna se te duerme o te hormiguea, o si el dolor no se quita. También si los dedos están pálidos o azules, o cuesta moverlos.",
         "numb tingl blue pale finger toe move pain dorm adorm hormig azul palid dedo mover muev dolor",
       ),
       now(
@@ -380,8 +381,8 @@ export const GUIDES: Guide[] = [
       day(
         5,
         from(5),
-        "Your follow-up is usually between day 5 and week 2. Do you have a date?",
-        "La revisión suele ser entre el día 5 y la semana 2. ¿Ya tienes fecha?",
+        "Your next visit is usually between day 5 and week 2. Do you have a date?",
+        "Tu próxima cita suele ser entre el día 5 y la semana 2. ¿Ya tienes fecha?",
       ),
       day(
         56,
@@ -430,8 +431,8 @@ export const GUIDES: Guide[] = [
         "walk better week camin mejor semana",
       ),
       call(
-        "Call if the ankle is numb, tingly or cold, changes color more and more, or keeps giving way.",
-        "Llama si el tobillo se te duerme, hormiguea o está frío, si cambia cada vez más de color, o si se te dobla seguido.",
+        "Call if the ankle is numb, tingles or feels cold. Call too if it changes color more and more, or keeps giving way.",
+        "Llama si el tobillo se te duerme, hormiguea o está frío. Llama también si cambia cada vez más de color, o si se te dobla seguido.",
         "numb tingl cold color blue bruis weak dorm adorm hormig frio azul morad moret dobl",
       ),
     ],
@@ -481,8 +482,8 @@ export const GUIDES: Guide[] = [
         "eat drink food diet constipat comer comida tom beb dieta estren",
       ),
       yes(
-        "Shoulder or belly pain from the gas used in surgery is common, and eases within a week.",
-        "Es común sentir dolor en el hombro o la barriga por el gas de la cirugía. Baja en una semana.",
+        "Your shoulder or belly may hurt from the gas used in surgery. That is common, and gets better within a week.",
+        "Te puede doler el hombro o la barriga por el gas de la cirugía. Es común y mejora en una semana.",
         "shoulder gas belly hombro barrig panza",
       ),
       no(
@@ -501,13 +502,13 @@ export const GUIDES: Guide[] = [
         "greas fri spic fat food gras frit pic comida chile taco",
       ),
       call(
-        "Call for a temperature above 101°F (38.3°C), or a wound that is bleeding, warm, or draining thick yellow or green fluid.",
-        "Llama si tienes más de 101 °F (38.3 °C), o si la herida sangra, está caliente o le sale líquido espeso amarillo o verde.",
+        "Call if your temperature is above 101°F (38.3°C). Call too if a wound bleeds, feels warm, or leaks thick yellow or green fluid.",
+        "Llama si tienes más de 101 °F (38.3 °C). Llama también si la herida sangra, está caliente o le sale líquido espeso amarillo o verde.",
         "fever temperat bleed red warm pus. wound fiebre calentur sangr roj calient herid",
       ),
       call(
-        "Call if your skin or eyes turn yellow, your stools turn gray, or you can't eat or drink.",
-        "Llama si la piel o los ojos se ponen amarillos, si las heces son grises, o si no puedes comer ni beber.",
+        "Call if your skin or eyes turn yellow, your poop turns gray, or you can't eat or drink.",
+        "Llama si la piel o los ojos se ponen amarillos, si tu popó es gris, o si no puedes comer ni beber.",
         "yellow eye stool gray poop vomit amarill ojo hece popo gris",
       ),
       now(
@@ -527,7 +528,7 @@ export const GUIDES: Guide[] = [
       day(
         7,
         week(1),
-        "See your provider 1 to 2 weeks after surgery. Still nothing heavy.",
+        "See your doctor 1 to 2 weeks after surgery. Still nothing heavy.",
         "Ve a tu revisión de 1 a 2 semanas después de la cirugía. Todavía nada pesado.",
       ),
       day(
@@ -547,8 +548,8 @@ export const GUIDES: Guide[] = [
     find: "csection c-section section+c caesar cesar cesarea parto birth baby+had bebe+tuve deliver",
     lines: [
       yes(
-        "Let mild soap and water run over the cut, and pat it dry with a clean towel.",
-        "Deja correr agua con jabón suave sobre la herida y sécala con toques y una toalla limpia.",
+        "Let mild soap and water run over the cut. Pat it dry with a clean towel.",
+        "Deja correr agua con jabón suave sobre la herida. Sécala con toques y una toalla limpia.",
         "shower wash clean dry wet water duch ban regad lav limpi sec agua moj",
       ),
       yes(
@@ -572,8 +573,8 @@ export const GUIDES: Guide[] = [
         "lift heavy carry pick kid carg pesad levant nino hij",
       ),
       no(
-        "No soaking in a tub or swimming until your provider says so, usually 3 weeks.",
-        "Nada de meterte en la tina ni nadar hasta que te lo permitan; suele ser a las 3 semanas.",
+        "No bathtub and no swimming until your doctor says so. It's usually 3 weeks.",
+        "Nada de tina ni de nadar hasta que tu médico te diga. Suele ser a las 3 semanas.",
         "bath tub swim pool soak tina nad alberc piscin remoj",
       ),
       no(
@@ -582,9 +583,14 @@ export const GUIDES: Guide[] = [
         "driv car. cars. manej conduc carro",
       ),
       call(
-        "Call if the cut is red, warm, draining or open, or if you have a fever above 100°F (37.8°C) that doesn't go away.",
-        "Llama si la herida está roja, caliente, supura o se abre, o si tienes fiebre de más de 100 °F (37.8 °C) que no se quita.",
+        "Call if the cut is red, warm, leaking or open. Call too if you have a fever above 100°F (37.8°C) that doesn't go away.",
+        "Llama si la herida está roja, caliente, le sale líquido o se abre. Llama también si tienes fiebre de más de 100 °F (37.8 °C) que no se quita.",
         "red warm pus. open fever cut infect roj calient abr fiebre herid infecc",
+      ),
+      call(
+        "Call right away if the bleeding is still very heavy after 4 days, or you pass big clots.",
+        "Llama de inmediato si después de 4 días sigues sangrando mucho, o si te salen coágulos grandes.",
+        "bleed blood clot heavy period pad sangr coagul regla toalla",
       ),
       call(
         "Call if one leg is swollen, red and warmer than the other, or your calf hurts.",
@@ -597,8 +603,8 @@ export const GUIDES: Guide[] = [
         "sad cry depress trist llor deprim",
       ),
       now(
-        "Call right away for a headache that won't go away, flashing lights or blurry sight, or a swollen face or hands.",
-        "Llama de inmediato por un dolor de cabeza que no se quita, luces o vista borrosa, o cara o manos hinchadas.",
+        "Call right away if you have a headache that won't go away. Also if you see flashing lights, your sight is blurry, or your face or hands swell.",
+        "Llama de inmediato si te duele la cabeza y no se quita. También si ves luces o borroso, o se te hinchan la cara o las manos.",
         "headach vision light blur face hand swell cabeza vista luces borros cara. mano hinch",
       ),
     ],
@@ -664,15 +670,15 @@ export const GUIDES: Guide[] = [
         "Nada de alcohol, y que nadie fume en tu casa.",
         "alcohol beer wine smok cigar cervez vino fum tabac",
       ),
-      no("Avoid heavy lifting.", "Evita cargar cosas pesadas.", "lift heavy exercis carg pesad ejerc"),
+      no("Don't lift heavy things.", "No cargues cosas pesadas.", "lift heavy exercis carg pesad ejerc"),
       call(
         "Call if you gain more than 2 pounds (1 kg) in a day, or 5 pounds (2 kg) in a week.",
         "Llama si subes más de 1 kg (2 libras) en un día, o 2 kg (5 libras) en una semana.",
         "weigh gain pound kilo peso pesar sube subi libra",
       ),
       call(
-        "Call if your feet, ankles or legs swell, or you are dizzy or very tired.",
-        "Llama si se te hinchan los pies, tobillos o piernas, o si tienes mareo o mucho cansancio.",
+        "Call if your feet, ankles or legs swell. Call too if you are dizzy or very tired.",
+        "Llama si se te hinchan los pies, los tobillos o las piernas. Llama también si te mareas o te cansas mucho.",
         "swell feet ankle leg dizz tired shoe hinch pie. pies. tobill piern mare cans zapat",
       ),
       now(
@@ -736,18 +742,18 @@ export const GUIDES: Guide[] = [
         "smok cigar vap coat fum tabac abrig",
       ),
       call(
-        "Call if your child loses their appetite, is irritable or has trouble sleeping.",
-        "Llama si tu hijo pierde el apetito, está irritable o le cuesta dormir.",
+        "Call if your child doesn't want to eat, is cranky or has trouble sleeping.",
+        "Llama si tu hijo no quiere comer, está de mal humor o le cuesta dormir.",
         "eat sleep irrit appetit comer comida dorm apetit",
       ),
       now(
-        "Get help now if breathing is hard or fast, the chest pulls in with each breath, or they grunt or hunch over.",
-        "Busca ayuda ya si le cuesta respirar o respira rápido, si se le hunde el pecho, o si gruñe o se encorva.",
+        "Get help now if breathing is hard or fast, or the chest pulls in with each breath. Also if they grunt or hunch over.",
+        "Busca ayuda ya si le cuesta respirar, respira rápido o se le hunde el pecho. También si gruñe o se encorva para respirar.",
         "breath chest rib fast grunt respir pecho costill rapid hund",
       ),
       now(
-        "Get help now if lips, nails or skin look blue or gray, or if the child is limp or extremely tired.",
-        "Busca ayuda ya si los labios, uñas o piel se ven azules o grises, o si está flácido o agotado.",
+        "Get help now if lips, nails or skin look blue or gray. Also if the child is limp or extremely tired.",
+        "Busca ayuda ya si los labios, las uñas o la piel se ven azules o grises. También si está sin fuerza, como de trapo, o agotado.",
         "blue lip nail gray limp tired azul labio gris flac cans",
       ),
     ],
@@ -755,7 +761,7 @@ export const GUIDES: Guide[] = [
       day(
         0,
         TONIGHT,
-        "Keep the provider's number where you can see it.",
+        "Keep the doctor's number where you can see it.",
         "Ten a la vista el teléfono de su médico.",
       ),
       day(
@@ -767,8 +773,8 @@ export const GUIDES: Guide[] = [
       day(
         7,
         week(1),
-        "Sleep and appetite should be back to normal.",
-        "El sueño y el apetito ya deberían ser normales.",
+        "Your child should be sleeping and eating like before.",
+        "Tu hijo ya debería dormir y comer como antes.",
       ),
     ],
     flags: {},
@@ -796,8 +802,8 @@ export const GUIDES: Guide[] = [
         "wait again still minut esper otra sigue",
       ),
       yes(
-        "Always carry fast sugar, and wear a medical alert bracelet.",
-        "Lleva siempre azúcar rápida y usa una pulsera de alerta médica.",
+        "Always carry fast sugar with you. Wear a medical alert bracelet.",
+        "Lleva siempre contigo azúcar rápida. Usa una pulsera de alerta médica.",
         "carry bag travel exercis bracelet llev bols viaj ejerc pulser",
       ),
       no(
@@ -832,13 +838,13 @@ export const GUIDES: Guide[] = [
       day(
         1,
         EVERY,
-        "Eat on time. Check your sugar when your provider told you to.",
+        "Eat on time. Check your sugar when your doctor told you to.",
         "Come a tus horas. Mídete cuando te indicó tu médico.",
       ),
       day(
         7,
         week(1),
-        "Low more than once? Tell your provider before you change anything.",
+        "Low more than once? Tell your doctor before you change anything.",
         "¿Se te bajó más de una vez? Díselo a tu médico antes de cambiar nada.",
       ),
     ],
@@ -857,13 +863,13 @@ export const GUIDES: Guide[] = [
         "breath lung exercis respir pulmon ejerc hond",
       ),
       yes(
-        "Drink at least 6 to 10 cups a day, if your provider says it's okay.",
+        "Drink at least 6 to 10 cups a day, if your doctor says it's okay.",
         "Toma al menos de 6 a 10 tazas de líquido al día, si tu médico lo permite.",
         "drink water juice tea. tom beb agua jugo liquid",
       ),
       yes(
-        "Finish all of your prescription, even when you feel better.",
-        "Termina todo tu tratamiento recetado, aunque ya te sientas mejor.",
+        "Keep taking the medicine you were prescribed until it's finished, even when you feel better.",
+        "Sigue tomando la medicina que te recetaron hasta terminarla, aunque ya te sientas mejor.",
         "finish stop better prescri termin dej mejor recet tratam",
       ),
       yes(
@@ -872,7 +878,7 @@ export const GUIDES: Guide[] = [
         "rest sleep nap tired work descans dorm siesta cans trabaj",
       ),
       no(
-        "No cough or cold medicine unless your provider says so. Coughing clears your lungs.",
+        "No cough or cold medicine unless your doctor says so. Coughing clears your lungs.",
         "Nada de medicina para la tos o el resfriado sin permiso de tu médico. Toser limpia los pulmones.",
         "cough syrup cold mucus phlegm tos. toser jarabe gripa flema resfri",
       ),
@@ -882,13 +888,13 @@ export const GUIDES: Guide[] = [
         "smok cigar alcohol beer fum cervez",
       ),
       now(
-        "Call your provider or 911 if breathing gets harder, faster or shallow.",
-        "Llama a tu médico o al 911 si respirar se vuelve más difícil, más rápido o corto.",
+        "Call your doctor or 911 if breathing gets harder or faster, or you can't take a deep breath.",
+        "Llama a tu médico o al 911 si te cuesta más respirar, respiras más rápido o no puedes respirar hondo.",
         "breath air fast respir aire rapid",
       ),
       now(
-        "Call your provider or 911 if you feel confused or sleepy, the fever comes back, you cough up blood, or your fingertips look blue.",
-        "Llama a tu médico o al 911 si hay confusión o mucho sueño, vuelve la fiebre, toses sangre o las puntas de los dedos se ven azules.",
+        "Call your doctor or 911 if you feel confused or sleepy, or you cough up blood. Also if the fever comes back, or your fingertips look blue.",
+        "Llama a tu médico o al 911 si te sientes confundido, tienes mucho sueño o toses sangre. También si vuelve la fiebre o las puntas de los dedos se ven azules.",
         "confus sleepy fever blood blue finger confund sueno fiebre sangr azul dedo",
       ),
     ],
@@ -902,8 +908,8 @@ export const GUIDES: Guide[] = [
       day(
         7,
         week(1),
-        "The cough eases over 7 to 14 days. Keep taking your prescription until it's finished.",
-        "La tos baja entre los 7 y 14 días. Sigue tu receta hasta terminarla.",
+        "The cough gets better over 7 to 14 days. Keep taking the medicine you were prescribed until it's finished.",
+        "La tos mejora entre los 7 y 14 días. Sigue tomando la medicina que te recetaron hasta terminarla.",
       ),
       day(
         14,
@@ -927,7 +933,7 @@ export const GUIDES: Guide[] = [
         "drink water thirst tom beb agua sed liquid",
       ),
       yes(
-        "Drink at least one cup every time you have loose stool.",
+        "Drink at least one cup every time you have loose poop.",
         "Toma al menos una taza cada vez que vayas al baño con diarrea.",
         "drink bathroom tom beb bano",
       ),
@@ -952,8 +958,8 @@ export const GUIDES: Guide[] = [
         "milk dairy chees lech lacte queso",
       ),
       call(
-        "Call if there is blood or mucus in your stool.",
-        "Llama si hay sangre o moco en las heces.",
+        "Call if there is blood or mucus in your poop.",
+        "Llama si hay sangre o moco en tu popó.",
         "blood mucus sangr moco",
       ),
       call(

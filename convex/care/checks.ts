@@ -117,11 +117,11 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "burn.call",
       CALL,
       [
-        "Call the clinic right away if it hurts more, swells, leaks pus, or if a red streak comes from the burn. Fever counts too.",
-        "Llama a la clínica de inmediato si duele más, se hincha, le sale pus o si sale una línea roja de la quemadura. La fiebre también cuenta.",
+        "Call the clinic right away if it hurts more, swells or leaks pus. Also if a red line comes from the burn, or you have a fever.",
+        "Llama a la clínica de inmediato si duele más, se hincha o le sale pus. También si sale una línea roja de la quemadura o tienes fiebre.",
       ],
       [
-        "Don't wait for it to pass. Pus, fever or a red streak all mean the same thing: call now.",
+        "Don't wait for it to pass. Pus, fever or a red line all mean the same thing: call now.",
         "No esperes a que se pase. Pus, fiebre o una línea roja significan lo mismo: llama ahora.",
       ],
       ask(
@@ -152,7 +152,7 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
           ["Nothing, burns are red", "Nada, las quemaduras son rojas"],
         ],
         [
-          "A red streak from a burn can be an infection. Call right away.",
+          "A red line from a burn can be an infection. Call right away.",
           "Una línea roja que sale de la quemadura puede ser infección. Llama de inmediato.",
         ],
       ),
@@ -207,11 +207,11 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "head.again",
       ["No second knock", "Sin otro golpe"],
       [
-        "While you have symptoms, no sports and no heavy work. Another knock now is dangerous. No alcohol until you've fully recovered.",
-        "Mientras tengas síntomas, nada de deportes ni trabajo pesado. Otro golpe ahora es peligroso. Nada de alcohol hasta recuperarte por completo.",
+        "While you have symptoms, no sports and no heavy work. Another knock now is dangerous. No alcohol until you're fully well.",
+        "Mientras tengas síntomas, nada de deportes ni trabajo pesado. Otro golpe ahora es peligroso. Nada de alcohol hasta estar bien del todo.",
       ],
       [
-        "Your brain is healing. A game or a drink can set you back. Your provider tells you when you can return.",
+        "Your brain is healing. A game or a drink can set you back. Your doctor tells you when you can return.",
         "Tu cerebro está sanando. Un partido o un trago te pueden atrasar. Tu médico te dice cuándo puedes volver.",
       ],
       ask(
@@ -226,8 +226,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
           ["Play only one half", "Juego solo un tiempo"],
         ],
         [
-          "Another knock before you recover is a serious danger.",
-          "Otro golpe antes de recuperarte es un peligro serio.",
+          "Another knock before you are well is very dangerous.",
+          "Otro golpe antes de estar bien es muy peligroso.",
         ],
       ),
       ask(
@@ -241,15 +241,15 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
           ["Just one is fine", "Una no pasa nada"],
           ["Drink it slowly", "Me la tomo despacio"],
         ],
-        ["No alcohol until you've fully recovered.", "Nada de alcohol hasta que te recuperes por completo."],
+        ["No alcohol until you're fully well.", "Nada de alcohol hasta que estés bien del todo."],
       ),
     ),
     part(
       "head.call",
       ["Get help fast", "Pedir ayuda rápido"],
       [
-        "Get help right away if you vomit more than three times, your headache keeps getting worse, or you're hard to wake.",
-        "Pide ayuda de inmediato si vomitas más de tres veces, si el dolor de cabeza empeora o si cuesta despertarte.",
+        "Get help right away if you vomit more than three times. Also if your headache keeps getting worse, or you're hard to wake.",
+        "Pide ayuda de inmediato si vomitas más de tres veces. También si el dolor de cabeza empeora o cuesta despertarte.",
       ],
       [
         "Worse is the word to remember. Worse headache, more sleep, more vomiting: call now, even at night.",
@@ -332,11 +332,11 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "cast.up",
       ["Up, and no rings", "En alto y sin anillos"],
       [
-        "When you rest, keep the limb raised above your heart, on pillows. Take off rings on that side: your fingers can swell.",
+        "When you rest, put the arm or leg on pillows, higher than your heart. Take off rings on that side: your fingers can swell.",
         "Cuando descanses, pon el brazo o la pierna más arriba del corazón, sobre almohadas. Quítate los anillos de ese lado: los dedos se hinchan.",
       ],
       [
-        "Swelling runs downhill. Raise the limb so it goes down, and leave rings off until you're told it's okay.",
+        "Swelling runs down, like water. Keep the arm or leg up, and leave rings off until you're told it's okay.",
         "La hinchazón baja como el agua. Sube el brazo o la pierna, y no uses anillos hasta que te digan que sí.",
       ],
       ask(
@@ -376,8 +376,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "cast.call",
       CALL,
       [
-        "Go to the emergency room if your fingers or toes go numb, look blue or pale, or are hard to move.",
-        "Ve a urgencias si los dedos se te duermen, se ven azules o pálidos, o si cuesta moverlos.",
+        "Go to the emergency room if your fingers or toes go numb. Also if they look blue or pale, or are hard to move.",
+        "Ve a urgencias si los dedos se te duermen. También si se ven azules o pálidos, o si cuesta moverlos.",
       ],
       [
         "Your fingers tell you if blood is getting through. Numb, blue or stuck means get help now. A cast that's too tight means call.",
@@ -504,8 +504,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "ankle.call",
       CALL,
       [
-        "Call the clinic if you can't walk, if the foot is numb or cold, or if it isn't better after 5 to 7 days.",
-        "Llama a la clínica si no puedes caminar, si el pie está dormido o frío, o si no mejora después de 5 a 7 días.",
+        "Call the clinic if you can't walk, or the foot is numb or cold. Also if it isn't better after 5 to 7 days.",
+        "Llama a la clínica si no puedes caminar, o si el pie está dormido o frío. También si no mejora después de 5 a 7 días.",
       ],
       [
         "Numb, cold or changing color isn't part of a normal sprain. Call today. Don't test it for another week.",
@@ -623,8 +623,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "surgery.call",
       CALL,
       [
-        "Call right away if your skin or eyes turn yellow, if you have a fever above 101°F, or if thick yellow fluid leaks from a cut.",
-        "Llama de inmediato si la piel o los ojos se ponen amarillos, si tienes más de 38.3 °C de fiebre o si sale líquido amarillo y espeso de una herida.",
+        "Call right away if your skin or eyes turn yellow. Also if you have a fever above 101°F, or thick yellow fluid leaks from a cut.",
+        "Llama de inmediato si la piel o los ojos se ponen amarillos. También si tienes más de 38.3 °C de fiebre o sale líquido amarillo y espeso de una herida.",
       ],
       [
         "Yellow is the color to watch: yellow eyes, yellow skin, yellow fluid. Any of them means call now. So does fever.",
@@ -649,7 +649,7 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       ask(
         [
           "You have a fever of 102 and one cut is leaking. What do you do, and when?",
-          "Tienes 39 de fiebre y una herida supura. ¿Qué haces, y cuándo?",
+          "Tienes 39 de fiebre y a una herida le sale líquido. ¿Qué haces, y cuándo?",
         ],
         0,
         ["Call right away", "Llamo de inmediato"],
@@ -659,7 +659,7 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
         ],
         [
           "Fever and a leaking cut can mean infection. Call right away.",
-          "Fiebre y una herida que supura pueden ser infección. Llama de inmediato.",
+          "Si hay fiebre y le sale líquido a una herida, puede ser infección. Llama de inmediato.",
         ],
       ),
     ),
@@ -748,8 +748,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "csection.call",
       CALL,
       [
-        "Call right away for a headache that won't go away, flashing lights, or one leg that is swollen, red and warm.",
-        "Llama de inmediato por un dolor de cabeza que no se quita, luces que destellan, o una pierna hinchada, roja y caliente.",
+        "Call right away if you have a headache that won't go away. Also if you see flashing lights, or one leg is swollen, red and warm.",
+        "Llama de inmediato si te duele la cabeza y no se quita. También si ves luces, o si una pierna está hinchada, roja y caliente.",
       ],
       [
         "Being tired is expected. Seeing lights, a headache that stays, or one swollen leg isn't. Those can't wait for your checkup.",
@@ -876,8 +876,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "heart.call",
       CALL,
       [
-        "Call if your feet or ankles swell, or if you need more pillows to breathe at night. Don't wait for your appointment.",
-        "Llama si se te hinchan los pies o los tobillos, o si necesitas más almohadas para respirar de noche. No esperes a tu cita.",
+        "Call if your feet or ankles swell. Call too if you need more pillows to breathe at night. Don't wait for your appointment.",
+        "Llama si se te hinchan los pies o los tobillos. Llama también si necesitas más almohadas para respirar de noche. No esperes a tu cita.",
       ],
       [
         "Swollen feet or short breath can mean fluid is building up. Either one is enough to call. You don't need both.",
@@ -985,8 +985,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
           ["Drinking water and sleeping", "Tomar agua y dormir"],
         ],
         [
-          "Pets, dust, mold, smoke, smells, grass and cold air are common triggers.",
-          "Mascotas, polvo, moho, humo, olores, pasto y aire frío suelen provocarlo.",
+          "Pets, dust, mold, smoke, smells, grass and cold air often make it worse.",
+          "Mascotas, polvo, moho, humo, olores, pasto y aire frío suelen empeorarlo.",
         ],
       ),
       ask(
@@ -1007,8 +1007,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "asthma.call",
       ["Get help fast", "Pedir ayuda rápido"],
       [
-        "Get help right away if the chest pulls in with each breath, or if lips or nails look blue.",
-        "Pide ayuda de inmediato si se le hunde el pecho al respirar, o si los labios o las uñas se ven azules.",
+        "Get help right away if the chest pulls in with each breath. Also if lips or nails look blue.",
+        "Pide ayuda de inmediato si se le hunde el pecho al respirar. También si los labios o las uñas se ven azules.",
       ],
       [
         "Look at the chest and the lips. Ribs showing with each breath, or a blue color, means help now, not after a nap.",
@@ -1181,8 +1181,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "pneumonia.lungs",
       ["Open your lungs", "Abrir los pulmones"],
       [
-        "Coughing clears your lungs, so don't take cough medicine unless your provider says so.",
-        "Toser limpia tus pulmones, así que no tomes medicina para la tos sin permiso de tu médico.",
+        "Coughing clears your lungs. Don't take cough medicine unless your doctor says so.",
+        "Toser limpia tus pulmones. No tomes medicina para la tos sin permiso de tu médico.",
       ],
       [
         "Help your lungs open: every hour, two or three times, take a couple of deep breaths.",
@@ -1225,8 +1225,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "pneumonia.finish",
       ["Finish your prescription", "Terminar tu receta"],
       [
-        "Take all of your prescription, to the last day, even if you already feel better.",
-        "Toma toda tu receta, hasta el último día, aunque ya te sientas mejor.",
+        "Keep taking the medicine you were prescribed until the last day, even if you already feel better.",
+        "Sigue tomando la medicina que te recetaron hasta el último día, aunque ya te sientas mejor.",
       ],
       [
         "Feeling better isn't finished. Don't miss any, not even on a trip. Take it with you.",
@@ -1244,8 +1244,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
           ["Save the rest for next time", "Guardo las demás para otra vez"],
         ],
         [
-          "Take your whole prescription, even when you feel better.",
-          "Toma toda tu receta, aunque ya te sientas mejor.",
+          "Keep taking the medicine until it's finished, even when you feel better.",
+          "Sigue con la medicina hasta terminarla, aunque ya te sientas mejor.",
         ],
       ),
       ask(
@@ -1266,12 +1266,12 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "pneumonia.call",
       ["Get help fast", "Pedir ayuda rápido"],
       [
-        "Call your provider or 911 if breathing gets harder or faster, or if your fever comes back.",
-        "Llama a tu médico o al 911 si respirar se vuelve más difícil o más rápido, o si vuelve la fiebre.",
+        "Call your doctor or 911 if breathing gets harder or faster. Also if your fever comes back.",
+        "Llama a tu médico o al 911 si te cuesta más respirar o respiras más rápido. También si vuelve la fiebre.",
       ],
       [
-        "Breathing should get easier, not harder. Harder breathing, confusion or blue fingertips mean call now.",
-        "Respirar debe ser cada vez más fácil. Si cuesta más, hay confusión o los dedos están azules, llama ahora.",
+        "Breathing should get easier, not harder. If it's harder, you feel confused, or your fingertips are blue, call now.",
+        "Respirar debe ser cada vez más fácil. Si cuesta más, te sientes confundido o tienes los dedos azules, llama ahora.",
       ],
       ask(
         [
@@ -1394,8 +1394,8 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
       "stomach.call",
       CALL,
       [
-        "Call the clinic if you see blood, if a fever won't go away, or if you're not better in 5 days. For a child, 2 days.",
-        "Llama a la clínica si ves sangre, si la fiebre no se quita o si no mejoras en 5 días. En un niño, 2 días.",
+        "Call the clinic if you see blood, or a fever won't go away. Also if you're not better in 5 days. For a child, 2 days.",
+        "Llama a la clínica si ves sangre o la fiebre no se quita. También si no mejoras en 5 días. En un niño, 2 días.",
       ],
       [
         "Blood is a reason to call, not to wait. And for a child the limit is shorter: two days, not five.",
@@ -1412,7 +1412,7 @@ const CARE: Record<string, [Topic, Topic, Topic]> = {
           ["Wait five days", "Espero cinco días"],
           ["Drink more water and see", "Tomo más agua y veo"],
         ],
-        ["Blood in your stool is a reason to call.", "La sangre en las heces es motivo para llamar."],
+        ["Blood in your poop is a reason to call.", "Si hay sangre en tu popó, llama."],
       ),
       ask(
         [

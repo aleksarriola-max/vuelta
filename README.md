@@ -183,7 +183,7 @@ For a real deployment, create a Convex project, then `npx convex dev` and `npm r
 
 ## Limits
 
-- One case: stitches at home. Two languages. Invented patients. Educational demo, not medical advice.
+- Twelve reasons for going home. Two languages. Invented patients. Educational demo, not medical advice.
 - No clinician has reviewed the wording. The sheet is ours, written from [MedlinePlus](https://medlineplus.gov/ency/patientinstructions/000498.htm) and [University of Michigan Health](https://uofmhealth.org/health-library/sid232375).
 - [AssemblyAI](https://www.assemblyai.com) is wired in as Alma's ear and voice (`convex/voice/speech.ts`): it sets room noise aside and follows English and Spanish in one sentence. Until its key is set, the browser does both jobs.
 - Without it, speech becomes text in the browser. Chrome may send the voice to its own service unless the device can do it alone; Vuelta never receives audio. Firefox users type.

@@ -52,10 +52,10 @@ export const FOLLOW_UPS: Record<string, Text> = {
     es: "¿Y qué harías con el agua que le cayó?",
   },
   gently: {
-    en: "Good start. How would you do that, exactly?",
-    es: "Vas bien. ¿Cómo lo harías, exactamente?",
+    en: "Good start. How would you do that?",
+    es: "Vas bien. ¿Cómo lo harías?",
   },
-  "may be infected": { en: "What do you think that could mean?", es: "¿Qué crees que podría significar?" },
+  "may be infected": { en: "What do you think it means?", es: "¿Qué crees que significa?" },
   "one warning sign": { en: "What would you see or feel?", es: "¿Qué verías o qué sentirías?" },
   "a second warning sign": {
     en: "That's one. What else would worry you?",
@@ -82,39 +82,39 @@ export const LINES = {
     es: "Esto fue lo que oí. ¿Es lo que querías decir?",
   },
   which: {
-    en: "I heard two different things, and the difference matters. Which one did you say?",
-    es: "Oí dos cosas distintas, y la diferencia importa. ¿Cuál dijiste?",
+    en: "I heard two different things. Which one did you say?",
+    es: "Oí dos cosas distintas. ¿Cuál dijiste?",
   },
   again: {
-    en: "I didn't catch that, and that's on me. Could you say it again?",
-    es: "No te oí bien, y es cosa mía. ¿Me lo repites?",
+    en: "Sorry, I didn't hear you well. Can you say it again?",
+    es: "Perdón, no te oí bien. ¿Me lo repites?",
   },
   slower: {
-    en: "Sorry, I still didn't catch it. Try just one short idea, a little slower.",
-    es: "Perdón, sigo sin oírte bien. Dime solo una idea corta, un poco más despacio.",
+    en: "Sorry, I still can't hear you well. Say just one short idea, slowly.",
+    es: "Perdón, sigo sin oírte bien. Dime solo una idea corta, despacio.",
   },
   quiet: {
     en: "I can't hear anything. Move closer to the microphone, or type your answer.",
     es: "No oigo nada. Acércate al micrófono o escribe tu respuesta.",
   },
   otherWay: {
-    en: "Let's do this another way. Choose the answer closest to what you'd do.",
-    es: "Hagámoslo de otra forma. Elige la respuesta más parecida a lo que harías.",
+    en: "Let's try another way. Pick the answer closest to what you would do.",
+    es: "Vamos a hacerlo de otra forma. Elige la respuesta más parecida a lo que harías.",
   },
   unsure: {
     en: "Thank you for telling me. Let me explain that part another way.",
     es: "Gracias por decírmelo. Te explico esa parte de otra forma.",
   },
   urgent: {
-    en: "If this is happening to you right now, stop here and call your local emergency number.",
-    es: "Si esto te está pasando ahora mismo, deja esto y llama al número de emergencias de tu zona.",
+    en: "Is this happening to you right now? Stop here. Call your local emergency number.",
+    es: "¿Esto te está pasando ahora mismo? Deja esto. Llama al número de emergencias de tu zona.",
   },
   distress: {
     en: "I'm really glad you said that. This is more important than the questions. Please call your local emergency number or tell someone near you now. In the US you can call or text 988.",
     es: "Me alegra mucho que lo hayas dicho. Esto importa más que las preguntas. Llama ahora al número de emergencias de tu zona o díselo a alguien que esté cerca. En Estados Unidos puedes llamar o escribir al 988.",
   },
   notOnSheet: {
-    en: "That isn't on your sheet, so I won't guess. I've written your question down for your nurse.",
+    en: "That isn't on your sheet, and I won't guess. I wrote your question down for your nurse.",
     es: "Eso no está en tu hoja, así que no voy a adivinar. Anoté tu pregunta para tu enfermera.",
   },
   onSheet: { en: "Your sheet says:", es: "Tu hoja dice:" },

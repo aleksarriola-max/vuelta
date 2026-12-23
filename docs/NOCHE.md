@@ -18,7 +18,7 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 | # | Hora (NY) | Qué | Listo cuando | Estado |
 |---|---|---|---|---|
 | 0 | 23:00 | Video nuevo con el muñeco, un caso completo y el turno de la noche | Se ve en `/film.html` | Hecho |
-| 1 | 00:15 | Lenguaje: cada frase que ve o escucha un paciente, en los dos idiomas | Medido con índice de lectura, antes y después | |
+| 1 | 00:15 | Lenguaje: cada frase que ve o escucha un paciente, en los dos idiomas | Medido con índice de lectura, antes y después | Hecho |
 | 2 | 01:45 | Investigación: qué dice la evidencia, quién más hace esto, qué entregaron hoy los rivales | Cifras con fuente en el README; ideas ordenadas por valor | |
 | 3 | 03:15 | Auditoría como jurado cansado: cada página, teléfono y compu, sin instrucciones | Lista de fallas y sus arreglos | |
 | 4 | 04:45 | Auditoría técnica: abuso, límites, sin conexión, lentitud, accesibilidad | Hallazgos arreglados, con prueba | |
@@ -34,4 +34,21 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 - Aleks aprobó las cuatro frases nuevas de Alma.
 - En el sitio real, un navegador que ya había visto el video seguía mostrando el viejo hasta por 4 horas. El enlace ahora lleva versión (`?v=2`); hay que subirla cada vez que cambie el video.
 
+### Ronda 1, 00:15
+- Las frases ya eran fáciles en promedio. Lo difícil eran las listas largas de "cuándo llamar" y palabras como "limb", "stools", "supura" o "flácido". Eso fue lo que cambió. Números en `eval/READING.md`.
+- Una prueba nueva detiene la publicación si una frase para pacientes se vuelve difícil.
+- Al partir una frase, la respuesta de un examen quedó a la vista en la página de cuidado. Una prueba lo detectó y se corrigió.
+- Hueco médico encontrado: el plan de cesárea no decía cuándo el sangrado es demasiado. Ahora sí, tomado de su página de MedlinePlus.
+- La página "Pruebas" y el README decían que solo había un caso. Son doce. Corregido.
+- Comparé con MedlinePlus ocho de los doce planes. En los otros cuatro (tobillo, corazón, azúcar y estómago) solo se partieron frases o se cambiaron palabras.
+
 ## Para que Aleks revise
+
+Lista completa, antes y después: [`docs/FRASES.md`](FRASES.md). Estas son las que más importan:
+
+1. **Nueva, cesárea:** "Llama de inmediato si después de 4 días sigues sangrando mucho, o si te salen coágulos grandes."
+2. **Quemadura:** la lista de lugares del cuerpo ahora incluye las nalgas.
+3. **Neumonía:** "Toma toda tu receta" podía entenderse como tomarla toda de una vez. Ahora: "Sigue tomando la medicina que te recetaron hasta terminarla."
+4. **Neumonía:** "respirar corto" ahora es "no puedes respirar hondo".
+5. **Alma, cuando no oye:** "Perdón, no te oí bien. ¿Me lo repites?"
+
