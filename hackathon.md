@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, elevenlabs-voice-clone, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-23T00:23:04Z
+- **Last updated:** 2026-12-23T00:58:04Z
 
 ## Partner evidence
 
@@ -114,3 +114,10 @@ and, beside each part, what they said when they got it right. A part that needs 
 says so. The quiz's right answers had reached the browser bundle with the new first
 screen; they're out again, and a test builds the site to keep them out
 (`src/HomeSheet.tsx`, `convex/patient.ts`, `tests/bundle.test.ts`).
+
+### 2026-12-22 - fb03d83
+The first screen is now the scene instead of a page with a picture on it. Alma stands in
+front of a felt moon and asks; the visitor answers right there. A wrong answer opens the
+cut, a right one sews it and the lights come on down the street. The street is modeled
+and rendered by code in Blender. Added a cover made to be read at gallery size
+(`blender/stage.py`, `src/Stage.tsx`, `docs/cover.png`).
