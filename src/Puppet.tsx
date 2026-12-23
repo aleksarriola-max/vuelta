@@ -50,13 +50,14 @@ export function Face({
     return () => clearInterval(id);
   }, [text, mood, still]);
   const letter = still ? undefined : text[Math.floor(at * 13)];
-  const frame =
+  const n =
     letter === undefined && mood !== "warm"
-      ? frameStyle("nurse", MOOD_AT[mood] + (still ? 0 : Math.floor(at * SWAY[mood]) % 4), 10, 8)
-      : puppet(letter && /\p{L}/u.test(letter) ? shape(letter) : "rest", still ? 0 : pose(at));
+      ? MOOD_AT[mood] + (still ? 0 : Math.floor(at * SWAY[mood]) % 4)
+      : MOUTHS.indexOf(letter && /\p{L}/u.test(letter) ? shape(letter) : "rest") * 12 +
+        (still ? 0 : pose(at));
   return (
     <span className={big ? "face big" : "face"} aria-hidden="true">
-      <i style={frame} />
+      <i style={frameStyle(big ? "nurse" : "face", n, 10, 8)} />
     </span>
   );
 }

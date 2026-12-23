@@ -8,7 +8,7 @@ out = os.path.join(os.path.dirname(__file__), "..", "public", "felt")
 os.makedirs(out, exist_ok=True)
 
 
-def sheet(name, cols, size, quality, crop=None):
+def sheet(name, cols, size, quality, crop=None, to=None):
     files = sorted(glob.glob(f"{src}/{name}/{name}_*.png"))
     if not files:
         return print("missing", name)
@@ -18,12 +18,16 @@ def sheet(name, cols, size, quality, crop=None):
     for i, f in enumerate(files):
         fr = Image.open(f)
         im.paste(fr.crop(crop).resize(size, Image.LANCZOS) if crop else fr.resize(size, Image.LANCZOS), (i % cols * size[0], i // cols * size[1]))
-    p = f"{out}/{name}.webp"
+    p = f"{out}/{to or name}.webp"
     im.save(p, quality=quality, method=6, alpha_quality=80)
-    print(name, len(files), im.size, os.path.getsize(p) // 1024, "KB")
+    small = p.replace(".webp", ".avif")
+    im.save(small, quality=quality - 22, speed=4)
+    print(to or name, len(files), im.size, os.path.getsize(p) // 1024, "KB webp", os.path.getsize(small) // 1024, "KB avif")
 
 
 sheet("suture", 4, (840, 182), 62)
+sheet("suture", 4, (640, 139), 56, to="suture-small")  # phones
+sheet("nurse", 10, (160, 160), 72, crop=(113, 4, 415, 306), to="face")  # beside what she says
 sheet("nurse", 10, (440, 440), 74)
 if os.path.exists(f"{src}/alma/alma.png"):
     Image.open(f"{src}/alma/alma.png").save(f"{out}/alma.png", optimize=True)

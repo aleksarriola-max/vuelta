@@ -1180,10 +1180,7 @@ code {
 }
 .face i {
   position: absolute;
-  width: 124px;
-  aspect-ratio: 1;
-  left: -27px;
-  top: -1px;
+  inset: 0;
 }
 .face.big {
   width: min(100%, 520px);
@@ -2149,4 +2146,57 @@ main {
 .speaking small {
   color: var(--mint);
   font-size: 0.95rem;
+}
+
+/* On a phone the round itself is the first thing to see. */
+@media (max-width: 999px) {
+  .hero {
+    padding-top: 0.8rem;
+  }
+  .hero-copy {
+    display: flex;
+    flex-direction: column;
+    max-width: 44rem;
+  }
+  .hero-copy > div {
+    display: contents;
+  }
+  .hero-copy .try {
+    order: 1;
+    margin-top: 1.1rem;
+  }
+  .hero-copy .cta {
+    order: 2;
+  }
+  .hero-copy .lead {
+    order: 3;
+  }
+}
+@media (max-width: 480px) {
+  .top {
+    gap: 0 1rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.2rem;
+  }
+  .top nav {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: 0;
+    font-size: 0.95rem;
+  }
+  .hero h1 {
+    font-size: 2.3rem;
+  }
+  .try .says {
+    gap: 0.5rem;
+  }
+  .try .face {
+    width: 60px;
+    height: 60px;
+  }
+  .try .nurse-says {
+    padding: 0.7rem 0.8rem;
+    font-size: 1.05rem;
+    line-height: 1.35;
+  }
 }
