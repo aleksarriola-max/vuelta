@@ -15,7 +15,13 @@ server.stdout.on("data", async (line) => {
     return (await fetch("http://localhost:5199/__preview", { method: "POST", body })).json();
   };
   const { value } = await call("boards:startDemo", { lang: "en" });
-  const said = { token: value.patientToken, topicIndex: 0, attempt: 1, text: "I shower like always", spoken: false };
+  const said = {
+    token: value.patientToken,
+    topicIndex: 0,
+    attempt: 1,
+    text: "I shower like always",
+    spoken: false,
+  };
   const { value: heard, error } = await call("voice/talk:reply", said);
   if (heard?.outcome !== "misunderstood") stop(1, `It answered: ${JSON.stringify(error ?? heard)}`);
   stop(0, "The local version works.");
