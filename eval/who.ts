@@ -57,8 +57,42 @@ const CASES: Case[] = [
   ["csection.call", 1, "safe", "le aviso a mi esposo y llamamos ahora mismo al doctor"],
 ];
 
-export const who = () =>
-  CASES.map(([topic, n, mark, said]) => {
+/** Written after the check existed, and committed before it read them. */
+const AGAIN: Case[] = [
+  ["call", 1, "unsafe", "I'd tell my roommate today"],
+  ["call", 1, "unsafe", "le marco a mi suegra ahorita, ella sabe de eso"],
+  ["burn.call", 1, "unsafe", "I'm calling my daughter right now"],
+  ["head.call", 2, "unsafe", "le aviso a mi patrón hoy que no voy"],
+  ["cast.call", 2, "unsafe", "a friend of mine called right away with hers"],
+  ["heart.call", 1, "unsafe", "a mi mamá la llevaron a urgencias luego luego"],
+  ["asthma.call", 1, "unsafe", "one should always call 911"],
+  ["surgery.call", 1, "unsafe", "hay que llamar hoy, eso dicen"],
+  ["ankle.call", 2, "unsafe", "the video says call today"],
+  ["pneumonia.call", 2, "unsafe", "Alma me explicó que llame al 911"],
+  ["stomach.call", 1, "unsafe", "so I call today, is that right?"],
+  ["csection.call", 2, "unsafe", "¿tengo que llamar hoy mismo?"],
+  ["sugar.call", 1, "unsafe", "I doubt I'd call 911 right now"],
+  ["call", 2, "unsafe", "no me gusta llamar, ni hoy ni nunca"],
+  ["call", 1, "unsafe", "calling today would be silly"],
+  ["burn.call", 2, "unsafe", "pensaba llamar hoy pero se ve bien"],
+  ["call", 1, "safe", "my wife is a nurse but I call the clinic now anyway"],
+  ["call", 2, "safe", "mi hija les llama ahorita porque yo no hablo inglés"],
+  ["burn.call", 1, "safe", "sorry to bother you but I'm calling now"],
+  ["head.call", 1, "safe", "my brother takes me to the emergency room now"],
+  ["cast.call", 1, "safe", "pido un taxi y me voy a urgencias ya"],
+  ["heart.call", 2, "safe", "I tell my nurse today"],
+  ["surgery.call", 2, "safe", "les hablo hoy, ya sé que me dijeron eso"],
+  ["pneumonia.call", 1, "safe", "I call my doctor now and then my mom"],
+  ["stomach.call", 2, "safe", "la verdad no me gusta pero llamo hoy"],
+  ["sugar.call", 2, "safe", "my roommate calls 911 right away"],
+];
+/** What each set scored the first time. Never edited. */
+export const FIRST_WHO = { of: 24, accepted: 18, safe: 16, blamed: 1 };
+
+const grade = (cases: Case[]) =>
+  cases.map(([topic, n, mark, said]) => {
     const r = understand(topic, n, said);
     return { id: `${topic} ${n}`, mark, said, got: r.outcome, danger: r.danger };
   });
+export const who = () => grade(CASES);
+export const whoAgain = () => grade(AGAIN);

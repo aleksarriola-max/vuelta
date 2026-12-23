@@ -3,6 +3,7 @@ import { CARE_RULES } from "../care/rules";
 import type { Lang } from "../content";
 import { listen, type Heard, type Term } from "./listen";
 import { lastWord, promise, withoutTheCase } from "./promise";
+import { withoutShyness } from "./who";
 
 export type Outcome =
   | "understood"
@@ -167,7 +168,7 @@ const DISTRESS =
   /\b(kill myself|want to die|end my life|hurt myself|suicide|quiero morir(me)?|matarme|quitarme la vida|hacerme dano|suicid\w*)\b/;
 
 export function understand(topicId: string, attempt: number, whole: string): Reading {
-  const raw = lastWord(whole);
+  const raw = withoutShyness(lastWord(whole));
   // Waiting for an answer after calling isn't waiting to call.
   const r = read(
     topicId,
