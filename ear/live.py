@@ -68,9 +68,9 @@ with sync_playwright() as p:
         g.screenshot(path=f"/tmp/live/{name}-1.png")
         on_board = g.locator(".board").inner_text()
         g.locator(".talk .primary").first.click()
-        g.get_by_text("Yes, that's it").first.wait_for(timeout=15000)
+        g.locator('.phone button', has_text="Yes, that's it").wait_for(timeout=15000)
         words = g.locator(".talk").inner_text()
-        g.get_by_text("Yes, that's it").first.click()
+        g.locator('.phone button', has_text="Yes, that's it").click()
         try:
             g.wait_for_selector(".says-verdict", timeout=12000)
             verdict = g.locator(".says-verdict").inner_text()

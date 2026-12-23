@@ -139,20 +139,35 @@ async function listen(t, hints) {
   if (ws.readyState === 1) ws.send(JSON.stringify({ type: "Terminate" }));
   const how = await Promise.race([done, sleep(20000).then(() => "no goodbye")]);
   console.log(how, turns.size, "turns");
-  const words = [...turns.values()].flatMap((m) => m.words ?? []);
   late.sort((a, b) => a - b);
   return {
     firstWordsMs: Math.round(late[late.length >> 1] ?? 0),
-    heard: t.spans.map(([a, b]) =>
-      words
-        .filter((w) => {
-          const mid = (w.start + w.end) / 2000;
-          return mid > a - 0.6 && mid < b + 0.9;
-        })
-        .map((w) => w.text)
-        .join(" "),
-    ),
+    turns: [...turns.values()].map((m) => (m.words ?? []).map((w) => [w.text, w.start, w.end])),
   };
+}
+
+/**
+ * Which words belong to which answer. The ear closes a turn when a person stops, so a turn goes whole
+ * to the answer it overlaps most. Its first word can carry a time from the silence before, which is
+ * why the first version of this exam, that cut by the clock, lost it and blamed the ear.
+ * A turn that covers several answers is split in the middle of each silence.
+ */
+export function share(turns, spans) {
+  const heard = spans.map(() => []);
+  for (const words of turns) {
+    if (!words.length) continue;
+    const over = spans.map(([a, b]) => words.filter(([, s, e]) => e / 1000 > a && s / 1000 < b).length);
+    const covered = over.filter((n) => n >= 2).length;
+    const best = over.indexOf(Math.max(...over));
+    if (covered <= 1 && over[best]) heard[best].push(...words.map((w) => w[0]));
+    else
+      for (const [text, s, e] of words) {
+        const mid = (s + e) / 2000;
+        const i = spans.findIndex(([, b], k) => k === spans.length - 1 || mid < (b + spans[k + 1][0]) / 2);
+        heard[i].push(text);
+      }
+  }
+  return heard.map((w) => w.join(" "));
 }
 
 const passes = (a, said) => understand(a.topicId, a.attempt, said).outcome === "understood";
@@ -175,7 +190,10 @@ const out = { day: new Date().toISOString().slice(0, 10), answers: LIST.length, 
 await Promise.all(
   kinds.map(async (k) => {
     const [t, hints] = KINDS[k];
-    const { heard, firstWordsMs } = await listen(t, hints);
+    const { turns, firstWordsMs } = await listen(t, hints);
+    const heard = share(turns, t.spans);
+    writeFileSync(`${TMP}/${k}.json`, JSON.stringify({ spans: t.spans, turns }));
+    console.log(`RAW ${k} ${JSON.stringify({ spans: t.spans, turns })}`);
     const rows = LIST.map((a, i) => {
       const text = passes(a, a.said);
       const ear = passes(a, heard[i]);
