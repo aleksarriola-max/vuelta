@@ -56,9 +56,10 @@ async function atOnce(n) {
   const seen = new Map();
   const nurses = boards.map((boardToken) => {
     const c = new ConvexClient(url);
+    // Seen means it is on her board: that patient's first part is no longer waiting.
     c.onUpdate(api.boards.get, { boardToken }, (b) => {
-      for (const f of b?.feed ?? [])
-        if (!seen.has(f.id)) seen.set(f.id, { board: boardToken, t: performance.now() });
+      for (const p of b?.patients ?? [])
+        if (p.statuses[0] !== "pending" && !seen.has(p.token)) seen.set(p.token, performance.now());
     });
     return c;
   });
@@ -84,8 +85,8 @@ async function atOnce(n) {
       }
     }),
   );
-  await sleep(1500);
-  const nurse = [...seen.values()].map((x) => x.t - start);
+  for (let i = 0; i < 20 && seen.size < saved.length; i++) await sleep(500);
+  const nurse = [...seen.values()].map((t) => t - start);
   await Promise.all([...clients, ...nurses].map((c) => c.close()));
   return {
     phones: n,
@@ -97,6 +98,23 @@ async function atOnce(n) {
     nurseLastMs: at(nurse, 1),
     errors,
   };
+}
+
+/** The least any answer can take here: the same phones at once, with the smallest change we have. */
+async function floor(n) {
+  const { phones } = await ward(n);
+  const clients = phones.map(() => new ConvexClient(url));
+  await Promise.all(phones.map((p, i) => clients[i].query(api.patient.get, { token: p.token })));
+  await sleep(500);
+  const start = performance.now();
+  const took = await Promise.all(
+    phones.map(async (p, i) => {
+      await clients[i].mutation(api.patient.opened, { token: p.token });
+      return performance.now() - start;
+    }),
+  );
+  await Promise.all(clients.map((c) => c.close()));
+  return { phones: n, middleMs: at(took, 0.5), lastMs: at(took, 1) };
 }
 
 /** A socket whose line can be cut. While it is cut, it can't open again. */
@@ -198,19 +216,24 @@ const out = {
   label,
   day: new Date().toISOString().slice(0, 10),
   machine: `${os.cpus().length} × ${os.cpus()[0].model}`,
+  floor: [],
   atOnce: [],
   hallway: [],
 };
 for (const n of SIZES) {
+  out.floor.push(await floor(n));
+  console.log(JSON.stringify(out.floor.at(-1)));
   const r = await atOnce(n);
   out.atOnce.push(r);
   console.log(JSON.stringify(r));
 }
 for (const how of ["convex", "http"]) {
-  await sleep(61_000); // a fresh minute, so our own limit on questions doesn't count against either way
-  const r = await hallway(Number(process.env.PHONES ?? 120), how);
-  out.hallway.push(r);
-  console.log(JSON.stringify(r));
+  for (let round = 1; round <= 3; round++) {
+    await sleep(61_000); // a fresh minute, so our own limit on questions doesn't count against either way
+    const r = await hallway(Number(process.env.PHONES ?? 120), how);
+    out.hallway.push({ ...r, round });
+    console.log(JSON.stringify(r));
+  }
 }
 mkdirSync("load/results", { recursive: true });
 writeFileSync(`load/results/${label}.json`, JSON.stringify(out, null, 2) + "\n");
