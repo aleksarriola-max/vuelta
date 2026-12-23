@@ -99,6 +99,8 @@ async function atOnce(n) {
     nurse95Ms: at(nurse, 0.95),
     nurseLastMs: at(nurse, 1),
     errors,
+    // When each answer reached its nurse, for the replay on the site.
+    nurseMs: nurse.map(Math.round).sort((a, b) => a - b),
   };
 }
 
@@ -182,7 +184,9 @@ async function hallway(n, how) {
               .then((r) =>
                 r.status === "success"
                   ? r
-                  : Promise.reject({ data: r.errorData ?? { code: r.errorMessage } }),
+                  : Promise.reject({
+                      data: r.errorData ?? { code: r.errorMessage ?? `${r.code}: ${r.message}` },
+                    }),
               );
           const stop = new AbortController();
           setTimeout(() => stop.abort(), wait);
@@ -227,7 +231,7 @@ for (const n of SIZES) {
   console.log(JSON.stringify(out.floor.at(-1)));
   const r = await atOnce(n);
   out.atOnce.push(r);
-  console.log(JSON.stringify(r));
+  console.log(JSON.stringify({ ...r, nurseMs: undefined }));
 }
 for (const how of process.env.PHONES === "0" ? [] : ["convex", "http"]) {
   for (let round = 1; round <= 3; round++) {

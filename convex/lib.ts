@@ -39,14 +39,14 @@ async function limitPer(ctx: MutationCtx, name: string, max: number, windowMs: n
 }
 
 /**
- * What a whole hospital does at the same second. One shared count made every
- * phone wait for the one before it: with 128 at once, the nurse saw the last
- * answer 20 seconds late (load/README.md). Split into many small counts, they
- * hardly ever meet.
+ * What a whole hospital does at the same second. With one shared count, every
+ * phone waited for the one before it: with 256 at once, the last nurse saw her
+ * answer more than 30 seconds late. Split into many small counts, phones hardly
+ * ever meet. How many: measured in load/README.md.
  */
 const crowd = new RateLimiter(components.rateLimiter, {
-  reply: { kind: "fixed window", rate: 1600, period: MINUTE, shards: 40 },
-  question: { kind: "fixed window", rate: 800, period: MINUTE, shards: 20 },
+  reply: { kind: "fixed window", rate: 1600, period: MINUTE, shards: 160 },
+  question: { kind: "fixed window", rate: 800, period: MINUTE, shards: 80 },
 });
 export async function limitCrowd(ctx: MutationCtx, name: "reply" | "question") {
   if (!(await crowd.limit(ctx, name)).ok) fail("TOO_BUSY");
