@@ -244,3 +244,4 @@ for (const how of process.env.PHONES === "0" ? [] : ["convex", "http"]) {
 mkdirSync("load/results", { recursive: true });
 writeFileSync(`load/results/${label}.json`, JSON.stringify(out, null, 2) + "\n");
 process.exit(0);
+// one shared count, to compare
