@@ -37,7 +37,18 @@ export const get = query({
       topics: TOPICS.map((t) => ({ id: t.id, name: t.name[s.lang] })),
       sourceUrl: SOURCE_URL,
     };
-    if (s.phase === "done") return { ...base, step: null };
+    if (s.phase === "done") {
+      const answers = await ctx.db
+        .query("answers")
+        .withIndex("by_session", (q) => q.eq("sessionId", s._id))
+        .take(TOPICS.length * 2);
+      // Their own right answers, for the sheet they take home. The words are deleted after a day.
+      const said = TOPICS.map((t) => {
+        const a = answers.find((x) => x.topicId === t.id && x.correct && x.said);
+        return a ? { text: a.said!, attempt: a.attempt } : null;
+      });
+      return { ...base, step: null, said };
+    }
 
     const topic = TOPICS[s.topicIndex];
     const variant: Variant = s.attempt === 1 ? "main" : "reteach";

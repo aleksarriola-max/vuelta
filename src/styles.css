@@ -1048,18 +1048,100 @@ code {
 .picked.miss {
   background: var(--alert-soft);
 }
-.recap {
-  list-style: none;
-  padding: 0;
+/* The sheet they take home: paper, folded once, stitched down the side */
+.home-sheet {
+  background: #fffdf4;
+  color: var(--ink);
+  border-radius: 6px;
+  border-left: 0;
+  padding: 1.1rem 1.1rem 1.2rem 1.9rem;
+  background-image: repeating-linear-gradient(180deg, var(--thread) 0 0.7rem, transparent 0.7rem 1.15rem);
+  background-size: 3px 100%;
+  background-position: 0.85rem 0;
+  background-repeat: no-repeat;
+  box-shadow:
+    0 1px 0 #0d2b2630,
+    0 10px 24px -14px #0d2b2680;
 }
-.recap li {
-  display: grid;
-  padding: 0.8rem 0;
+.home-sheet header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.3rem 1rem;
+}
+.home-sheet h3,
+.home-sheet h4,
+.home-sheet header p {
+  margin: 0;
+}
+.home-sheet h4 {
+  font-size: 1.2rem;
+}
+.home-sheet h3 {
+  font-size: 1.5rem;
+}
+.home-sheet article {
   border-top: 1px solid var(--rule);
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
 }
-.recap .is-call span {
-  color: var(--alert);
+.home-sheet .state {
+  margin: 0;
+  color: var(--good);
   font-weight: 600;
+}
+.home-sheet .is-call .state {
+  color: var(--alert);
+}
+.home-sheet .yours {
+  margin: 0.5rem 0;
+  font-size: 1.12rem;
+  line-height: 1.6;
+}
+.home-sheet .yours > span:first-child {
+  color: var(--soft);
+}
+.home-sheet ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+.home-sheet li {
+  margin: 0.25rem 0;
+}
+.home-sheet button {
+  margin-top: 1.2rem;
+  width: 100%;
+}
+.on-paper {
+  display: none;
+}
+@media print {
+  @page {
+    margin: 16mm;
+  }
+  html:has(.on-paper),
+  body:has(.on-paper) {
+    background: #fff;
+  }
+  body:has(.on-paper) > :not(.on-paper) {
+    display: none;
+  }
+  .on-paper {
+    display: block;
+    box-shadow: none;
+    background-color: #fff;
+    font-size: 13pt;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .on-paper mark {
+    animation: none;
+  }
+  .on-paper .note {
+    margin: 1.4rem 0 0;
+    font-size: 10.5pt;
+  }
 }
 
 .talk {
@@ -1842,11 +1924,12 @@ main {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23a99fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 @keyframes stitch {
+  /* Only the thread is hidden while it's being sewn. The words always show. */
   from {
-    clip-path: inset(0 100% 0 0);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.4em), 0 calc(100% - 0.4em), 0 100%, 0 100%);
   }
   to {
-    clip-path: inset(0);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 0.4em), 100% calc(100% - 0.4em), 100% 100%, 0 100%);
   }
 }
 .try {

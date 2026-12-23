@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { Clip } from "./Clip";
 import { UI, type Lang, type Strings } from "./i18n";
+import { HomeSheet } from "./HomeSheet";
 import { Face } from "./Puppet";
 import { Sewn } from "./Sewn";
 import { Suture } from "./Suture";
@@ -120,14 +121,13 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           {call ? t.doneCall : t.doneAll}
         </h2>
         {call && <p className="lead">{t.doneCallBody}</p>}
-        <ul className="recap">
-          {data.topics.map((topic, i) => (
-            <li key={topic.id} className={`is-${data.statuses[i]}`}>
-              <b>{topic.name}</b>
-              <span>{t.status[data.statuses[i]]}</span>
-            </li>
-          ))}
-        </ul>
+        <HomeSheet
+          topics={data.topics.map((x, i) => ({ ...x, said: data.step === null ? data.said[i] : null }))}
+          statuses={data.statuses}
+          patient={data.patient}
+          lang={data.lang}
+          t={t}
+        />
       </>
     );
   } else if (step.phase === "watch") {
