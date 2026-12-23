@@ -27,7 +27,8 @@ jobs:
           cache: npm
       - run: npm ci
       - if: matrix.shards != '40' && matrix.shards != 'none'
-        run: sed -i -E '/reply:/s/shards. [0-9]+/shards: ${{ matrix.shards }}/' convex/lib.ts && grep "reply:" convex/lib.ts
+        run: |
+          sed -i -E '/reply:/s/shards. [0-9]+/shards: ${{ matrix.shards }}/' convex/lib.ts && grep "reply:" convex/lib.ts
       - if: matrix.shards == 'none'
         run: sed -i '/limitCrowd(ctx, "reply")/d' convex/voice/talk.ts
       - name: start the engine
