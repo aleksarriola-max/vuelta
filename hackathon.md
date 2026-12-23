@@ -194,3 +194,7 @@ now, and the app says when the internet is gone (`src/Safety.tsx`).
 A README half as long that says first what isn't real yet, a judge's guide with three steps that matter, every form
 field ready to copy (`docs/SUBMISSION.md`) and new pictures of today's app (`scripts/shots.py`). Walking the guide
 showed that the first screen let you skip the second explanation after a miss; now there is one button.
+
+### 2026-12-23 - end of the night
+Last walk on the live site: all twelve crosses, the evening shift, a call settled, its record and the film work.
+What's left isn't code: one partner running for real, and real voices (`VUELTA_GOAL.md`).

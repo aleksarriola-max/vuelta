@@ -78,7 +78,7 @@ Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
 
 ## Diagnóstico como jurado (22 dic, tarde)
 
-**58 de 100 hoy. 77 si se cumple la lista.** Es un juicio con guía, no una probabilidad de ganar. Pesos ajustados a lo que mide el código público del concurso: 35% Convex y patrocinadores, 25% idea, 25% calidad, 15% entrega.
+**58 de 100 esa tarde. 77 si se cumple la lista.** Es un juicio con guía, no una probabilidad de ganar. Pesos ajustados a lo que mide el código público del concurso: 35% Convex y patrocinadores, 25% idea, 25% calidad, 15% entrega.
 
 **Lo que cambió:** la semana 1 tuvo **un solo ganador** entre 62: [Aloud](https://github.com/HamdanEsmail/aloud), un examen oral que marca tus palabras exactas. Usa 4 servicios, todos probados en vivo, tiene un video de 91 segundos y se compara contra un método simple. En la semana 2, ninguna de las primeras 17 entregas usa Hedra. No está publicado que la Mac mini sea para el mejor uso de Hedra: puede ser para el ganador general.
 
@@ -96,21 +96,22 @@ Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
 
 **No agregar:** más agentes, más guardrails, más páginas. Esas áreas ya tienen su nivel.
 
-## Plan para terminar
+## Plan para terminar (al 23 de diciembre, 8 a. m.)
+
+**Lo primero:** el formulario pide Convex **y al menos un partner**. El código de AssemblyAI y de Hedra está hecho, pero ninguno ha corrido de verdad. Sin uno, la entrega puede no contar.
 
 | Cuándo | Qué | Quién | Listo cuando |
 |---|---|---|---|
-| Mar 22 | Alma con cara, ánimos y retrato para Hedra | Claude | Hecho |
-| Mar 22 | Pedir créditos de Hedra en el Discord de Convex | Aleks | Hay respuesta |
-| Mié 23 | Leer `voice/lines.ts` y aprobar lo que dice Alma | Aleks | Cambios anotados |
-| Mié 23 | Probar el micrófono en Chrome, iPhone y Android | Aleks y su compañero | Una respuesta completa en cada uno |
-| Mié 23 | Si hay créditos: elegir voz y hacer **un** clip a 540p | Aleks, con guía de Claude | Los labios y la voz convencen |
+| Hecho, noche del 22 al 23 | Seis rondas de mejora ([bitácora](docs/NOCHE.md)) y video de 85 segundos ([verlo](https://rare-lion-544.convex.site/film.html)) | Claude | |
+| Mié 23 | Revisar la lista corta de frases en `docs/NOCHE.md` | Aleks | Cambios anotados |
+| Mié 23 | Volver a pedir créditos de Hedra en el Discord de Convex | Aleks | Hay respuesta |
+| Antes del sáb 26 | Clave de AssemblyAI en Convex | Aleks | Alma oye una respuesta real en un teléfono |
 | 24 y 25 | Descanso | | |
-| Sáb 26 | Prueba con 5 a 10 personas, en voz alta | Aleks | Los resultados salen en la portada |
-| Sáb 26 | Corregir lo que falló; los demás clips si el primero convenció | Claude y Aleks | Examen en 0 peligrosas |
-| Hecho, 22 dic | Primer corte de 72 segundos ([verlo](https://rare-lion-544.convex.site/film.html)) | Claude | Faltan la voz de una persona y un clip real de Hedra |
-| Sáb 26 | Poner al video una voz grabada y el clip de Hedra (`docs/VIDEO_SCRIPT.md`) | Aleks | Menos de 90 segundos |
-| Dom 27 | Entregar y publicar antes de las 6 p. m. PT, no al último minuto | Aleks | Confirmación en buildbreak.sh |
+| Sáb 26 | Si hay créditos: **un** clip a 540p | Aleks, con guía de Claude | Los labios y la voz convencen |
+| Sáb 26 | Prueba con 5 a 10 personas, en voz alta | Aleks | Los resultados salen en el sitio |
+| Sáb 26 | Corregir lo que falló | Claude | Los exámenes no bajan |
+| Dom 27 | Subir el video a YouTube, Vimeo, Loom o Drive | Aleks | Se ve sin iniciar sesión |
+| Dom 27 | Entregar antes de las 6 p. m. PT, con [`docs/SUBMISSION.md`](docs/SUBMISSION.md) | Aleks | Confirmación en buildbreak.sh |
 
 **Regla de estos días:** no se agregan más funciones. Lo que falta para ganar ya no es código:
 
@@ -120,7 +121,7 @@ Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
 
 **Riesgo principal:** Hedra puede no animar bien una cara de lana. Por eso el primer clip es uno solo. Si no convence, probamos otro retrato de Alma antes de hacer más.
 
-**Si no llegan los créditos:** se entrega con Alma animada en Blender y la voz del navegador, y la página lo dice. Compite por el premio general, pero difícilmente por el de Hedra.
+**Si no llegan los créditos:** se entrega con Alma animada en Blender y la voz del navegador, y la página lo dice. Compite por el premio general solo si AssemblyAI ya funciona, porque hace falta un partner.
 
 ## Estado y siguiente paso
 
@@ -131,8 +132,9 @@ Alma es una muñeca de lana, hecha por nosotros en Blender (`blender/nurse.py`).
 | 3 | Enfermera ve palabras reales, preguntas y urgencias | Demo | Hecho |
 | 4 | **Voces reales.** 5 a 10 personas, con acentos y ruido distintos | Anotar cada frase que falló y calificarla antes de tocar las reglas | **Falta. Depende de Aleks** |
 | 5 | Micrófono probado en Chrome, Safari de iPhone y Android | Una respuesta completa en cada uno | Falta |
-| 6 | Aleks aprueba las preguntas y frases | Lectura de `voice/lines.ts` | Falta |
+| 6 | Aleks aprueba las preguntas y frases | Lectura de `voice/lines.ts` | Aprobadas el 22. Faltan las que cambiaron esa noche (`docs/FRASES.md`) |
 | 7 | Voz de Hedra y Alma como avatar en los clips | Primer job real | Retrato listo. Bloqueado: créditos |
+| 9 | No se deja engañar sobre a quién llamar | `eval/who.ts` | **A medias.** 1 de 66 conocidas, pero la mitad o más de las nuevas pasa a la primera |
 | 8 | Un modelo ayuda con frases que el código no entiende | Solo propone; el código decide y el examen sigue en 0 | Después del 7 |
 
 ## Lo que no haremos

@@ -23,7 +23,7 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 | 3 | 03:15 | Auditoría como jurado cansado: cada página, teléfono y compu, sin instrucciones | Lista de fallas y sus arreglos | Hecho |
 | 4 | 04:45 | Auditoría técnica: abuso, límites, sin conexión, lentitud, accesibilidad | Hallazgos arreglados, con prueba | Hecho |
 | 5 | 06:15 | Entrega: README más corto, texto del formulario, guía para jueces | Alguien ajeno la lee en 2 minutos | Hecho |
-| 6 | 07:45 | Repaso final en el sitio real y reporte de la mañana | Reporte escrito para Aleks | |
+| 6 | 07:45 | Repaso final en el sitio real y reporte de la mañana | Reporte escrito para Aleks | Hecho |
 
 ## Bitácora
 
@@ -88,7 +88,12 @@ Recorrí todas las páginas en teléfono y compu, en español en una y en inglé
 - El resumen que teníamos decía "Hedra avatars explain". No es cierto todavía. Cambiado.
 - El video solo se puede entregar como enlace de YouTube, Vimeo, Loom o Drive. Hay que subirlo.
 - Capturas nuevas de la app de hoy. `scripts/shots.py` las vuelve a tomar.
-- **Error encontrado al probar la guía:** en la portada, después de fallar, se podía volver a contestar la misma pregunta y pasar sin la segunda explicación. Ahora solo hay un botón: "Escucharlo de otra forma".
+- **Error encontrado al probar la guía:** en la portada, después de fallar, se podía volver a contestar la misma pregunta y pasar sin la segunda explicación. Ahora solo hay un botón: "Oírlo de otra forma".
+
+- Los nueve pasos de `JUDGE.md` probados en el sitio real: funcionan.
+
+### Ronda 6, 07:45
+Repaso en el sitio real, en español: las 12 cruces del muñeco se cosen, el turno de la noche tuvo 5 personas hablando a la vez, una llamada se resolvió, el registro la muestra y el video carga completo. Sin errores en la página. CI y deploy en verde.
 
 ## Para que Aleks revise
 
