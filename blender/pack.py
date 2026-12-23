@@ -45,6 +45,11 @@ for n in ("ward", "home"):
     if os.path.exists(f"{src}/rooms/room_{n}.png"):
         Image.open(f"{src}/rooms/room_{n}.png").convert("RGB").crop((0, 135, 1400, 980)).save(f"{out}/room-{n}.webp", quality=80, method=6)  # the lamps stay above the page, only their light shows
 
+# The four people the thread joins.
+for who in ("nurse", "patient", "family", "doctor"):
+    if os.path.exists(f"{src}/people/{who}.png"):
+        Image.open(f"{src}/people/{who}.png").save(f"{out}/person-{who}.webp", quality=82, method=6)
+
 # The doll is one still picture.
 if os.path.exists(f"{src}/doll/doll.png"):
     d = Image.open(f"{src}/doll/doll.png")

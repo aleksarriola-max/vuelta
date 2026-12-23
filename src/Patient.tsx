@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
+import { AtHome } from "./AtHome";
 import { Clip } from "./Clip";
 import { UI, type Lang, type Strings } from "./i18n";
 import { HomeSheet } from "./HomeSheet";
@@ -8,6 +9,7 @@ import { Face } from "./Puppet";
 import { Sewn } from "./Sewn";
 import { cutOpens, sewn } from "./sound";
 import { Suture } from "./Suture";
+import { THREAD } from "./threadText";
 import { AskNurse, Talk, type Settled } from "./Talk";
 
 type Shown = {
@@ -26,6 +28,7 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
   const opened = useMutation(api.patient.opened);
   const setPhase = useMutation(api.patient.setPhase);
   const answer = useMutation(api.patient.answer);
+  const home = useQuery(api.home.get, data && !data.step ? { token } : "skip");
   const [shown, setShown] = useState<Shown | null>(null); // feedback stays until the patient moves on
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -116,21 +119,30 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
     );
   } else if (!step) {
     const call = data.statuses.includes("call");
+    const sheet = (
+      <HomeSheet
+        topics={data.topics.map((x, i) => ({ ...x, said: data.step === null ? data.said[i] : null }))}
+        plan={data.plan}
+        flags={data.flags}
+        statuses={data.statuses}
+        patient={data.patient}
+        lang={data.lang}
+        t={t}
+      />
+    );
     body = (
       <>
         <h2 ref={heading} tabIndex={-1}>
-          {call ? t.doneCall : t.doneAll}
+          {home ? THREAD[data.lang].atHome : call ? t.doneCall : t.doneAll}
         </h2>
         {call && <p className="lead">{t.doneCallBody}</p>}
-        <HomeSheet
-          topics={data.topics.map((x, i) => ({ ...x, said: data.step === null ? data.said[i] : null }))}
-          plan={data.plan}
-          flags={data.flags}
-          statuses={data.statuses}
-          patient={data.patient}
-          lang={data.lang}
-          t={t}
-        />
+        {data.kind === "demo" ? (
+          <AtHome token={token} plan={data.plan} flags={data.flags} lang={data.lang}>
+            {sheet}
+          </AtHome>
+        ) : (
+          sheet
+        )}
       </>
     );
   } else if (step.phase === "watch") {

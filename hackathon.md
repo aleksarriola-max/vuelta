@@ -198,3 +198,11 @@ showed that the first screen let you skip the second explanation after a miss; n
 ### 2026-12-23 - end of the night
 Last walk on the live site: all twelve crosses, the evening shift, a call settled, its record and the film work.
 What's left isn't code: one partner running for real, and real voices (`VUELTA_GOAL.md`).
+
+### 2026-12-23 - one thread, four people
+Vuelta no longer ends at the hospital door (`docs/HILO.md`). With the patient's yes, how they feel and whether they
+still know when to call come back to the nurse's board. The patient can give a link to someone at home, who can say
+"I'm worried". The doctor sees which parts are hard, without names or words, and chooses which approved explanation
+goes first (`convex/home.ts`, `src/AtHome.tsx`, `src/Family.tsx`, `src/Doctor.tsx`, `src/Web.tsx`). Walking it showed
+that leaving the demo to read the shift record lost the board; now it waits. No real patient, family, nurse or doctor
+has used this yet.

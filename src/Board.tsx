@@ -1,13 +1,57 @@
 import { useMutation, useQuery } from "convex/react";
+import type { FunctionReturnType } from "convex/server";
 import { useMemo, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { understand } from "../convex/voice/understand";
 import { CARE } from "./careText";
+import { dayAtHome } from "./Day";
 import { UI, type Lang } from "./i18n";
 import { IDEAS } from "./ideas";
 import { errorText } from "./Patient";
 import { Sewn } from "./Sewn";
 import { Suture } from "./Suture";
+import { THREAD } from "./threadText";
+
+type Row = NonNullable<FunctionReturnType<typeof api.boards.get>>["patients"][number];
+
+/** What came back from someone's home, only if they let the nurse see it. */
+function AtHomeLine({
+  home,
+  lang,
+  onTalked,
+}: {
+  home: NonNullable<Row["home"]>;
+  lang: Lang;
+  onTalked: () => void;
+}) {
+  const t = THREAD[lang];
+  const calm = [
+    home.feels && !home.news.includes("worse") && t.feels[home.feels],
+    home.check && !home.news.includes("forgot") && t.checks[home.check],
+  ].filter(Boolean);
+  return (
+    <div className={`from-home ${home.news.length ? "has-news" : ""}`}>
+      <p className="from-day">{t.homeDay(dayAtHome(home))}</p>
+      {!home.shares && <p>{t.notShared}</p>}
+      {home.news.length > 0 && (
+        <ul>
+          {(["worse", "worried", "forgot"] as const)
+            .filter((n) => home.news.includes(n))
+            .map((n) => (
+              <li key={n}>{t.news[n]}</li>
+            ))}
+        </ul>
+      )}
+      {calm.length > 0 && <p>{calm.join(". ")}.</p>}
+      {home.talkedAt && !home.news.length && <p>{t.weTalked}.</p>}
+      {home.news.length > 0 && (
+        <button className="primary small" onClick={onTalked}>
+          {t.weTalked}
+        </button>
+      )}
+    </div>
+  );
+}
 
 const ok = (s: string) => s === "understood" || s === "recovered" || s === "helped";
 
@@ -55,6 +99,8 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
   const add = useMutation(api.boards.addPatient);
   const evening = useMutation(api.boards.busyEvening);
   const settle = useMutation(api.boards.settle);
+  const later = useMutation(api.home.twoDaysLater);
+  const talked = useMutation(api.home.talked);
   const [note, setNote] = useState("");
   if (board === undefined)
     return (
@@ -83,21 +129,26 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
     }
   };
   const doing = (p: (typeof board.patients)[number]) => {
-    if (p.statuses.includes("call")) return t.stCall;
+    if (p.statuses.includes("call") || p.home?.news.length) return t.stCall;
     if (p.phase === "done") return p.statuses.includes("helped") ? t.stCalled : t.stDone;
     if (!p.opened) return t.stWaiting;
     if (p.statuses[p.topicIndex] === "reteaching" && p.phase === "watch") return t.stAgain;
     return p.phase === "ask" ? t.stAsking : t.stWatching;
   };
 
-  const call = (p: (typeof board.patients)[number]) => p.statuses.includes("call");
+  const call = (p: Row) => p.statuses.includes("call");
+  const worse = (p: Row) => !!p.home?.news.includes("worse");
+  const news = (p: Row) => p.home?.news.length ?? 0;
+  const finished = board.patients.some((p) => p.phase === "done");
   const crowded = board.patients.length > 2;
   // On a busy board, whoever needs a person comes first.
   const patients = crowded
     ? [...board.patients].sort(
         (a, b) =>
           Number(!!b.alert) - Number(!!a.alert) ||
+          Number(worse(b)) - Number(worse(a)) ||
           Number(call(b)) - Number(call(a)) ||
+          news(b) - news(a) ||
           Number(b.token === activePatient) - Number(a.token === activePatient) ||
           Number(a.phase === "done") - Number(b.phase === "done"),
       )
@@ -112,22 +163,38 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
             <p className="tally">
               {t.summary(
                 board.patients.length,
-                board.patients.filter(call).length,
+                board.patients.filter((p) => call(p) || news(p)).length,
                 board.patients.filter((p) => p.phase === "done").length,
               )}
             </p>
           )}
         </div>
-        {board.patients.length < 8 && (
-          <div className="row-actions">
-            <button className="ghost small" onClick={() => attempt(add({ boardToken: token, lang }))}>
-              {t.addPatient}
+        <div className="row-actions">
+          {board.patients.length < 8 && (
+            <>
+              <button className="ghost small" onClick={() => attempt(add({ boardToken: token, lang }))}>
+                {t.addPatient}
+              </button>
+              <button className="primary small" onClick={() => attempt(evening({ boardToken: token, lang }))}>
+                {t.evening}
+              </button>
+            </>
+          )}
+          {finished && (
+            <button
+              className={board.patients.length < 8 ? "ghost small" : "primary small"}
+              onClick={() =>
+                attempt(
+                  later({ boardToken: token }).then((n) =>
+                    setNote(n ? THREAD[lang].laterNote : THREAD[lang].laterNone),
+                  ),
+                )
+              }
+            >
+              {THREAD[lang].later}
             </button>
-            <button className="primary small" onClick={() => attempt(evening({ boardToken: token, lang }))}>
-              {t.evening}
-            </button>
-          </div>
-        )}
+          )}
+        </div>
       </div>
       <p className="note" role="status">
         {note || (board.patients.some((p) => p.auto && p.phase !== "done") ? t.eveningOn : "")}
@@ -136,7 +203,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
         const needsCall = call(p);
         const flagged = p.alert || p.asks.length > 0;
         const mine = p.token === activePatient;
-        const open = !crowded || needsCall || mine || !!flagged;
+        const open = !crowded || needsCall || mine || !!flagged || news(p) > 0;
         const score = t.score(
           p.statuses.filter((s) => s === "understood").length,
           p.statuses.filter(ok).length,
@@ -147,7 +214,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
         return (
           <article
             key={p.token}
-            className={`patient-row ${mine ? "mine" : ""} ${needsCall ? "needs-call" : ""} ${open ? "" : "slim"}`}
+            className={`patient-row ${mine ? "mine" : ""} ${needsCall || news(p) ? "needs-call" : ""} ${open ? "" : "slim"}`}
           >
             <div className="row-head">
               <h3>
@@ -159,6 +226,13 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
               <Speaking {...speaking.find((s) => s.patient === p.token)!} lang={lang} />
             )}
             <Suture statuses={p.statuses} label={score} quiet={crowded && !needsCall} />
+            {p.home && (
+              <AtHomeLine
+                home={p.home}
+                lang={lang}
+                onTalked={() => attempt(talked({ boardToken: token, patientToken: p.token }))}
+              />
+            )}
             {open && !(crowded && !mine) && (
               <ol className="topics">
                 {p.topics.map((topic, i) => (
@@ -267,9 +341,14 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
         );
       })}
       {board.feed.length > 0 && (
-        <a className="ghost small to-shift" href={`#/shift/${token}`}>
-          {t.shift}
-        </a>
+        <div className="row-actions to-shift">
+          <a className="ghost small" href={`#/shift/${token}`}>
+            {t.shift}
+          </a>
+          <a className="ghost small" href={`#/doctor/${token}`}>
+            {THREAD[lang].toDoctor}
+          </a>
+        </div>
       )}
       {board.feed.length > 0 && (
         <div className="feed">

@@ -7,7 +7,7 @@
 
 **You leave the hospital with a list. Vuelta checks that you understood it.** Alma, a wool nurse, explains your care and asks what you would do. You answer in your own words. If something isn't clear, she explains it another way. Miss it twice and your real nurse sees it live, and calls.
 
-**[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 85 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 3 minutes](JUDGE.md)**
+**[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 85 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
 
 ![Someone touches the doll's head and Alma asks about a knock to the head. A wrong answer opens the cut. She explains it another way and asks something new. A right answer sews the cut in gold and the lights come on down the street.](docs/demo.gif)
 
@@ -24,6 +24,17 @@ Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://ww
 - **It fades.** A few days later it was 34 of 100, against 53. So from day 2, Alma asks again.
 
 Those studies are about people asking, not about Vuelta. Others have built teach-back too: [who, and what's different](docs/MERCADO.md) (in Spanish).
+
+## One thread, four people
+
+![The nurse, the patient, the family and the doctor, made of felt, holding one thread that goes back to the nurse](docs/thread.png)
+
+- **The nurse** sees who needs her tonight, and days later at home. Whoever feels worse comes first.
+- **The patient** keeps the same link: what to do today, how it's going, and Alma's question from day 2.
+- **The family** gets a link only from the patient. They see today's care and when to call, and can say "I'm worried".
+- **The doctor** sees which parts don't land, without names or words, and picks which approved explanation goes first.
+
+Nothing from home reaches the nurse until the patient says yes. Only results travel, never their words. Stopping deletes them, and they're deleted after 30 days anyway. Someone who feels worse sees when to call first, never "wait for your nurse".
 
 ## What it does
 
@@ -77,7 +88,7 @@ We wrote the answers ourselves, with AI help. This compares methods and doesn't 
 
 ## What Convex does here
 
-The live board and the words arriving on it, the evening shift of pretend patients on the scheduler, a spend limit that holds in one transaction, the library search, limits for each phone, the hourly deletion of patients' words, file storage, and hosting for the site.
+The live board and the words arriving on it, one patient's thread seen by four people at once, the evening shift of pretend patients on the scheduler, a spend limit that holds in one transaction, the library search, limits for each phone, the hourly deletion of patients' words, file storage, and hosting for the site.
 
 ## What Hedra will do here
 

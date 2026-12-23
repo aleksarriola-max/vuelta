@@ -57,7 +57,9 @@ export const get = query({
     }
 
     const topic = topics[s.topicIndex];
-    const variant: Variant = s.attempt === 1 ? "main" : "reteach";
+    // A doctor can choose to begin a part with the second explanation. Then the first one is the other way.
+    const swapped = !!(await ctx.db.get(s.boardId))?.first?.includes(topic.id);
+    const variant: Variant = (s.attempt === 1) !== swapped ? "main" : "reteach";
     const script = topic.scripts[variant][s.lang];
     const clip = await findClip(ctx, topic.id, variant, s.lang, script);
     const nurse = clip ? (await ctx.db.query("settings").first())?.nurse : undefined;

@@ -4,12 +4,29 @@ import { useState } from "react";
 import { api } from "../convex/_generated/api";
 import { CARE } from "./careText";
 import { UI, type Lang, type Strings } from "./i18n";
+import { dayAtHome } from "./Day";
 import { Sewn } from "./Sewn";
+import { THREAD } from "./threadText";
 
 type Shift = NonNullable<FunctionReturnType<typeof api.boards.shift>>;
 const CLEAR = ["understood", "recovered", "helped"];
 const clock = (at: number, lang: Lang) =>
   new Date(at).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" });
+
+/** How it goes at home, in one line. */
+function homeLine(home: NonNullable<Shift["patients"][number]["home"]>, lang: Lang) {
+  const t = THREAD[lang];
+  return [
+    t.homeDay(dayAtHome(home)),
+    !home.shares && t.notShared,
+    home.feels && t.feels[home.feels],
+    home.check && t.checks[home.check],
+    home.news.includes("worried") && t.news.worried,
+    home.talkedAt && !home.news.length && t.weTalked,
+  ]
+    .filter(Boolean)
+    .join(". ");
+}
 
 /** A spreadsheet runs a cell that starts like a formula. A quote in front keeps it as text. */
 export const cell = (value: string) => {
@@ -87,6 +104,7 @@ export function ShiftPage({ token, lang }: { token: string; lang: Lang }) {
             {x.flags.length > 0 && <p>{x.flags.map((f) => CARE[lang].about[f]).join(", ")}</p>}
             {x.pretend && <p className="fine">{p.pretend}</p>}
             {x.alert && <p className="alarm">{t.alert[x.alert]}</p>}
+            {x.home && <p>{homeLine(x.home, lang)}</p>}
             {x.calledAt && <p className="fine">{p.called(clock(x.calledAt, lang))}</p>}
           </div>
           <div className="shift-parts">

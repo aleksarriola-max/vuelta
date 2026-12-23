@@ -2,6 +2,7 @@ import { v } from "convex/values";
 import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, mutation, type MutationCtx } from "../_generated/server";
+import { KEEP_HOME_MS } from "../home";
 import { topicsOf } from "../care/checks";
 import { guideOf, linesFor } from "../care/guides";
 import type { Lang } from "../content";
@@ -206,6 +207,13 @@ export const forget = internalMutation({
       .withIndex("by_said", (q) => q.gt("said", "").lt("said", "\uffff"))
       .take(AT_ONCE))
       if (!a.fresh && a._creationTime < before) await ctx.db.patch(a._id, { said: undefined });
+    // What came from home is kept for 30 days.
+    const gone = await ctx.db
+      .query("homes")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", Date.now() - KEEP_HOME_MS))
+      .take(AT_ONCE);
+    for (const h of gone) await ctx.db.delete(h._id);
+    full ||= gone.length === AT_ONCE;
     // One phone's or one board's own counts, once their minute is long gone.
     const minute = Math.floor(before / 60_000);
     for (const w of await ctx.db

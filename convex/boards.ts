@@ -5,6 +5,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { topicById, topicsOf } from "./care/checks";
 import { guideOf, PLAN_IDS, type Flag } from "./care/guides";
 import { PATIENTS } from "./content";
+import { forNurse, homesOn } from "./home";
 import { record } from "./patient";
 import { CARE_SAMPLES } from "../src/careSamples";
 import { boardByToken, fail, limitPerMinute, newToken, requireAdmin, sessionByToken } from "./lib";
@@ -43,11 +44,18 @@ async function addSession(
 
 /** The "Try the demo" button: a private board with one patient on it. */
 export const startDemo = mutation({
-  args: { lang, plan: v.optional(v.string()), flags: v.optional(v.array(flag)) },
+  args: {
+    lang,
+    plan: v.optional(v.string()),
+    flags: v.optional(v.array(flag)),
+    /** The board they had. What the doctor chose there goes on. */
+    after: v.optional(v.string()),
+  },
   handler: async (ctx, args) => {
     await limitPerMinute(ctx, "startDemo", 120);
     const boardToken = newToken();
-    const id = await ctx.db.insert("boards", { token: boardToken, kind: "demo" });
+    const before = args.after ? await boardByToken(ctx, args.after) : null;
+    const id = await ctx.db.insert("boards", { token: boardToken, kind: "demo", first: before?.first });
     const board = (await ctx.db.get(id))!;
     return { boardToken, patientToken: await addSession(ctx, board, args.lang, 0, args) };
   },
@@ -171,6 +179,7 @@ export const get = query({
       .query("sessions")
       .withIndex("by_board", (q) => q.eq("boardId", board._id))
       .take(MAX_PATIENTS);
+    const homes = await homesOn(ctx, board._id);
     const answersBy = await Promise.all(
       sessions.map((s) =>
         ctx.db
@@ -254,6 +263,7 @@ export const get = query({
         phase: s.phase,
         opened: s.openedAt !== undefined,
         calledAt: s.calledAt ?? null,
+        home: forNurse(homes.find((h) => h.sessionId === s._id)),
       })),
     };
   },
@@ -308,6 +318,7 @@ export const shift = query({
       .query("sessions")
       .withIndex("by_board", (q) => q.eq("boardId", board._id))
       .take(MAX_PATIENTS);
+    const homes = await homesOn(ctx, board._id);
     return {
       startedAt: board._creationTime,
       patients: await Promise.all(
@@ -330,6 +341,7 @@ export const shift = query({
             calledAt: s.calledAt ?? null,
             finishedAt: s.finishedAt ?? null,
             asks: notes.map((n) => n.text),
+            home: forNurse(homes.find((h) => h.sessionId === s._id)),
             topics: topicsOf(s.plan).map((t, i) => ({
               id: t.id,
               name: t.name,
@@ -357,7 +369,7 @@ const WIPE_AT_ONCE = 300;
 /** Everything one patient said. True when there may be more. */
 async function wipe(ctx: MutationCtx, id: Id<"sessions">) {
   let more = false;
-  for (const table of ["answers", "turns", "speaking", "nurseNotes"] as const) {
+  for (const table of ["answers", "turns", "speaking", "nurseNotes", "homes"] as const) {
     const rows = await ctx.db
       .query(table)
       .withIndex("by_session", (q) => q.eq("sessionId", id))

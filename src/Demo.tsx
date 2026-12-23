@@ -3,13 +3,17 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { GUIDES, type Flag } from "../convex/care/guides";
 import { Board } from "./Board";
+import { Family } from "./Family";
 import { UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
 import { PhoneCode } from "./PhoneCode";
 import { Thread } from "./Thread";
+import { THREAD } from "./threadText";
 import { art } from "./felt";
 
 type Demo = { boardToken: string; patientToken: string; want: string };
+/** The demo goes on when they come back from the shift or the doctor's page. */
+let last: Demo | null = null;
 
 /** Nurse and patient side by side. Every visit gets its own board. */
 export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: string; flags?: Flag[] }) {
@@ -18,18 +22,21 @@ export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: stri
   const want = `${lang} ${plan ?? ""} ${flags?.join("+") ?? ""}`;
   const t = UI[lang];
   const startDemo = useMutation(api.boards.startDemo);
-  const [demo, setDemo] = useState<Demo | null>(null);
+  const [demo, setDemo] = useState<Demo | null>(last?.want === want ? last : null);
+  const [helping, setHelping] = useState(false);
   const [tab, setTab] = useState<"phone" | "board">("phone");
   const [error, setError] = useState("");
   const [seen, setSeen] = useState("");
-  const wanted = useRef<string | null>(null);
+  const wanted = useRef<string | null>(demo?.want ?? null);
   const room = useRef<HTMLElement>(null);
   const live = useQuery(api.boards.get, demo ? { boardToken: demo.boardToken } : "skip");
-  const news = live?.patients.map((p) => p.statuses.join()).join("|") ?? "";
+  const news = live?.patients.map((p) => p.statuses.join() + (p.home?.news.join() ?? "")).join("|") ?? "";
   useEffect(() => {
     if (tab === "board") setSeen(news);
   }, [tab, news]);
 
+  const home = useQuery(api.home.get, demo ? { token: demo.patientToken } : "skip");
+  const family = home?.family;
   const me = live?.patients.find((p) => p.token === demo?.patientToken);
   const missedOnce = !!me?.missed.length;
   const tour = [
@@ -40,15 +47,18 @@ export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: stri
       (me.statuses.some((s) => s === "recovered" || s === "call") ||
         (me.statuses[me.topicIndex] === "reteaching" && me.phase === "ask")),
     !!live?.patients.some((p) => p.auto),
+    !!live?.patients.some((p) => p.home?.skipped),
   ];
 
   const start = async () => {
     wanted.current = want;
     setError("");
     try {
-      const d = await startDemo({ lang, plan, flags });
+      const d = await startDemo({ lang, plan, flags, after: last?.boardToken });
       if (wanted.current === want) {
-        setDemo({ ...d, want });
+        last = { ...d, want };
+        setDemo(last);
+        setHelping(false);
         setTab("phone");
         setSeen("");
       }
@@ -59,7 +69,7 @@ export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: stri
   };
   // Another language or another plan needs new clips and questions, so it starts a new patient.
   useEffect(() => {
-    if (wanted.current !== want) void start();
+    if (wanted.current !== want || (live === null && last === demo)) void start();
   });
 
   if (!demo || demo.want !== want)
@@ -86,7 +96,14 @@ export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: stri
         <i style={{ backgroundImage: `url(${art("room-ward.webp")})` }} />
         <i style={{ backgroundImage: `url(${art("room-home.webp")})` }} />
       </div>
-      <Thread within={room} pulse={me ? `${me.statuses.join()} ${me.missed.length}` : ""} />
+      <Thread
+        within={room}
+        pulse={
+          me
+            ? `${me.statuses.join()} ${me.missed.length} ${me.home?.feels} ${me.home?.check} ${me.home?.news}`
+            : ""
+        }
+      />
       <h1 className="sr-only">Demo</h1>
       <ol className="tour" aria-label={t.tourLabel}>
         {t.tour.map((text, i) => (
@@ -129,8 +146,22 @@ export function DemoPage({ lang, plan: asked, flags }: { lang: Lang; plan?: stri
           <span>{t.phoneTab}</span>
           <PhoneCode key={demo.patientToken} token={demo.patientToken} t={t} />
         </div>
+        {family && (
+          <div className="phone-who" role="group" aria-label={t.phoneTab}>
+            <button aria-pressed={!helping} onClick={() => setHelping(false)}>
+              {THREAD[lang].who[0]}
+            </button>
+            <button aria-pressed={helping} onClick={() => setHelping(true)}>
+              {THREAD[lang].who[1]}
+            </button>
+          </div>
+        )}
         <div className="phone">
-          <Patient key={demo.patientToken} token={demo.patientToken} fallbackLang={lang} />
+          {family && helping ? (
+            <Family key={family} token={family} fallbackLang={lang} />
+          ) : (
+            <Patient key={demo.patientToken} token={demo.patientToken} fallbackLang={lang} />
+          )}
         </div>
       </div>
       {error && (

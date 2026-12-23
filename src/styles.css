@@ -255,29 +255,6 @@ h2,
 .cta p {
   color: var(--mint);
 }
-.scene {
-  position: relative;
-  margin-top: clamp(1rem, 3vw, 2rem);
-}
-.scene video {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 1600 / 622;
-}
-.scene button {
-  position: absolute;
-  right: 0.8rem;
-  bottom: 0.8rem;
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  border: 0;
-  border-radius: 50%;
-  background: var(--ink);
-  color: #fff;
-}
 .rule {
   padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
 }
@@ -1534,7 +1511,7 @@ code {
   padding: 0;
   counter-reset: t;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   border-top: 3px solid var(--rule);
 }
 .tour li {
@@ -2253,9 +2230,6 @@ main {
   background: #fff;
   color: var(--scrub);
   text-decoration: none;
-}
-.go + .scene {
-  margin-top: 0;
 }
 @media (max-width: 760px) {
   .opening {
@@ -3716,4 +3690,346 @@ main {
   padding-inline: 1.6rem;
   background: #f0bd4b;
   color: #1c1503;
+}
+
+/* One thread, four people */
+.web {
+  background: #d9d5fa;
+  padding: clamp(2.6rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
+}
+.web > * {
+  max-width: 78rem;
+  margin-inline: auto;
+}
+.web h2 {
+  font-size: clamp(2.2rem, 5.4vw, 4.4rem);
+  letter-spacing: -0.045em;
+}
+.web-words .lead {
+  margin-top: 0.6rem;
+}
+.web-stage {
+  position: relative;
+  margin-top: clamp(1rem, 3vw, 2rem);
+}
+.web-stage svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.web-stage svg + img ~ svg {
+  position: absolute;
+  inset: 0;
+}
+.web-stage path {
+  fill: none;
+  stroke-linecap: round;
+}
+.web-stage .shade {
+  stroke: #2a1f6a30;
+  stroke-width: 10;
+}
+.web-stage .yarn {
+  stroke: #4a3fdc;
+  stroke-width: 9;
+}
+.web-stage .twist {
+  stroke: #a49dff;
+  stroke-width: 3.2;
+  stroke-dasharray: 1 9;
+}
+.web-stage .needle path {
+  fill: #fdfeff;
+  stroke: #6f7a86;
+  stroke-width: 1.2;
+}
+.web-stage img {
+  position: absolute;
+  top: 8%;
+  width: 22.5%;
+  height: auto;
+  translate: -50% 0;
+  transition: transform 0.45s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.web-stage img.now {
+  transform: translateY(-2.5%) rotate(-1.5deg);
+}
+.web-people {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem 1.5rem;
+  margin-top: 0.6rem;
+}
+.web-people li {
+  border-top: 5px solid #4a3fdc40;
+  padding-top: 0.8rem;
+  transition: border-color 0.4s;
+}
+.web-people li.now {
+  border-color: #4a3fdc;
+}
+.web-people p:first-child {
+  font-weight: 700;
+  color: #3a30b4;
+}
+.web-people h3 {
+  font-size: clamp(1.35rem, 2vw, 1.75rem);
+  margin: 0.1rem 0 0.4rem;
+}
+.web-back {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.5rem;
+  margin-top: 2rem;
+  font-size: 1.25rem;
+}
+.web-back a {
+  text-decoration: none;
+}
+@media (max-width: 760px) {
+  .web-stage {
+    margin-inline: -0.6rem;
+  }
+  .web-people {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* After the hospital */
+.leaving {
+  background: #e2dffb;
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem;
+  display: grid;
+  gap: 0.7rem;
+}
+.leaving h3 {
+  font-size: 1.35rem;
+}
+.at-home {
+  display: grid;
+  gap: 1rem;
+}
+.at-home-family {
+  border-top: 3px dashed var(--mint);
+  padding-top: 1rem;
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+}
+.at-home h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+.at-home details {
+  border-top: 3px dashed var(--mint);
+}
+.at-home summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.at-home .link {
+  border: 0;
+  background: none;
+  padding: 0.7rem 0;
+  font-weight: 600;
+  color: var(--thread);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.phone-who {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  background: #0b2521cc;
+  border-radius: 12px;
+  padding: 0.25rem;
+  margin-bottom: 0.7rem;
+}
+.phone-who button {
+  border: 0;
+  background: none;
+  color: #fff;
+  border-radius: 9px;
+  min-height: 44px;
+  line-height: 1.2;
+  font-weight: 600;
+}
+.phone-who [aria-pressed="true"] {
+  background: #fff;
+  color: var(--ink);
+}
+
+/* Someone who helps */
+.family {
+  gap: 1.3rem;
+}
+.family > header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.family > header img {
+  width: 5.6rem;
+  height: auto;
+  flex: none;
+}
+.family h3 {
+  font-size: 1.25rem;
+  margin-bottom: 0.4rem;
+}
+.family ul {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.family .feels {
+  font-weight: 700;
+  color: var(--good);
+}
+.family .feels.worse {
+  color: var(--alert);
+}
+.family [role="status"] {
+  display: grid;
+  gap: 0.5rem;
+  margin-top: 0.7rem;
+}
+.family .one-worse h3 {
+  color: var(--alert);
+}
+
+/* News from home on the nurse's board */
+.from-home {
+  border-left: 5px dotted var(--mint);
+  padding: 0.1rem 0 0.1rem 0.9rem;
+  display: grid;
+  gap: 0.35rem;
+  justify-items: start;
+}
+.from-home .from-day {
+  font-weight: 700;
+}
+.from-home ul {
+  list-style: none;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.from-home li {
+  background: #f3a283;
+  color: var(--ink);
+  font-weight: 700;
+  border-radius: 8px;
+  padding: 0.25rem 0.7rem;
+}
+.from-home.has-news {
+  border-color: #f07b50;
+}
+.crowded .slim .from-home {
+  grid-column: 1 / -1;
+}
+
+/* The doctor's page */
+.doctor > header {
+  align-items: center;
+  justify-content: flex-start;
+}
+.doctor > header img {
+  width: 7.5rem;
+  height: auto;
+}
+.doctor > header > button {
+  margin-left: auto;
+}
+.doctor-all {
+  display: grid;
+  gap: 0.9rem;
+}
+.doctor-bar {
+  display: flex;
+  gap: 4px;
+  height: 2.2rem;
+}
+.doctor-bar i {
+  border-radius: 6px;
+  flex-basis: 0;
+}
+.doctor .one {
+  --part: #17684f;
+}
+.doctor .two {
+  --part: #6a5ff0;
+}
+.doctor .person {
+  --part: #d2542c;
+}
+.doctor-bar i {
+  background: var(--part);
+}
+.doctor-all dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 2.4rem;
+}
+.doctor-all dl div {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 0.7rem;
+}
+.doctor-all dt {
+  order: 2;
+}
+.doctor-all dd {
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1;
+  border-left: 0.6rem solid var(--part);
+  padding-left: 0.6rem;
+}
+.doctor-count {
+  font-weight: 700;
+  margin-top: 0.4rem;
+}
+.doctor-ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+.doctor-ways > div {
+  background: #eef4f1;
+  border-radius: 12px;
+  padding: 1rem 1.1rem;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 0.5rem;
+}
+.doctor-ways .leads {
+  background: #e2dffb;
+}
+.doctor-ways h4 {
+  margin: 0;
+  font-size: 1rem;
+}
+@media (max-width: 760px) {
+  .doctor-ways {
+    grid-template-columns: 1fr;
+  }
+  .doctor > header > button {
+    margin-left: 0;
+  }
+}
+.tabs button[aria-pressed="false"] .dot {
+  color: #ffc4ae;
 }

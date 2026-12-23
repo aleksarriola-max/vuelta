@@ -9,7 +9,8 @@ Every animation on the site is a small scene of felt and yarn, built by code in 
 | `props.py` | Rain on an umbrella, a wound getting redder, a ringing phone | Behind the nurse |
 | `stage.py` | The street at night, before and after the lights come on. `--who alma` adds her | The first screen, and the cover |
 | `rooms.py` | The two walls: the ward, and the patient's home | Behind the demo |
-| `hero.py` | The ward, the patient's chair and the thread between them | Home page |
+| `hero.py` | The ward, the patient's chair and the thread between them | End of the film |
+| `people.py` | The nurse, the patient, the family and the doctor | Home page, family and doctor pages |
 
 ```bash
 blender -b -P blender/suture.py -- --out frames/suture --samples 32

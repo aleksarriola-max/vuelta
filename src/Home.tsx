@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { guideOf } from "../convex/care/guides";
 import { Face, type Mood } from "./Puppet";
-import { UI, type Lang } from "./i18n";
+import type { Lang } from "./i18n";
 import { Homes } from "./Homes";
-import { Scene } from "./Scene";
 import { Stage } from "./Stage";
 import { SITE } from "./siteText";
+import { Web } from "./Web";
 
 const ANKLE = guideOf("ankle");
 
@@ -20,7 +20,7 @@ export function Home({ lang }: { lang: Lang }) {
         </a>
         <p>{t.hint}</p>
       </section>
-      <Scene pause={UI[lang].pause} play={UI[lang].play} />
+      <Web lang={lang} />
       <Homes lang={lang} />
       <Loop t={t} />
       <section className="home-care on-dark">

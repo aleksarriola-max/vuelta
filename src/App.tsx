@@ -6,6 +6,8 @@ import { Board } from "./Board";
 import { CarePage } from "./Care";
 import { CrewPage, GuardrailsPage } from "./Crew";
 import { DemoPage } from "./Demo";
+import { DoctorPage } from "./Doctor";
+import { Family } from "./Family";
 import { Home } from "./Home";
 import { ListeningPage } from "./Listening";
 import { browserLang, UI, type Lang } from "./i18n";
@@ -74,6 +76,18 @@ function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
     return (
       <main className="solo">
         <Patient key={token} token={token} fallbackLang={lang} />
+      </main>
+    );
+  if (page === "family" && token)
+    return (
+      <main className="solo">
+        <Family key={token} token={token} fallbackLang={lang} />
+      </main>
+    );
+  if (page === "doctor" && token)
+    return (
+      <main className="solo wide">
+        <DoctorPage token={token} lang={lang} />
       </main>
     );
   if (page === "board" && token)

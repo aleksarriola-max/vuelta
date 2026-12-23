@@ -4,7 +4,7 @@ import { api } from "../convex/_generated/api";
 import { guideOf } from "../convex/care/guides";
 import { echoes } from "../convex/voice/echo";
 import { FOLLOW_UPS, LINES } from "../convex/voice/lines";
-import { understand, type Outcome } from "../convex/voice/understand";
+import { understand } from "../convex/voice/understand";
 import { CARE } from "./careText";
 import type { Lang } from "./i18n";
 import { Sewn } from "./Sewn";
@@ -15,7 +15,18 @@ import { sewn } from "./sound";
  * about the part people miss most: when to call. Judged by the same code as the
  * demo, on this device, and nothing the person writes leaves it.
  */
-export function Again({ plan, lang, done }: { plan: string; lang: Lang; done: () => void }) {
+export function Again({
+  plan,
+  lang,
+  done,
+  onResult,
+}: {
+  plan: string;
+  lang: Lang;
+  done: () => void;
+  /** Told only how it went. The words stay here. */
+  onResult?: (result: "understood" | "recovered" | "call") => void;
+}) {
   const t = CARE[lang].again;
   const [open, setOpen] = useState(false);
   const round = useQuery(api.care.round.last, open ? { lang, plan } : "skip");
@@ -37,16 +48,21 @@ export function Again({ plan, lang, done }: { plan: string; lang: Lang; done: ()
     );
   if (!round) return <p className="one-again">{t.wait}</p>;
 
-  const read = said ? understand(round.topicId, attempt, said) : null;
-  const outcome: Outcome | "echo" | undefined =
-    read?.outcome === "understood" && echoes(said, { main: round.main, reteach: round.reteach })
-      ? "echo"
-      : read?.outcome;
+  const judge = (words: string) => {
+    const read = understand(round.topicId, attempt, words);
+    const echo = read.outcome === "understood" && echoes(words, { main: round.main, reteach: round.reteach });
+    return { missing: read.missing, outcome: echo ? ("echo" as const) : read.outcome };
+  };
+  const read = said ? judge(said) : null;
+  const outcome = read?.outcome;
   const missed = outcome === "misunderstood" || outcome === "unsure";
   const stop = outcome === "urgent" || outcome === "distress" ? LINES[outcome][lang] : null;
   const answer = () => {
     if (!mine.trim()) return box.current?.focus();
     setSaid(mine.trim());
+    const how = judge(mine.trim()).outcome;
+    if (how === "understood") onResult?.(attempt === 1 ? "understood" : "recovered");
+    else if (attempt === 2 && (how === "misunderstood" || how === "unsure")) onResult?.("call");
   };
   const change = (to: string) => {
     setMine(to);

@@ -6,7 +6,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from "react";
  * felt bands wherever they are on the page.
  */
 export function Thread({ within, pulse }: { within: RefObject<HTMLElement | null>; pulse: string }) {
-  const [at, setAt] = useState<{ x: number; w: number; from: number; to: number } | null>(null);
+  const [at, setAt] = useState<{ x: number; w: number; from: number; to: number; gap: number } | null>(null);
   const first = useRef(pulse);
   first.current ||= pulse; // nothing has happened yet when the board first loads
   useLayoutEffect(() => {
@@ -18,7 +18,7 @@ export function Thread({ within, pulse }: { within: RefObject<HTMLElement | null
       const board = root.querySelector(".board");
       const left = root.querySelector(".board .mine .suture") ?? root.querySelector(".board .suture");
       const phone = root.querySelector(".phone");
-      const right = root.querySelector(".phone .suture");
+      const right = root.querySelector(".phone .suture, .phone .family header img");
       if (!board || !left || !phone || !right) return setAt(null);
       const r = root.getBoundingClientRect();
       const [b, l, p, s] = [board, left, phone, right].map((e) => e.getBoundingClientRect());
@@ -31,6 +31,7 @@ export function Thread({ within, pulse }: { within: RefObject<HTMLElement | null
         w: Math.round(w),
         from: Math.round(l.top + l.height / 2 - r.top),
         to: Math.round(s.top + s.height / 2 - r.top),
+        gap: Math.round((b.right + p.left) / 2 - r.left - x),
       };
       setAt((old) => (old && JSON.stringify(old) === JSON.stringify(next) ? old : next));
     };
@@ -54,7 +55,11 @@ export function Thread({ within, pulse }: { within: RefObject<HTMLElement | null
   const [y1, y2] = [at.from - top, at.to - top];
   const sag = 34;
   // Drawn from the phone to the board, the way the news travels.
-  const d = `M ${at.w} ${y2} C ${at.w * 0.6} ${y2 + sag}, ${at.w * 0.4} ${y1 + sag}, 0 ${y1}`;
+  const far = y1 - y2 > 420;
+  // A long way down it hangs between the two, so it never covers another patient.
+  const d = far
+    ? `M ${at.w} ${y2} C ${at.w - 20} ${y2}, ${at.gap} ${y2 + 20}, ${at.gap} ${y2 + 130} L ${at.gap} ${y1 - 90} C ${at.gap} ${y1 - 10}, ${at.gap - 60} ${y1}, 0 ${y1}`
+    : `M ${at.w} ${y2} C ${at.w * 0.6} ${y2 + sag}, ${at.w * 0.4} ${y1 + sag}, 0 ${y1}`;
   return (
     <svg
       className="thread"

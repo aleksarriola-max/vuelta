@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
 /** Raise this whenever the art is rendered again: browsers keep the old files otherwise. */
-const ART = 3;
+const ART = 4;
 /** AVIF is about a third lighter. Older browsers get WebP. */
 const PICTURE =
   typeof CSS !== "undefined" &&

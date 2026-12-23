@@ -20,6 +20,10 @@ export const topicStatus = v.union(
   v.literal("call"), // missed twice: a person should call
   v.literal("helped"), // the nurse talked with them and it is clear now
 );
+export const feel = v.union(v.literal("better"), v.literal("same"), v.literal("worse"));
+/** Days later: still knows when to call, knew it after hearing it again, or needs a person. */
+export const checked = v.union(v.literal("understood"), v.literal("recovered"), v.literal("call"));
+export const news = v.union(v.literal("worse"), v.literal("worried"), v.literal("forgot"));
 export const jobState = v.union(
   v.literal("submitting"),
   v.literal("uncertain"), // we never heard back from the submit; money stays reserved
@@ -33,6 +37,7 @@ export default defineSchema({
   boards: defineTable({
     token: v.string(),
     kind: v.union(v.literal("demo"), v.literal("test")),
+    first: v.optional(v.array(v.string())), // parts where a doctor chose to begin with the second explanation
   }).index("by_token", ["token"]),
 
   // One (fictional) patient on a board.
@@ -71,6 +76,24 @@ export default defineSchema({
     .index("by_session", ["sessionId"])
     .index("by_said", ["said"])
     .index("by_fresh", ["fresh"]),
+
+  // One patient after going home. Results only: how they feel, and if they still know when to call.
+  // Never their words. Deleted after 30 days, or as soon as the patient stops sharing.
+  homes: defineTable({
+    sessionId: v.id("sessions"),
+    boardId: v.id("boards"),
+    leftAt: v.number(),
+    skipped: v.number(), // days the demo jumped ahead
+    shares: v.boolean(), // the patient said the nurse can see this
+    family: v.optional(v.string()), // the link the patient gave to someone at home
+    felt: v.array(v.object({ day: v.number(), how: feel })),
+    check: v.optional(v.object({ day: v.number(), result: checked })),
+    open: v.array(news), // what the nurse still has to talk with them about
+    talkedAt: v.optional(v.number()), // the last time she did
+  })
+    .index("by_session", ["sessionId"])
+    .index("by_board", ["boardId"])
+    .index("by_family", ["family"]),
 
   // One thing the patient said, and what we took it to mean. Deleted after a day.
   turns: defineTable({

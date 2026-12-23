@@ -31,6 +31,11 @@ with sync_playwright() as pw:
     p.wait_for_timeout(500)
     p.screenshot(path=out("care.png"))
 
+    go(p, "")
+    p.locator(".web").scroll_into_view_if_needed()
+    p.wait_for_timeout(1200)
+    p.locator(".web").screenshot(path=out("thread.png"))
+
     # One patient: three right answers and the sheet
     p = page(b, 1280, 900)
     go(p, "demo")
