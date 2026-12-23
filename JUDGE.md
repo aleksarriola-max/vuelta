@@ -15,7 +15,7 @@ Three minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-l
 
 ## Questions you might have
 
-**Is the avatar real?** If a clip shows an illustrated nurse, its Hedra video hasn't been made yet. She speaks with your browser's own voice. Real jobs show their price and timing on the Proof page.
+**Is the avatar real?** If a clip shows an illustrated nurse, its Hedra video hasn't been made yet. She speaks with your browser's own voice. Real jobs show their price and timing on the *How we know* page.
 
 **Is the public crew run a language model?** No. It uses a built-in writer, so visitors can't spend our wallet. Runs with a model through Hedra appear lower on the same page once we've done and approved them.
 
@@ -25,4 +25,4 @@ Three minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-l
 
 **What can Hedra do here that a browser can't?** Let Alma speak with the voice of the patient's own nurse, in a language that nurse doesn't speak. The code is in [`convex/pipeline.ts`](convex/pipeline.ts) (`startNurseVoice`). If the clips you see say whose voice it is, it has run for real.
 
-**Does it work better than a handout?** We don't know yet. The Proof page will show our informal test, whatever it says.
+**Does it work better than a handout?** We don't know yet. The *How we know* page will show our informal test, whatever it says.

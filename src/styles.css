@@ -278,45 +278,12 @@ h2,
   background: var(--ink);
   color: #fff;
 }
-.loop,
 .rule {
   padding: clamp(2.5rem, 6vw, 5rem) clamp(1rem, 4vw, 3rem);
 }
-.loop h2,
 .rule h2 {
   font-size: clamp(1.9rem, 4vw, 3.2rem);
   letter-spacing: -0.03em;
-}
-.loop ol {
-  list-style: none;
-  padding: 0;
-  margin: 2rem 0 0;
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  border-top: 4px solid var(--thread);
-}
-.loop li {
-  position: relative;
-  padding: 1.6rem 1.5rem 0 0;
-}
-.loop h3 {
-  font-size: 1.3rem;
-  margin-bottom: 0.4rem;
-}
-.loop li::before,
-.loop li::after {
-  content: "";
-  position: absolute;
-  top: -15px;
-  left: 12px;
-  width: 4px;
-  height: 26px;
-  border-radius: 2px;
-  background: var(--thread);
-  rotate: 38deg;
-}
-.loop li::after {
-  rotate: -38deg;
 }
 .rule {
   background: var(--scrub);
@@ -1688,19 +1655,6 @@ td {
   }
   .pane-phone .pane-label {
     display: none;
-  }
-  .loop ol {
-    grid-template-columns: 1fr;
-    border: 0;
-  }
-  .loop li {
-    border-left: 4px solid var(--thread);
-    padding: 0 0 1.5rem 1.6rem;
-  }
-  .loop li::before,
-  .loop li::after {
-    top: 0;
-    left: -4px;
   }
   .rule,
   .split,
@@ -3657,4 +3611,74 @@ main {
 .one-stop {
   color: var(--alert);
   font-weight: 700;
+}
+
+/* What a tired reader needs first */
+.opening .lead.short {
+  display: none;
+}
+.page-doors {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.8rem;
+  margin: 2rem 0 0.5rem;
+}
+.page-doors a {
+  display: grid;
+  align-content: start;
+  gap: 0.2rem;
+  padding: 1rem 1.2rem;
+  background: var(--paper);
+  border-radius: 12px;
+  text-decoration: none;
+}
+.page-doors a:hover b {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.page-doors span {
+  color: var(--soft);
+}
+.alma ol {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0 0;
+}
+.care-history h2 {
+  margin-bottom: 0.6rem;
+}
+@media (max-width: 700px) {
+  .page-doors {
+    grid-template-columns: 1fr;
+  }
+  .care-tries {
+    flex-wrap: wrap;
+    margin-right: 0;
+  }
+  .care-ask {
+    flex-wrap: wrap;
+  }
+  .care-ask input {
+    flex: 1 1 100%;
+  }
+  .care-ask button {
+    width: 100%;
+  }
+}
+@media (max-width: 760px) {
+  .opening .lead.short {
+    display: block;
+    font-size: 1.1rem;
+    max-width: none;
+    margin-top: 0.5rem;
+  }
+}
+.alma .lead {
+  margin-top: 0.7rem;
+}
+.page .page-doors {
+  margin-top: 0;
+}
+.pane-label {
+  gap: 0.6rem;
 }

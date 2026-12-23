@@ -10,7 +10,7 @@ const es_notes: [RegExp, string][] = [
   [/^Rewrote the draft using.*/, "Reescribió el borrador con las razones del verificador."],
   [/^Wrote a draft from the approved.*/, "Escribió un borrador a partir de las líneas aprobadas."],
   [/^Wrote a draft and cited.*/, "Escribió un borrador y citó una línea por frase."],
-  [/^All nine guardrails.*/, "Pasó los nueve guardrails."],
+  [/^All nine guardrails.*/, "Pasó los nueve filtros."],
   [/^Stopped\. Sent back.*/, "Detenido. Vuelve al redactor con las razones."],
   [
     /^Stopped after (\d+) drafts.*/,
@@ -65,13 +65,11 @@ const en = {
     sound: "Sewing sounds",
     demo: "Demo",
     care: "Care",
-    listen: "Listening",
-    crew: "The crew",
-    guards: "Guardrails",
-    proof: "Proof",
+    proof: "How we know",
   },
   home: {
     title: "Understood, before the first night home.",
+    short: "Leaving the hospital? Alma explains, asks, and listens.",
     lead: "Alma tells you how to care for yourself. You tell her what you would do. Your nurse sees what isn't clear yet.",
     demo: "Try the demo",
     crew: "Watch the agents work",
@@ -119,7 +117,7 @@ const en = {
       } as Record<string, string>,
     },
     homes: {
-      title: "Did they go home knowing what to do?",
+      title: "Do people go home knowing what to do?",
       told: "of 100 people went home without part of it clear.",
       asked: "of 100, when someone asked them to say it back.",
       toldLabel: "They were only told",
@@ -132,26 +130,26 @@ const en = {
       source: "Read the study",
     },
     loopTitle: "A video isn't enough",
+    loopLead:
+      "So Alma asks. She's made of wool, and she never pretends to be a person. A real nurse is behind her.",
     loop: [
-      ["Explain", "A Hedra avatar explains one idea in about ten seconds."],
-      ["Listen", "The patient answers out loud, in their own words. Fast, nervous or in two languages."],
-      ["Explain again", "A miss brings a different clip and a new question. Never the same words twice."],
-      ["Hand over", "Two misses put a call on the nurse's board, with what to talk about."],
+      ["warm", "She explains", "One idea in about ten seconds, in plain words a person approved."],
+      ["listen", "She listens", "You answer out loud, in your own words. Fast, nervous or in two languages."],
+      [
+        "care",
+        "She explains it another way",
+        "New words and a new question. She never scolds, and never says it twice the same way.",
+      ],
+      [
+        "proud",
+        "She sews it shut, or calls a person",
+        "Two misses put a call on your nurse's board, with what to talk about.",
+      ],
     ],
     care: {
       title: "And every day after",
       lead: "Pick what happened to you. See what to do each day and when to call. Your notes stay on your device. If it isn't here, Alma looks in the public medical library.",
       go: "Find my care",
-    },
-    alma: {
-      title: "Meet Alma",
-      lead: "She's made of wool, and she never pretends to be a person. A real nurse is behind her, and sees what isn't clear yet.",
-      moods: [
-        ["warm", "She explains", "One idea at a time, in plain words a person approved."],
-        ["listen", "She listens", "She waits until you finish, and checks she heard you right."],
-        ["care", "She never scolds", "If something isn't clear, she explains it another way."],
-        ["proud", "She's glad with you", "And every idea you understand gets sewn shut."],
-      ],
     },
     lost: ["Don't", "rub the stitches."],
     lostNote: "One lost word turns care into harm.",
@@ -161,7 +159,8 @@ const en = {
     doors: [
       ["#/crew", "See a draft get stopped", "Plant a mistake and follow it through the crew."],
       ["#/guardrails", "Try to get past the guardrails", "Write anything. The checks run as you type."],
-      ["#/proof", "Check our numbers", "The exam, what it still misses, and a real job's receipt."],
+      ["#/listening", "Hear how it listens", "Two languages, nerves, glued words. See each step."],
+      ["#/proof", "Check our numbers", "Every exam, and what it still gets wrong."],
     ],
   },
   listen: {
@@ -408,13 +407,11 @@ export const SITE: Record<"en" | "es", typeof en> = {
       sound: "Sonidos de costura",
       demo: "Demo",
       care: "Cuidados",
-      listen: "Escucha",
-      crew: "Agentes",
-      guards: "Guardrails",
-      proof: "Pruebas",
+      proof: "Cómo sabemos",
     },
     home: {
       title: "Entendido, antes de la primera noche en casa.",
+      short: "¿Sales del hospital? Alma te explica, te pregunta y te escucha.",
       lead: "Alma te explica cómo cuidarte. Tú le dices qué harías. Tu enfermera ve lo que no quedó claro.",
       demo: "Probar la demo",
       crew: "Ver trabajar a los agentes",
@@ -462,7 +459,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         } as Record<string, string>,
       },
       homes: {
-        title: "¿Se fueron a casa sabiendo qué hacer?",
+        title: "¿La gente se va a casa sabiendo qué hacer?",
         told: "de cada 100 personas se fueron sin tener clara una parte.",
         asked: "de cada 100, cuando alguien les pidió que lo contaran.",
         toldLabel: "Solo se lo dijeron",
@@ -475,16 +472,24 @@ export const SITE: Record<"en" | "es", typeof en> = {
         source: "Leer el estudio",
       },
       loopTitle: "Un video no basta",
+      loopLead:
+        "Por eso Alma pregunta. Está hecha de lana y nunca finge ser una persona. Detrás de ella hay una enfermera de verdad.",
       loop: [
-        ["Explicar", "Un avatar de Hedra explica una idea en unos diez segundos."],
+        ["warm", "Explica", "Una idea en unos diez segundos, con palabras sencillas que aprobó una persona."],
         [
-          "Escuchar",
-          "El paciente responde en voz alta, con sus palabras. Rápido, con nervios o en dos idiomas.",
+          "listen",
+          "Escucha",
+          "Contestas en voz alta, con tus palabras. Rápido, con nervios o en dos idiomas.",
         ],
-        ["Volver a explicar", "Un fallo trae otro clip y otra pregunta. Nunca las mismas palabras."],
         [
-          "Pasar a una persona",
-          "Dos fallos ponen una llamada en el panel de la enfermera, con los puntos a tratar.",
+          "care",
+          "Lo explica de otra forma",
+          "Otras palabras y otra pregunta. Nunca regaña y nunca repite lo mismo.",
+        ],
+        [
+          "proud",
+          "Lo cose, o llama a una persona",
+          "Dos fallos ponen una llamada en el panel de tu enfermera, con lo que hay que hablar.",
         ],
       ],
       care: {
@@ -492,33 +497,16 @@ export const SITE: Record<"en" | "es", typeof en> = {
         lead: "Elige qué te pasó. Mira qué hacer cada día y cuándo llamar. Tus notas se quedan en tu dispositivo. Si no está aquí, Alma busca en la biblioteca médica pública.",
         go: "Ver mi cuidado",
       },
-      alma: {
-        title: "Te presento a Alma",
-        lead: "Está hecha de lana y nunca finge ser una persona. Detrás de ella hay una enfermera de verdad, que ve qué no quedó claro.",
-        moods: [
-          ["warm", "Explica", "Una idea a la vez, con palabras sencillas que aprobó una persona."],
-          ["listen", "Escucha", "Espera a que termines y confirma que te oyó bien."],
-          ["care", "Nunca regaña", "Si algo no está claro, lo explica de otra forma."],
-          ["proud", "Se alegra contigo", "Y cada idea que entiendes queda cosida."],
-        ],
-      },
       lost: ["No", "frotes los puntos."],
       lostNote: "Una palabra perdida convierte el cuidado en daño.",
       ruleTitle: "Los agentes proponen. El código comprueba. Una persona decide.",
       ruleBody:
-        "En salud, perder un “no” es peligroso. Por eso ninguna palabra de un agente llega al paciente sin el visto bueno de nueve guardrails, escritos en código, y de una persona.",
+        "En salud, perder un “no” es peligroso. Por eso ninguna palabra de un agente llega al paciente sin el visto bueno de nueve filtros, escritos en código, y de una persona.",
       doors: [
         ["#/crew", "Mira cómo se detiene un borrador", "Planta un error y síguelo entre los agentes."],
-        [
-          "#/guardrails",
-          "Intenta burlar los guardrails",
-          "Escribe lo que quieras. Se revisa mientras tecleas.",
-        ],
-        [
-          "#/proof",
-          "Revisa nuestros números",
-          "El examen, lo que aún se le escapa y el recibo de un job real.",
-        ],
+        ["#/guardrails", "Intenta burlar los filtros", "Escribe lo que quieras. Se revisa mientras tecleas."],
+        ["#/listening", "Mira cómo escucha", "Dos idiomas, nervios, palabras pegadas. Mira cada paso."],
+        ["#/proof", "Revisa nuestros números", "Cada examen y lo que todavía le sale mal."],
       ],
     },
     listen: {
@@ -613,7 +601,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
       agents: {
         reader: { name: "Lector", kind: "código", job: "Abre solo las líneas del tema" },
         writer: { name: "Redactor", kind: "agente", job: "Escribe lo que dice la enfermera" },
-        verifier: { name: "Verificador", kind: "código", job: "Corre nueve guardrails" },
+        verifier: { name: "Verificador", kind: "código", job: "Corre nueve filtros" },
         examiner: { name: "Examinador", kind: "código", job: "¿Se puede responder la pregunta?" },
         skeptic: { name: "Escéptico", kind: "agente", job: "Argumenta en contra" },
         person: { name: "Tú", kind: "persona", job: "Aprueba o rechaza" },
@@ -645,7 +633,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
       whys: swap(es_whys),
     },
     guards: {
-      title: "Intenta burlar los guardrails",
+      title: "Intenta burlar los filtros",
       intro:
         "Escribe lo que el avatar debería decirle a un paciente. El mismo código que protege los clips reales lo revisa mientras tecleas.",
       tryLabel: "Ejemplos",
@@ -748,7 +736,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         let: "pasó",
         held: "frenada",
       },
-      examTitle: "El examen de los guardrails",
+      examTitle: "El examen de los filtros",
       pick: "Cada marca es un borrador. Elige uno para leerlo.",
       legend: ["error plantado, detenido", "error plantado, no detectado", "seguro, aceptado"],
       caught: "errores plantados detenidos",

@@ -20,7 +20,7 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 | 0 | 23:00 | Video nuevo con el muñeco, un caso completo y el turno de la noche | Se ve en `/film.html` | Hecho |
 | 1 | 00:15 | Lenguaje: cada frase que ve o escucha un paciente, en los dos idiomas | Medido con índice de lectura, antes y después | Hecho |
 | 2 | 01:45 | Investigación: qué dice la evidencia, quién más hace esto, qué entregaron hoy los rivales | Cifras con fuente en el README; ideas ordenadas por valor | Hecho |
-| 3 | 03:15 | Auditoría como jurado cansado: cada página, teléfono y compu, sin instrucciones | Lista de fallas y sus arreglos | |
+| 3 | 03:15 | Auditoría como jurado cansado: cada página, teléfono y compu, sin instrucciones | Lista de fallas y sus arreglos | Hecho |
 | 4 | 04:45 | Auditoría técnica: abuso, límites, sin conexión, lentitud, accesibilidad | Hallazgos arreglados, con prueba | |
 | 5 | 06:15 | Entrega: README más corto, texto del formulario, guía para jueces | Alguien ajeno la lee en 2 minutos | |
 | 6 | 07:45 | Repaso final en el sitio real y reporte de la mañana | Reporte escrito para Aleks | |
@@ -50,6 +50,16 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 - **Error viejo encontrado:** si las palabras cosidas se partían en dos renglones, la segunda parte desaparecía. En teléfonos pasaba seguido. Arreglado.
 - La semana 2 lleva 21 entregas y solo dos dicen usar Hedra.
 
+### Ronda 3, 03:15
+Recorrí todas las páginas en teléfono y compu, en español en una y en inglés en la otra, con capturas.
+- **A los 10 segundos:** en el teléfono, la portada no decía qué es Vuelta. Ahora: "¿Sales del hospital? Alma te explica, te pregunta y te escucha."
+- **Menú:** seis páginas, y en el teléfono se cortaba. Quedan tres: Demo, Cuidados y Cómo sabemos. Las otras tres se abren desde ahí y desde la portada; sus enlaces no cambiaron.
+- **Repetido:** "Un video no basta" y "Te presento a Alma" decían casi lo mismo. Ahora son una sola sección.
+- **No era cierto:** la portada ofrecía "el recibo de un job real" de Hedra, y que "un avatar de Hedra explica". Todavía no hay ninguno. Quitado hasta que exista.
+- **Palabra rara:** "guardrails" en español ahora es "filtros".
+- En Cuidados, en el teléfono, el cuadro para escribir y los ejemplos se cortaban. Arreglado.
+- Cada página tiene su propio nombre en la pestaña.
+
 ## Para que Aleks revise
 
 Lista completa, antes y después: [`docs/FRASES.md`](FRASES.md). Estas son las que más importan:
@@ -60,3 +70,4 @@ Lista completa, antes y después: [`docs/FRASES.md`](FRASES.md). Estas son las q
 4. **Neumonía:** "respirar corto" ahora es "no puedes respirar hondo".
 5. **Alma, cuando no oye:** "Perdón, no te oí bien. ¿Me lo repites?"
 6. **Pantalla nueva en el historial:** "Ya pasaron unos días. ¿Todavía sabes cuándo llamar?"
+7. **Portada más corta:** la sección "Te presento a Alma" se unió con "Un video no basta". Si la extrañas, se puede regresar.

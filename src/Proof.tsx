@@ -30,6 +30,16 @@ export function ProofPage({ lang }: { lang: Lang }) {
         <p className="lead">{t.intro}</p>
         <PageAlma mood="warm" />
       </header>
+      <nav className="page-doors" aria-label={t.title}>
+        {SITE[lang].home.doors
+          .filter(([href]) => href !== "#/proof")
+          .map(([href, name, text]) => (
+            <a key={href} href={href}>
+              <b>{name}</b>
+              <span>{text}</span>
+            </a>
+          ))}
+      </nav>
       <Versus lang={lang} />
       <section>
         <h2>{t.examTitle}</h2>

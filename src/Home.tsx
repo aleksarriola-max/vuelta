@@ -13,7 +13,7 @@ export function Home({ lang }: { lang: Lang }) {
   const t = SITE[lang].home;
   return (
     <main>
-      <Stage lang={lang} title={t.title} lead={t.lead} />
+      <Stage lang={lang} title={t.title} lead={t.lead} short={t.short} />
       <section className="go">
         <a className="primary big" href="#/demo">
           {t.demo}
@@ -22,17 +22,7 @@ export function Home({ lang }: { lang: Lang }) {
       </section>
       <Scene pause={UI[lang].pause} play={UI[lang].play} />
       <Homes lang={lang} />
-      <section className="loop">
-        <h2>{t.loopTitle}</h2>
-        <ol>
-          {t.loop.map(([name, text]) => (
-            <li key={name}>
-              <h3>{name}</h3>
-              <p>{text}</p>
-            </li>
-          ))}
-        </ol>
-      </section>
+      <Loop t={t} />
       <section className="home-care on-dark">
         <div className="home-days">
           <h3>{ANKLE.name[lang]}</h3>
@@ -53,7 +43,6 @@ export function Home({ lang }: { lang: Lang }) {
           </a>
         </div>
       </section>
-      <Alma t={t.alma} />
       <section className="lost" aria-label={t.lost.join(" ")}>
         <p className="lost-line" aria-hidden="true">
           <span>{t.lost[0]}</span> {t.lost[1]}
@@ -78,24 +67,26 @@ export function Home({ lang }: { lang: Lang }) {
   );
 }
 
-function Alma({ t }: { t: { title: string; lead: string; moods: string[][] } }) {
+/** Alma beside the four things she does. Her face follows the one you're looking at. */
+function Loop({ t }: { t: { loopTitle: string; loopLead: string; loop: string[][] } }) {
   const [now, setNow] = useState(0);
+  const mood = t.loop[now][0] as Mood;
   return (
     <section className="alma">
-      <Face big mood={t.moods[now][0] as Mood} text={t.moods[now][0] === "warm" ? t.moods[now][2] : ""} />
+      <Face big mood={mood} text={mood === "warm" ? t.loop[now][2] : ""} />
       <div>
-        <h2>{t.title}</h2>
-        <p className="lead">{t.lead}</p>
-        <ul>
-          {t.moods.map(([mood, name, text], i) => (
-            <li key={mood}>
+        <h2>{t.loopTitle}</h2>
+        <p className="lead">{t.loopLead}</p>
+        <ol>
+          {t.loop.map(([key, name, text], i) => (
+            <li key={key}>
               <button aria-pressed={i === now} onClick={() => setNow(i)} onPointerEnter={() => setNow(i)}>
                 <b>{name}</b>
                 <span>{text}</span>
               </button>
             </li>
           ))}
-        </ul>
+        </ol>
       </div>
     </section>
   );

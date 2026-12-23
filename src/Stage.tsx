@@ -26,7 +26,8 @@ const SHOW = ["stitches", "ankle"];
  * down the street. The decision is the real one, made by the same code the
  * patient's phone uses.
  */
-export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: string }) {
+type Words = { lang: Lang; title: string; lead: string; short: string };
+export function Stage({ lang, title, lead, short }: Words) {
   const t = SITE[lang].home.try;
   const still = useStill();
   const [plan, setPlan] = useState("stitches");
@@ -142,6 +143,7 @@ export function Stage({ lang, title, lead }: { lang: Lang; title: string; lead: 
       <div className="opening-words">
         <h1>{title}</h1>
         <p className="lead">{lead}</p>
+        <p className="lead short">{short}</p>
       </div>
       <p className="opening-says" key={asked}>
         {asked}

@@ -20,6 +20,9 @@ const Admin = lazy(() => import("./Admin"));
 
 const isFlag = (f: string): f is Flag => ["diabetes", "thinner", "alone"].includes(f);
 
+/** Pages reached from "How we know". */
+const UNDER_PROOF = ["listening", "crew", "guardrails"];
+
 function useHash() {
   const [hash, setHash] = useState(location.hash);
   useEffect(() => {
@@ -45,6 +48,18 @@ export function App() {
   useEffect(() => {
     scrollTo(0, 0);
   }, [page]);
+  useEffect(() => {
+    const s = SITE[lang];
+    const names: Record<string, string> = {
+      demo: s.nav.demo,
+      care: s.nav.care,
+      proof: s.nav.proof,
+      listening: s.listen.title,
+      crew: s.crew.title,
+      guardrails: s.guards.title,
+    };
+    document.title = names[page] ? `${names[page]} | Vuelta` : `Vuelta: ${s.home.title}`;
+  }, [page, lang]);
   if (page === "p" && token)
     return (
       <main className="solo">
@@ -74,9 +89,6 @@ export function App() {
   const links = [
     ["demo", t.demo],
     ["care", t.care],
-    ["listening", t.listen],
-    ["crew", t.crew],
-    ["guardrails", t.guards],
     ["proof", t.proof],
   ] as const;
   return (
@@ -87,7 +99,13 @@ export function App() {
         </a>
         <nav aria-label="Vuelta">
           {links.map(([id, name]) => (
-            <a key={id} href={`#/${id}`} aria-current={page === id ? "page" : undefined}>
+            <a
+              key={id}
+              href={`#/${id}`}
+              aria-current={
+                page === id ? "page" : id === "proof" && UNDER_PROOF.includes(page) ? "true" : undefined
+              }
+            >
               {name}
             </a>
           ))}
