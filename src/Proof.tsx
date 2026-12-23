@@ -5,6 +5,7 @@ import { api } from "../convex/_generated/api";
 import { score } from "../eval/score";
 import { BLIND, HELD_OUT, scoreSpoken } from "../eval/spoken";
 import { checkDraft } from "../convex/crew/guards";
+import { Crowd } from "./Crowd";
 import { UI, type Lang } from "./i18n";
 import { Marked } from "./marks";
 import { SITE } from "./siteText";
@@ -41,6 +42,7 @@ export function ProofPage({ lang }: { lang: Lang }) {
           ))}
       </nav>
       <Versus lang={lang} />
+      <Crowd lang={lang} />
       <section>
         <h2>{t.examTitle}</h2>
         <div className="exam">

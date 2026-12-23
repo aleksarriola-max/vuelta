@@ -230,3 +230,10 @@ Checked the first screen against three questions: is it clear in ten seconds, is
 visitor cause something (`docs/AUDITORIA.md`). Now it says who it's for, a thread runs from the cut to what the nurse sees,
 and missing twice shows "Needs a call". On a phone it all fits on one screen. "Try the demo" opens the guided path. If the
 server doesn't answer, the demo says so and shows a recording instead of waiting forever. No outsider has timed it yet.
+
+### 2026-12-23 - test: a whole hospital at once
+Wrote the prediction first, then made up to 256 phones answer in the same second on a real Convex engine
+(`load/README.md`). It never lost an answer, but the last nurse waited 24 to 44 seconds: every answer added one to one
+shared count. The count is now split in 160 with `@convex-dev/rate-limiter` and it takes about 4 seconds. Dropped lines:
+1,075 of 1,075 questions arrived once. There is a replay on *How we know*. The engine ran on a rented computer, not on the
+live site.

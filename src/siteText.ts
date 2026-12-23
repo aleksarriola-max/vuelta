@@ -355,6 +355,19 @@ const en = {
     earDanger: "dangerous answers accepted as right",
     earBody:
       "We wrote these sentences too, the way a microphone would write them: glued together, stuttered, misspelled, in two languages. On the first unseen run, 2 of 21 good answers were judged wrong. We fixed those rules afterwards and kept the first score.",
+    crowd: {
+      title: "What if a whole hospital answers at once?",
+      body: "One nurse has eight patients. Here everyone answers at the same second. Each cross is one answer. It's sewn when its nurse sees it.",
+      pick: "Patients at once",
+      rows: ["Before: one shared count", "Now: the count is split"],
+      last: "until the last nurse saw her answer",
+      waiting: (n: number) => (n === 1 ? "1 still waiting" : `${n} still waiting`),
+      found:
+        "Every answer added one to the same count, so each phone waited for the one before it. We split that count into 160 with Convex's own rate limiter. No answer was lost, before or after.",
+      caveat:
+        "A replay of a real measurement, at its real speed. It ran on Convex's engine on a rented computer, not on this site, so your times will be different.",
+      how: "How we measured it, and how to repeat it",
+    },
     versus: {
       title: "Would something simpler do?",
       body: (n: number) =>
@@ -719,6 +732,19 @@ export const SITE: Record<"en" | "es", typeof en> = {
       earDanger: "respuestas peligrosas aceptadas como buenas",
       earBody:
         "También escribimos estas frases nosotros, como las escribiría un micrófono: pegadas, tartamudeadas, mal escritas, en dos idiomas. En la primera corrida con frases nuevas, juzgó mal 2 de 21 respuestas buenas. Después corregimos esas reglas y conservamos la primera nota.",
+      crowd: {
+        title: "¿Y si contesta todo un hospital a la vez?",
+        body: "Cada enfermera tiene ocho pacientes. Aquí todos contestan en el mismo segundo. Cada cruz es una respuesta. Se cose cuando su enfermera la ve.",
+        pick: "Pacientes a la vez",
+        rows: ["Antes: una sola cuenta para todos", "Ahora: la cuenta está repartida"],
+        last: "hasta que la última enfermera vio su respuesta",
+        waiting: (n) => (n === 1 ? "falta 1" : `faltan ${n}`),
+        found:
+          "Cada respuesta sumaba uno a la misma cuenta, así que cada teléfono esperaba al anterior. Repartimos esa cuenta en 160 con la pieza oficial de Convex. No se perdió ninguna respuesta, ni antes ni después.",
+        caveat:
+          "Es la repetición de una medición real, a su velocidad real. Corrió con el motor de Convex en una computadora rentada, no en este sitio, así que tus tiempos serán distintos.",
+        how: "Cómo lo medimos y cómo repetirlo",
+      },
       versus: {
         title: "¿No bastaría algo más simple?",
         body: (n: number) =>

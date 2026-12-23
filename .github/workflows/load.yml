@@ -1,0 +1,49 @@
+# Many patients at once, against a real Convex engine that runs on this machine.
+# It never touches the public site and needs no key.
+name: load
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, "load/**"]
+    paths: ["load/run.mjs", ".github/workflows/load.yml"]
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        # In how many parts the shared count is split. Run by hand, it tries them all.
+        # "none" takes the count away, to see what is left.
+        shards: ${{ fromJSON(github.event_name == 'workflow_dispatch' && '["160", "1", "5", "10", "20", "40", "80", "none"]' || '["160"]') }}
+    env:
+      CONVEX_AGENT_MODE: anonymous
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - if: matrix.shards != '160' && matrix.shards != 'none'
+        run: |
+          sed -i -E '/reply:/s/shards. [0-9]+/shards: ${{ matrix.shards }}/' convex/lib.ts && grep "reply:" convex/lib.ts
+      - if: matrix.shards == 'none'
+        run: sed -i '/limitCrowd(ctx, "reply")/d' convex/voice/talk.ts
+      - name: start the engine
+        run: |
+          npx convex dev --tail-logs disable > /tmp/convex.log 2>&1 &
+          for i in $(seq 90); do grep -q "functions ready" /tmp/convex.log && break; sleep 2; done
+          tail -20 /tmp/convex.log
+          grep -E "^(VITE_)?CONVEX_URL" .env.local
+      - name: load
+        run: |
+          URL=$(grep -m1 -oE "http://127.0.0.1:[0-9]+" .env.local)
+          if [ "${{ matrix.shards }}" = 160 ]; then node load/run.mjs "$URL" after; fi
+          if [ "${{ matrix.shards }}" != 160 ]; then
+            SIZES=128,128,128,256,256,256 PHONES=0 node load/run.mjs "$URL" "shards-${{ matrix.shards }}"
+          fi
+      - if: always()
+        run: cat load/results/*.json; tail -40 /tmp/convex.log

@@ -1,4 +1,4 @@
-import { convexTest } from "convex-test";
+import { convexTest } from "./convex";
 import { beforeEach, describe, expect, test, vi } from "vitest";
 import { api, internal } from "../convex/_generated/api";
 import { topicsOf } from "../convex/care/checks";

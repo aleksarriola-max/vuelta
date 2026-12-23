@@ -4343,3 +4343,79 @@ main {
     height: 40rem;
   }
 }
+
+/* A whole hospital at once: every cross is one answer */
+.crowd-sizes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 1.2rem 0;
+}
+.crowd-sizes span {
+  font-weight: 600;
+  margin-right: 0.4rem;
+}
+.crowd-sizes button {
+  min-width: 3.6rem;
+  font-variant-numeric: tabular-nums;
+}
+.crowd-sizes [aria-pressed="true"] {
+  background: var(--ink);
+  color: #fff;
+}
+.crowd-rows {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.2rem;
+}
+.crowd-rows > div {
+  background: #dcebe4;
+  border-radius: 14px;
+  padding: 1.1rem 1.2rem 1.3rem;
+}
+.crowd-rows h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.crowd-time {
+  margin: 0.2rem 0 0.9rem;
+  min-height: 3.2em;
+}
+.crowd-time b {
+  font-size: 2rem;
+  font-variant-numeric: tabular-nums;
+  display: block;
+  line-height: 1.15;
+}
+.crowd-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  align-content: start;
+}
+/* An open cut, then two stitches across it. */
+.crowd-marks i {
+  width: 15px;
+  height: 15px;
+  border-radius: 4px;
+  background: linear-gradient(var(--danger, #c8482b), var(--danger, #c8482b)) center / 13px 4px no-repeat;
+  opacity: 0.55;
+}
+.crowd-marks .sewn {
+  opacity: 1;
+  background:
+    linear-gradient(45deg, transparent 42%, var(--thread) 42% 58%, transparent 58%),
+    linear-gradient(-45deg, transparent 42%, var(--thread) 42% 58%, transparent 58%);
+}
+@media (max-width: 640px) {
+  .crowd-rows {
+    grid-template-columns: 1fr;
+  }
+}
+.crowd-sizes button {
+  justify-content: center;
+}
+.crowd-rows + .measure {
+  margin-top: 1.2rem;
+}

@@ -48,6 +48,32 @@ Con la skill `visual-quality-hackathon`, mirando pantallas de 1440×900 y 390×8
 - **Lo que se quitó:** la opción de repetir el video, que en la portada no se entendía (ahí no hay video), y del camino guiado los botones para cambiar de paciente y usar otro teléfono.
 - **Sin comprobar:** con una persona ajena, con cronómetro, y en un teléfono real de gama media.
 
+## Las cuatro skills, 23 de diciembre en la tarde
+
+Notas nuestras, con guía. No predicen premios.
+
+| Skill | Resultado | Qué falta |
+|---|---|---|
+| `hackathon-winner` | **75 de 100** | Ver la tabla de abajo |
+| `sponsor-stress-test` | Convex **18 de 21** (en la mañana, 8; los ganadores leídos promedian 14.8). AssemblyAI 2, Hedra 1 | Que corran de verdad |
+| `visual-quality-hackathon` | Tres puertas arregladas | Un extraño que la lea en 10 segundos |
+| `cerebro-de-expertos` | Servidor: medido bajo carga. Seguridad y medición: bien | Voces reales |
+
+| Área | Nota | Qué la sube |
+|---|---|---|
+| Diseño, servidor, guardrails | 5 de 5 | Nada. No tocar |
+| Momento clave | 4 | Contestar **en voz alta** y que Alma entienda (AssemblyAI) |
+| Idea | 4 | La voz de tu enfermera en otro idioma (Hedra) |
+| IA, interfaz, entrega | 4 | Frases de personas reales; teléfono real; enviar |
+| Problema y persona | 3 | Una enfermera que lo pruebe y cambie algo |
+| Patrocinadores | 2 | Las dos llaves |
+| Uso real | 2 | Cinco personas ajenas |
+| Agentes | 2 | Una corrida con un modelo real |
+
+**Lo que dice esta tabla:** lo que depende de código ya está arriba. Lo que falta son llaves y personas.
+
+Convex: real 3, distintivo 2, presión 3, quiebre 3, medición 3, devuelto 2, visible 2. La prueba y los comentarios para su equipo están en [`load/README.md`](../load/README.md). Todavía no se les ha mandado nada.
+
 ## Lo que se intentó romper
 
 | Intento | Resultado |

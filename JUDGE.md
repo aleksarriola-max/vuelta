@@ -30,6 +30,8 @@ Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-li
 
 **Would keywords or a small model do the same?** On 171 new answers, keywords accepted 20 of 73 dangerous ones, a text-similarity model 20, and Vuelta 2 on its first runs. [`eval/VERSUS.md`](eval/VERSUS.md) has every answer. We didn't test a large language model as the judge.
 
+**What happens with many patients at once?** With 256 answering in the same second, the last nurse waited 24 to 44 seconds. We found why and it's now about 4. Press 128 or 256 in [the replay](https://rare-lion-544.convex.site/#/proof). It was measured on a rented computer, not on the live site ([how](load/README.md)).
+
 **Can it be fooled?** Yes. On new trick answers about who to call, half or more got through each time we wrote a new set ([`eval/PROMISES.md`](eval/PROMISES.md)). The nurse sees the exact words behind every yes.
 
 **What can Hedra do here that a browser can't?** Let Alma speak with the voice of the patient's own nurse, in a language that nurse doesn't speak. The code is in [`convex/pipeline.ts`](convex/pipeline.ts) (`startNurseVoice`). It hasn't run for real yet.

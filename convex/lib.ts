@@ -1,5 +1,7 @@
-import type { MutationCtx, QueryCtx } from "./_generated/server";
+import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { ConvexError } from "convex/values";
+import { components } from "./_generated/api";
+import type { MutationCtx, QueryCtx } from "./_generated/server";
 
 export const fail = (code: string): never => {
   throw new ConvexError({ code });
@@ -34,6 +36,20 @@ async function limitPer(ctx: MutationCtx, name: string, max: number, windowMs: n
   if (row.minute !== minute) return void (await ctx.db.patch(row._id, { minute, count: 1 }));
   if (row.count >= max) fail("TOO_BUSY");
   await ctx.db.patch(row._id, { count: row.count + 1 });
+}
+
+/**
+ * What a whole hospital does at the same second. With one shared count, every
+ * phone waited for the one before it: with 256 at once, the last nurse saw her
+ * answer 24 to 44 seconds late. Split into many small counts, phones hardly
+ * ever meet. How many: measured in load/README.md.
+ */
+const crowd = new RateLimiter(components.rateLimiter, {
+  reply: { kind: "fixed window", rate: 1600, period: MINUTE, shards: 160 },
+  question: { kind: "fixed window", rate: 800, period: MINUTE, shards: 80 },
+});
+export async function limitCrowd(ctx: MutationCtx, name: "reply" | "question") {
+  if (!(await crowd.limit(ctx, name)).ok) fail("TOO_BUSY");
 }
 
 /**

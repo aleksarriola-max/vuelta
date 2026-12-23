@@ -8,7 +8,7 @@ import { guideOf, linesFor } from "../care/guides";
 import type { Lang } from "../content";
 import { aboutMedicine } from "../crew/guards";
 import { SHEET } from "../crew/sheet";
-import { fail, limitEach, limitPerMinute, sessionByToken } from "../lib";
+import { fail, limitCrowd, limitEach, sessionByToken } from "../lib";
 import { settleAnswer } from "../patient";
 import { answerFromSheet } from "./ask";
 import { echoes } from "./echo";
@@ -40,7 +40,7 @@ export const reply = mutation({
   handler: async (ctx, a) => {
     const s = await current(ctx, a);
     await limitEach(ctx, "reply", s._id, 20);
-    await limitPerMinute(ctx, "reply", 300);
+    await limitCrowd(ctx, "reply");
     return await hear(ctx, s, a.text, a.spoken);
   },
 });
@@ -147,7 +147,7 @@ export const question = mutation({
     const s = await sessionByToken(ctx, a.token);
     if (!s) return fail("SESSION_NOT_FOUND");
     await limitEach(ctx, "question", s._id, 12);
-    await limitPerMinute(ctx, "question", 200);
+    await limitCrowd(ctx, "question");
     const text = a.text.trim().slice(0, MAX_CHARS);
     if (!text) return fail("EMPTY");
     const first = understand("call", 1, text).outcome;

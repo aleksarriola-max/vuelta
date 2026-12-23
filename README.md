@@ -86,9 +86,13 @@ No model judges a patient's answer. Plain code does, so it can be examined. Each
 
 We wrote the answers ourselves, with AI help. This compares methods and doesn't predict patients. Every answer is public: [methods](eval/VERSUS.md), [listening](eval/LISTENING.md), [the twelve plans](eval/CARE.md), [empty promises and trick answers](eval/PROMISES.md), [guardrails](eval/REPORT.md), [reading level](eval/READING.md).
 
+## We tried to break it
+
+**A whole hospital answering in the same second: with 256 phones, the last answer took 24 to 44 seconds to reach its nurse. Now it takes about 4.** Every answer was adding one to the same count. We split that count in 160 with Convex's rate limiter, after measuring eight ways to split it. Then we cut the line of 1,075 phones just as they sent a question: all 1,075 reached the nurse once, none twice. It broke first at our own shared count, not at Convex. [Watch the replay](https://rare-lion-544.convex.site/#/proof) · [Repeat it, no key needed](load/README.md)
+
 ## What Convex does here
 
-The live board and the words arriving on it, one patient's thread seen by four people at once, the evening shift of pretend patients on the scheduler, a spend limit that holds in one transaction, the library search, limits for each phone, the hourly deletion of patients' words, file storage, and hosting for the site.
+The live board and the words arriving on it, one patient's thread seen by four people at once, the evening shift of pretend patients on the scheduler, a spend limit that holds in one transaction, a limit shared by a whole hospital that nobody has to queue for, the library search, limits for each phone, the hourly deletion of patients' words, file storage, and hosting for the site.
 
 ## What Hedra will do here
 
@@ -102,7 +106,7 @@ The path is built: portrait, voice, avatar clips, price checked before each job,
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data: no account, no keys
-npm test                # 117 tests
+npm test                # 135 tests
 npm run eval            # every exam above
 ```
 

@@ -1,6 +1,6 @@
 import { tallyPromises } from "../eval/promise";
 import { who, whoAgain, whoFourth, whoThird } from "../eval/who";
-import { convexTest } from "convex-test";
+import { convexTest } from "./convex";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
 import { CARE_TOPICS, topicsOf } from "../convex/care/checks";
