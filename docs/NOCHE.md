@@ -1,0 +1,30 @@
+# Noche del 22 al 23 de diciembre
+
+**Meta:** que alguien que nunca vio Vuelta la entienda en 10 segundos, la use sin ayuda en su teléfono y no encuentre nada roto, en español y en inglés.
+
+Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda termina publicada y anotada aquí abajo.
+
+## Reglas de la noche
+
+- **Frases simples.** Lo pidió Aleks: "lo más básicas posibles", para cualquier persona. Una idea por frase, palabras de todos los días, sin términos médicos si hay una palabra común.
+- **Al simplificar no cambia lo médico.** Cada cambio se compara con su página de MedlinePlus y queda en la lista "Para que Aleks revise", con el antes y el después.
+- **Nada de esto se hace mientras duerme:** gastar, generar en Hedra, tocar llaves, inscribir o entregar el proyecto, publicar en redes, escribirle a alguien, borrar datos.
+- **No agregar por agregar.** Una ronda sirve si arregla algo que un jurado o un paciente notaría.
+- **Antes de publicar:** typecheck, pruebas, exámenes en 0 peligrosas, y verlo en el sitio real.
+- **Los errores también se anotan.**
+
+## Rondas
+
+| # | Hora (NY) | Qué | Listo cuando | Estado |
+|---|---|---|---|---|
+| 0 | 23:00 | Video nuevo con el muñeco, un caso completo y el turno de la noche | Se ve en `/film.html` | |
+| 1 | 00:15 | Lenguaje: cada frase que ve o escucha un paciente, en los dos idiomas | Medido con índice de lectura, antes y después | |
+| 2 | 01:45 | Investigación: qué dice la evidencia, quién más hace esto, qué entregaron hoy los rivales | Cifras con fuente en el README; ideas ordenadas por valor | |
+| 3 | 03:15 | Auditoría como jurado cansado: cada página, teléfono y compu, sin instrucciones | Lista de fallas y sus arreglos | |
+| 4 | 04:45 | Auditoría técnica: abuso, límites, sin conexión, lentitud, accesibilidad | Hallazgos arreglados, con prueba | |
+| 5 | 06:15 | Entrega: README más corto, texto del formulario, guía para jueces | Alguien ajeno la lee en 2 minutos | |
+| 6 | 07:45 | Repaso final en el sitio real y reporte de la mañana | Reporte escrito para Aleks | |
+
+## Bitácora
+
+## Para que Aleks revise
