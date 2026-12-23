@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** hedra-avatar, elevenlabs-v3, elevenlabs-voice-clone, gpt-image-2, glm-5.3-flash (all through Hedra)
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-23T00:58:04Z
+- **Last updated:** 2026-12-23T01:37:37Z
 
 ## Partner evidence
 
@@ -127,3 +127,10 @@ A 72-second film, made from the real app with a simulated microphone and a close
 cut being sewn. It says on screen that no Hedra clip exists yet. The code that films, titles,
 scores and joins it is in the repo. Phones now load a third of the art they did
 (`public/vuelta-film.mp4`, `blender/film/`, `blender/pack.py`).
+
+### 2026-12-22 - dc56223
+The demo now happens in two rooms: the nurse's board hangs in the ward and the phone is in
+the patient's home. One thread joins them, and a needle runs along it when an answer
+reaches the nurse. Sewing sounds, made in the browser, answer what the visitor does and
+can be turned off. The other pages share the same wall (`blender/rooms.py`,
+`src/Thread.tsx`, `src/sound.ts`).
