@@ -36,6 +36,14 @@ async function limitPer(ctx: MutationCtx, name: string, max: number, windowMs: n
   await ctx.db.patch(row._id, { count: row.count + 1 });
 }
 
+/**
+ * One phone or one board can't use up everybody's minute. Its own count comes
+ * first, so when it is over, the shared one isn't touched. The rows are cleaned
+ * up by the hourly job.
+ */
+export const limitEach = (ctx: MutationCtx, name: string, id: string, max: number) =>
+  limitPer(ctx, `${name}:${id}`, max, 60_000);
+
 export const boardByToken = async (ctx: QueryCtx, token: string) =>
   await ctx.db
     .query("boards")

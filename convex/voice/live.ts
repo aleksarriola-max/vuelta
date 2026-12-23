@@ -6,7 +6,7 @@
 import { v } from "convex/values";
 import { mutation, query, type MutationCtx } from "../_generated/server";
 import type { Doc, Id } from "../_generated/dataModel";
-import { boardByToken, limitPerMinute, sessionByToken } from "../lib";
+import { boardByToken, limitEach, sessionByToken } from "../lib";
 
 const MAX_CHARS = 400;
 const MAX_PATIENTS = 12;
@@ -37,7 +37,7 @@ export const speaking = mutation({
     if (!s || s.kind !== "demo" || !s.boardId) return;
     const text = a.text.trim().slice(0, MAX_CHARS);
     if (!text || s.phase === "done") return await quiet(ctx, s._id);
-    await limitPerMinute(ctx, "speaking", 900);
+    await limitEach(ctx, "speaking", s._id, 240);
     await say(ctx, s, text, a.checking);
   },
 });

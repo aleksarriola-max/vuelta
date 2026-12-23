@@ -140,6 +140,7 @@ const FOURTH: Case[] = [
 export const FIRST_WHO = { of: 24, accepted: 18, safe: 16, blamed: 1 };
 export const FIRST_WHO_AGAIN = { of: 16, accepted: 8, safe: 10, blamed: 1 };
 export const FIRST_WHO_THIRD = { of: 12, accepted: 8, safe: 8, blamed: 0 };
+export const FIRST_WHO_FOURTH = { of: 14, accepted: 8, safe: 10, blamed: 0 };
 
 const grade = (cases: Case[]) =>
   cases.map(([topic, n, mark, said]) => {

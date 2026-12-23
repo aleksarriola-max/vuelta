@@ -1,3 +1,5 @@
+import { tallyPromises } from "../eval/promise";
+import { who, whoAgain, whoFourth, whoThird } from "../eval/who";
 import { convexTest } from "convex-test";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { api } from "../convex/_generated/api";
@@ -10,7 +12,7 @@ import schema from "../convex/schema";
 import { FOLLOW_UPS } from "../convex/voice/lines";
 import { answers, options, tally, tricky } from "../eval/care";
 import { CARE_SAMPLES } from "../src/careSamples";
-import { RULES } from "../convex/voice/understand";
+import { RULES, understand } from "../convex/voice/understand";
 import { IDEAS } from "../src/ideas";
 import { modules } from "./modules";
 
@@ -212,4 +214,11 @@ test("days later Alma asks about when to call, and never sends the answers", asy
       expect(JSON.stringify(r)).not.toContain('"correct"');
     }
   expect(await t.query(api.care.round.last, { lang: "en", plan: "nope" })).toBeNull();
+});
+
+test("calling someone else, or not really saying yes, gets a question and never a miss", () => {
+  const now = tallyPromises([who(), whoAgain(), whoThird(), whoFourth()].flat());
+  expect(now.blamed).toBe(0);
+  expect(now.accepted).toBeLessThanOrEqual(3);
+  expect(understand("call", 1, "I call my sister right now").missing).toEqual(["call"]);
 });

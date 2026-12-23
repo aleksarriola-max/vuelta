@@ -12,6 +12,7 @@ import { browserLang, UI, type Lang } from "./i18n";
 import { errorText, Patient } from "./Patient";
 import { ProofPage } from "./Proof";
 import { ShiftPage } from "./Shift";
+import { Offline } from "./Safety";
 import { SITE } from "./siteText";
 import { setSound, soundOn } from "./sound";
 import { connectVoice } from "./voice";
@@ -34,8 +35,17 @@ function useHash() {
 }
 
 export function App() {
-  const [page, token, extra] = useHash();
   const [lang, setLang] = useState<Lang>(browserLang);
+  return (
+    <>
+      <Offline lang={lang} />
+      <Pages lang={lang} setLang={setLang} />
+    </>
+  );
+}
+
+function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
+  const [page, token, extra] = useHash();
   const [sound, hear] = useState(soundOn);
   // Alma's own ear and voice, when the server has them. Without them the browser's are used.
   const ready = useQuery(api.voice.speech.ready, {});

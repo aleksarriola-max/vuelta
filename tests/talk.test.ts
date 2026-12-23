@@ -137,6 +137,50 @@ describe("the conversation", () => {
     );
     expect(all).not.toMatch(/ducho|crema/);
   });
+  test("a very busy day doesn't keep anyone's words longer", async () => {
+    const { patientToken } = await demo();
+    const session = await t.run(
+      async (ctx) =>
+        (await ctx.db
+          .query("sessions")
+          .withIndex("by_token", (q) => q.eq("token", patientToken))
+          .unique())!,
+    );
+    const old = { sessionId: session._id, topicId: "dry", attempt: 1, correct: false, simulated: false };
+    const start = Date.now();
+    vi.useFakeTimers({ now: start });
+    try {
+      await t.run(async (ctx) => {
+        await ctx.db.insert("answers", { ...old, said: "zz an old secret", fresh: true });
+        for (let i = 0; i < 620; i++)
+          await ctx.db.insert("nurseNotes", { sessionId: session._id, text: "old question" });
+      });
+      vi.setSystemTime(start + 25 * 3600_000);
+      // Six hundred newer answers that come first in the alphabet used to hide the old one for good.
+      await t.run(async (ctx) => {
+        for (let i = 0; i < 600; i++)
+          await ctx.db.insert("answers", { ...old, said: `a new one ${i}`, fresh: true });
+      });
+      await t.mutation(internal.voice.talk.forget, {});
+      await t.finishAllScheduledFunctions(vi.runAllTimers);
+    } finally {
+      vi.useRealTimers();
+    }
+    const left = await t.run(async (ctx) => ({
+      notes: (await ctx.db.query("nurseNotes").collect()).length,
+      said: (await ctx.db.query("answers").collect()).filter((a) => a.said).map((a) => a.said!),
+    }));
+    expect(left.notes).toBe(0);
+    expect(left.said).not.toContain("zz an old secret");
+    expect(left.said).toHaveLength(600);
+  });
+  test("one phone can't use up everybody's turns", async () => {
+    const a = await demo();
+    const b = await demo();
+    for (let i = 0; i < 20; i++) await say(a.patientToken, "mmm");
+    await expect(say(a.patientToken, "mmm")).rejects.toThrow("TOO_BUSY");
+    expect((await say(b.patientToken, "no la mojo")).outcome).toBe("understood");
+  });
   test("what patients said is deleted after a day; the result stays", async () => {
     const { boardToken, patientToken } = await demo();
     await say(patientToken, "me ducho normal y la lavo bien");

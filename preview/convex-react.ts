@@ -47,3 +47,13 @@ export class ConvexReactClient {
 }
 export const ConvexProvider = ({ children }: { children?: ReactNode }) =>
   createElement(Fragment, null, children);
+
+/** `window.__offline = true` plays a lost connection. */
+export function useConvexConnectionState() {
+  const [on, set] = useState(true);
+  useEffect(() => {
+    const id = setInterval(() => set(!(window as { __offline?: boolean }).__offline), 200);
+    return () => clearInterval(id);
+  }, []);
+  return { isWebSocketConnected: on, hasEverConnected: true };
+}

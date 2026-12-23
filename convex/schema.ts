@@ -64,11 +64,13 @@ export default defineSchema({
     attempt: v.number(),
     choice: v.optional(v.number()), // picked from the list
     said: v.optional(v.string()), // or said in their own words; deleted after a day
+    fresh: v.optional(v.literal(true)), // still holds words. Goes away with them
     correct: v.boolean(),
     simulated: v.boolean(), // pressed "show me a wrong answer"
   })
     .index("by_session", ["sessionId"])
-    .index("by_said", ["said"]),
+    .index("by_said", ["said"])
+    .index("by_fresh", ["fresh"]),
 
   // One thing the patient said, and what we took it to mean. Deleted after a day.
   turns: defineTable({

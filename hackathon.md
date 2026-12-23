@@ -183,3 +183,9 @@ within days, so the care history asks again from day 2 (`src/Again.tsx`, `convex
 ### 2026-12-23 - a tired judge's walk
 Used every page as someone new. The menu went from six pages to three, two home sections that said the same
 thing became one, the phone now says what Vuelta is, and two lines about Hedra clips that don't exist yet are gone.
+
+### 2026-12-23 - technical audit
+Four new sets of trick answers about who to call, each committed before the rules read them: 18 of 24, 8 of 16,
+8 of 12 and 8 of 14 got through the first time (`eval/who.ts`, `convex/voice/who.ts`). The hourly deletion could
+miss old words on a busy day and erasing a big board left rows; both fixed with tests. Each phone has its own limit
+now, and the app says when the internet is gone (`src/Safety.tsx`).

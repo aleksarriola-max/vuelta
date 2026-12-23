@@ -13,7 +13,7 @@ import { CARE_TOPICS } from "../care/checks";
 import { GUIDES } from "../care/guides";
 import { TOPICS, type Lang } from "../content";
 import { SHEET } from "../crew/sheet";
-import { fail, limitPerDay, limitPerMinute, sessionByToken } from "../lib";
+import { fail, limitEach, limitPerDay, limitPerMinute, sessionByToken } from "../lib";
 import { lang } from "../schema";
 import { FOLLOW_UPS, LINES, OPEN_QUESTIONS } from "./lines";
 
@@ -51,7 +51,16 @@ export const ready = query({ args: {}, handler: async () => !!process.env.ASSEMB
 export const allow = internalMutation({
   args: { what: v.union(v.literal("ear"), v.literal("voice")), token: v.optional(v.string()) },
   handler: async (ctx, a) => {
-    if (a.token && !(await sessionByToken(ctx, a.token))) fail("SESSION_NOT_FOUND");
+    const s = a.token ? await sessionByToken(ctx, a.token) : null;
+    if (a.token && !s) fail("SESSION_NOT_FOUND");
+    // A phone on a board listens a few times a minute. The practice page, which has no board, shares a small part.
+    if (a.what === "ear") {
+      if (s) await limitEach(ctx, "ear", s._id, 8);
+      else {
+        await limitPerMinute(ctx, "practice ear", 8);
+        await limitPerDay(ctx, "practice ear", 120);
+      }
+    }
     await limitPerMinute(ctx, a.what, a.what === "ear" ? 40 : 30);
     await limitPerDay(ctx, a.what, a.what === "ear" ? 600 : 400);
   },

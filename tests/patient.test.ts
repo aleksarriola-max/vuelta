@@ -193,3 +193,23 @@ test("erasing a board leaves nothing behind", async () => {
   });
   expect(await t.query(api.boards.get, { boardToken: other.boardToken })).not.toBeNull();
 });
+
+test("erasing a board with hundreds of rows still leaves nothing behind", async () => {
+  const { boardToken, patientToken } = await demo();
+  vi.useFakeTimers();
+  try {
+    await t.run(async (ctx) => {
+      const s = (await ctx.db
+        .query("sessions")
+        .withIndex("by_token", (q) => q.eq("token", patientToken))
+        .unique())!;
+      for (let i = 0; i < 700; i++)
+        await ctx.db.insert("nurseNotes", { sessionId: s._id, text: "a question" });
+    });
+    await t.mutation(api.boards.erase, { boardToken });
+    await t.finishAllScheduledFunctions(vi.runAllTimers);
+    expect(await t.run(async (ctx) => (await ctx.db.query("nurseNotes").collect()).length)).toBe(0);
+  } finally {
+    vi.useRealTimers();
+  }
+});

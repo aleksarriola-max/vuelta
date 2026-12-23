@@ -112,7 +112,13 @@ export async function settleAnswer(ctx: MutationCtx, s: Doc<"sessions">, given: 
   const topics = topicsOf(s.plan);
   const topic = topics[s.topicIndex];
   const why = topic.questions[s.attempt - 1].why[s.lang];
-  await ctx.db.insert("answers", { sessionId: s._id, topicId: topic.id, attempt: s.attempt, ...given });
+  await ctx.db.insert("answers", {
+    sessionId: s._id,
+    topicId: topic.id,
+    attempt: s.attempt,
+    ...given,
+    ...(given.said ? { fresh: true as const } : {}),
+  });
 
   const { correct } = given;
   const statuses = [...s.statuses];

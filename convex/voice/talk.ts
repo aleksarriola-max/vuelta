@@ -1,4 +1,5 @@
 import { v } from "convex/values";
+import { internal } from "../_generated/api";
 import type { Doc } from "../_generated/dataModel";
 import { internalMutation, mutation, type MutationCtx } from "../_generated/server";
 import { topicsOf } from "../care/checks";
@@ -6,7 +7,7 @@ import { guideOf, linesFor } from "../care/guides";
 import type { Lang } from "../content";
 import { aboutMedicine } from "../crew/guards";
 import { SHEET } from "../crew/sheet";
-import { fail, limitPerMinute, sessionByToken } from "../lib";
+import { fail, limitEach, limitPerMinute, sessionByToken } from "../lib";
 import { settleAnswer } from "../patient";
 import { answerFromSheet } from "./ask";
 import { echoes } from "./echo";
@@ -36,8 +37,10 @@ async function current(ctx: MutationCtx, a: { token: string; topicIndex: number;
 export const reply = mutation({
   args: { ...step, text: v.string(), spoken: v.boolean() },
   handler: async (ctx, a) => {
+    const s = await current(ctx, a);
+    await limitEach(ctx, "reply", s._id, 20);
     await limitPerMinute(ctx, "reply", 300);
-    return await hear(ctx, await current(ctx, a), a.text, a.spoken);
+    return await hear(ctx, s, a.text, a.spoken);
   },
 });
 
@@ -140,9 +143,10 @@ export async function hear(ctx: MutationCtx, s: Doc<"sessions">, raw: string, sp
 export const question = mutation({
   args: { token: v.string(), text: v.string() },
   handler: async (ctx, a) => {
-    await limitPerMinute(ctx, "question", 200);
     const s = await sessionByToken(ctx, a.token);
     if (!s) return fail("SESSION_NOT_FOUND");
+    await limitEach(ctx, "question", s._id, 12);
+    await limitPerMinute(ctx, "question", 200);
     const text = a.text.trim().slice(0, MAX_CHARS);
     if (!text) return fail("EMPTY");
     const first = understand("call", 1, text).outcome;
@@ -180,30 +184,36 @@ export const forget = internalMutation({
   args: {},
   handler: async (ctx) => {
     const before = Date.now() - KEEP_MS;
-    for (const t of await ctx.db
-      .query("turns")
-      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
-      .take(500))
-      await ctx.db.delete(t._id);
-    for (const x of await ctx.db
-      .query("speaking")
-      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
-      .take(500))
-      await ctx.db.delete(x._id);
-    for (const x of await ctx.db
-      .query("library")
-      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
-      .take(500))
-      await ctx.db.delete(x._id);
-    for (const n of await ctx.db
-      .query("nurseNotes")
-      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
-      .take(500))
-      await ctx.db.delete(n._id);
+    const AT_ONCE = 500;
+    let full = false;
+    for (const table of ["turns", "speaking", "library", "nurseNotes"] as const) {
+      const old = await ctx.db
+        .query(table)
+        .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
+        .take(AT_ONCE);
+      for (const x of old) await ctx.db.delete(x._id);
+      full ||= old.length === AT_ONCE;
+    }
+    const said = await ctx.db
+      .query("answers")
+      .withIndex("by_fresh", (q) => q.eq("fresh", true).lt("_creationTime", before))
+      .take(AT_ONCE);
+    for (const a of said) await ctx.db.patch(a._id, { said: undefined, fresh: undefined });
+    full ||= said.length === AT_ONCE;
+    // Answers from before `fresh` existed. There are few, and no new ones.
     for (const a of await ctx.db
       .query("answers")
       .withIndex("by_said", (q) => q.gt("said", "").lt("said", "\uffff"))
-      .take(500))
-      if (a._creationTime < before) await ctx.db.patch(a._id, { said: undefined });
+      .take(AT_ONCE))
+      if (!a.fresh && a._creationTime < before) await ctx.db.patch(a._id, { said: undefined });
+    // One phone's or one board's own counts, once their minute is long gone.
+    const minute = Math.floor(before / 60_000);
+    for (const w of await ctx.db
+      .query("rateWindows")
+      .withIndex("by_creation_time", (q) => q.lt("_creationTime", before))
+      .take(AT_ONCE))
+      if (w.name.includes(":") && w.minute < minute) await ctx.db.delete(w._id);
+    // A busy day doesn't get to keep anyone's words longer: go on until nothing is left.
+    if (full) await ctx.scheduler.runAfter(0, internal.voice.talk.forget, {});
   },
 });

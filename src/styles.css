@@ -3682,3 +3682,25 @@ main {
 .pane-label {
   gap: 0.6rem;
 }
+.offline p {
+  position: fixed;
+  inset: auto 1rem 1rem;
+  z-index: 50;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.7rem 1.1rem;
+  border-radius: 10px;
+  background: #f0bd4b;
+  color: #1c1503;
+  font-weight: 700;
+  box-shadow: 0 6px 24px #0006;
+}
+/* The name lines up with the doll's right side, so it never leaves the window. */
+@media (max-width: 1500px) {
+  .opening .doll-tag {
+    left: auto !important;
+    right: 0;
+    transform: translateY(-0.6rem);
+  }
+}

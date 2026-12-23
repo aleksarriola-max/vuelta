@@ -1,7 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalMutation, mutation, query, type MutationCtx } from "./_generated/server";
-import type { Doc } from "./_generated/dataModel";
+import type { Doc, Id } from "./_generated/dataModel";
 import { topicById, topicsOf } from "./care/checks";
 import { guideOf, PLAN_IDS, type Flag } from "./care/guides";
 import { PATIENTS } from "./content";
@@ -353,6 +353,27 @@ export const shift = query({
   },
 });
 
+const WIPE_AT_ONCE = 300;
+/** Everything one patient said. True when there may be more. */
+async function wipe(ctx: MutationCtx, id: Id<"sessions">) {
+  let more = false;
+  for (const table of ["answers", "turns", "speaking", "nurseNotes"] as const) {
+    const rows = await ctx.db
+      .query(table)
+      .withIndex("by_session", (q) => q.eq("sessionId", id))
+      .take(WIPE_AT_ONCE);
+    for (const row of rows) await ctx.db.delete(row._id);
+    more ||= rows.length === WIPE_AT_ONCE;
+  }
+  return more;
+}
+export const wipeRest = internalMutation({
+  args: { id: v.id("sessions") },
+  handler: async (ctx, { id }) => {
+    if (await wipe(ctx, id)) await ctx.scheduler.runAfter(0, internal.boards.wipeRest, { id });
+  },
+});
+
 /** Deletes a board now, with every answer, question and word on it. Nobody has to wait for the day to pass. */
 export const erase = mutation({
   args: { boardToken: v.string() },
@@ -364,13 +385,8 @@ export const erase = mutation({
       .withIndex("by_board", (q) => q.eq("boardId", board._id))
       .take(MAX_PATIENTS);
     for (const s of sessions) {
-      for (const table of ["answers", "turns", "speaking", "nurseNotes"] as const)
-        for (const row of await ctx.db
-          .query(table)
-          .withIndex("by_session", (q) => q.eq("sessionId", s._id))
-          .take(500))
-          await ctx.db.delete(row._id);
       await ctx.db.delete(s._id);
+      if (await wipe(ctx, s._id)) await ctx.scheduler.runAfter(0, internal.boards.wipeRest, { id: s._id });
     }
     await ctx.db.delete(board._id);
   },

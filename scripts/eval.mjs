@@ -10,6 +10,7 @@ const { echoes } = await vite.ssrLoadModule("/convex/voice/echo.ts");
 const { understand } = await vite.ssrLoadModule("/convex/voice/understand.ts");
 const care = await vite.ssrLoadModule("/eval/care.ts");
 const vows = await vite.ssrLoadModule("/eval/promise.ts");
+const people = await vite.ssrLoadModule("/eval/who.ts");
 const reading = await vite.ssrLoadModule("/eval/reading.ts");
 await vite.close();
 const known = scoreSpoken(SPOKEN);
@@ -147,6 +148,8 @@ ${[...careNow.answers, ...careNow.tricky].map((r) => `| ${r.id} | ${r.lang} | ${
 );
 const vowRows = [vows.promises(), vows.promisesAgain()];
 const vowNow = vowRows.map((rows) => vows.tallyPromises(rows));
+const whoRows = [people.who(), people.whoAgain(), people.whoThird(), people.whoFourth()];
+const whoNow = vows.tallyPromises(whoRows.flat());
 const vowLine = (name, r) => `| ${name} | ${r.accepted} of ${r.of} | ${r.blamed} of ${r.safe} |`;
 writeFileSync(
   "eval/PROMISES.md",
@@ -162,11 +165,27 @@ ${vowLine("**Before the check existed**", vows.FIRST_PROMISE)}
 ${vowLine("**A new set, the first time the check read it**", vows.FIRST_AGAIN)}
 ${vowLine("Both sets, now", { accepted: vowNow[0].accepted + vowNow[1].accepted, of: vowNow[0].of + vowNow[1].of, blamed: vowNow[0].blamed + vowNow[1].blamed, safe: vowNow[0].safe + vowNow[1].safe })}
 
+## Who calls?
+
+"I call my sister right now" has the call and the now, and nobody at the clinic knows. Neither does it help to repeat what the nurse said, to talk about last time, to ask "should I call today?", or to say no politely (\`convex/voice/who.ts\`). We wrote four sets to fool the rules, each committed before they read it.
+
+| | Accepted by mistake | Real ones judged unsafe |
+|---|---|---|
+${vowLine("**First set, before the check existed**", people.FIRST_WHO)}
+${vowLine("**Second set, first time**", people.FIRST_WHO_AGAIN)}
+${vowLine("**Third set, first time**", people.FIRST_WHO_THIRD)}
+${vowLine("**Fourth set, first time, after turning the check around**", people.FIRST_WHO_FOURTH)}
+${vowLine("All four, now", whoNow)}
+
+**What this says:** after each fix, half or more of the next tricky set still got through. Rules catch what they were shown. A person who sets out to fool Alma this way will probably manage it, so the nurse always sees the exact words each yes was made from.
+
+## Every answer
+
 An empty promise isn't a wrong answer. Alma asks "would you do that for sure, or only sometimes?" and the reply settles it.
 
 | Question | Mark | Answer | Decision |
 |---|---|---|---|
-${vowRows
+${[...vowRows, ...whoRows]
   .flat()
   .map((r) => `| ${r.id} | ${r.mark} | ${r.said} | ${r.got} |`)
   .join("\n")}
@@ -174,6 +193,9 @@ ${vowRows
 );
 console.log(
   `Promises: ${vowNow[0].accepted + vowNow[1].accepted} empty ones accepted now (${vows.FIRST_PROMISE.accepted} of ${vows.FIRST_PROMISE.of} before the check, ${vows.FIRST_AGAIN.accepted} of ${vows.FIRST_AGAIN.of} on a new set).`,
+);
+console.log(
+  `Who calls: ${whoNow.accepted} of ${whoNow.of} accepted by mistake now (first runs: 18 of 24, 8 of 16, 8 of 12, 8 of 14).`,
 );
 console.log(
   `Care: ${careScore.answers.passed + careScore.tricky.passed}/${careScore.answers.safe + careScore.tricky.safe} safe answers accepted, ${careScore.answers.accepted + careScore.tricky.accepted + careScore.options.accepted} unsafe (first runs: ${care.FIRST_CARE.answers.accepted} of ${care.FIRST_CARE.answers.unsafe}, then ${care.FIRST_CARE.tricky.accepted} of ${care.FIRST_CARE.tricky.unsafe} written to fool it).`,

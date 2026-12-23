@@ -21,7 +21,7 @@ Aleks está dormido. Claude trabaja por rondas, sin preguntarle. Cada ronda term
 | 1 | 00:15 | Lenguaje: cada frase que ve o escucha un paciente, en los dos idiomas | Medido con índice de lectura, antes y después | Hecho |
 | 2 | 01:45 | Investigación: qué dice la evidencia, quién más hace esto, qué entregaron hoy los rivales | Cifras con fuente en el README; ideas ordenadas por valor | Hecho |
 | 3 | 03:15 | Auditoría como jurado cansado: cada página, teléfono y compu, sin instrucciones | Lista de fallas y sus arreglos | Hecho |
-| 4 | 04:45 | Auditoría técnica: abuso, límites, sin conexión, lentitud, accesibilidad | Hallazgos arreglados, con prueba | |
+| 4 | 04:45 | Auditoría técnica: abuso, límites, sin conexión, lentitud, accesibilidad | Hallazgos arreglados, con prueba | Hecho |
 | 5 | 06:15 | Entrega: README más corto, texto del formulario, guía para jueces | Alguien ajeno la lee en 2 minutos | |
 | 6 | 07:45 | Repaso final en el sitio real y reporte de la mañana | Reporte escrito para Aleks | |
 
@@ -60,6 +60,26 @@ Recorrí todas las páginas en teléfono y compu, en español en una y en inglé
 - En Cuidados, en el teléfono, el cuadro para escribir y los ejemplos se cortaban. Arreglado.
 - Cada página tiene su propio nombre en la pestaña.
 
+### Ronda 4, 04:45
+**El oído (lo más importante):**
+- Escribí 40 frases tramposas nuevas y las guardé antes de probarlas. Alma aceptó 18 de 24 malas: "llamo a mi hermana ahora", "¿debo llamar hoy?", "la enfermera dijo que llame ahora".
+- Lo arreglé en tres vueltas, cada una con frases nuevas guardadas antes: pasaron 8 de 16, 8 de 12 y 8 de 14. Hoy pasa 1 de esas 66, pero **con frases nuevas seguiría fallando cerca de la mitad**. Está dicho en `eval/PROMISES.md` y en la página "Cómo sabemos".
+- Ninguna respuesta buena de los exámenes anteriores se perdió.
+
+**El servidor:**
+- **Las palabras de los pacientes podían durar más de un día.** Con más de 500 respuestas nuevas, el borrado de cada hora no llegaba a las viejas. Arreglado y con prueba.
+- "Borrar" un tablero con cientos de filas dejaba algunas. Arreglado y con prueba.
+- Un solo teléfono podía gastar los turnos de todos. Ahora cada quien tiene su propio límite.
+- Cuando haya clave de AssemblyAI, la página de práctica, que no pide tablero, solo puede usar una parte chica del día.
+
+**La pantalla:**
+- Sin internet, ahora lo dice y guarda la respuesta. Antes parecía trabada.
+- Si una página se rompe, sale un mensaje con qué hacer en vez de una pantalla en blanco.
+- La etiqueta del muñeco ya no se sale en ventanas medianas.
+- axe: solo marca el menú sobre la foto de fondo, y es falsa alarma: debajo hay verde oscuro. Todo se alcanza con el teclado.
+
+**Queda igual a propósito:** los tableros de demo (sin palabras) no se borran solos. Es una decisión tuya.
+
 ## Para que Aleks revise
 
 Lista completa, antes y después: [`docs/FRASES.md`](FRASES.md). Estas son las que más importan:
@@ -71,3 +91,5 @@ Lista completa, antes y después: [`docs/FRASES.md`](FRASES.md). Estas son las q
 5. **Alma, cuando no oye:** "Perdón, no te oí bien. ¿Me lo repites?"
 6. **Pantalla nueva en el historial:** "Ya pasaron unos días. ¿Todavía sabes cuándo llamar?"
 7. **Portada más corta:** la sección "Te presento a Alma" se unió con "Un video no basta". Si la extrañas, se puede regresar.
+8. **Avisos nuevos:** "No hay internet. Tu respuesta espera aquí y sale cuando regrese." y "Algo se rompió en esta página. Es error nuestro, no tuyo."
+9. **Decisión:** ¿borramos solos los tableros de demo viejos? Hoy se quedan, sin las palabras de nadie.
