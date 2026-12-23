@@ -12,7 +12,7 @@ import { boardChanged, forgetTrips } from "./crossing";
 import { JudgeCard } from "./Judge";
 import { Thread } from "./Thread";
 import { THREAD } from "./threadText";
-import { art } from "./felt";
+import { art, askFor } from "./felt";
 
 type Demo = { boardToken: string; patientToken: string; want: string };
 /** The demo goes on when they come back from the shift or the doctor's page. */
@@ -43,6 +43,7 @@ export function DemoPage({
   const [seen, setSeen] = useState("");
   const wanted = useRef<string | null>(demo?.want ?? null);
   const room = useRef<HTMLElement>(null);
+  useEffect(() => askFor("room-home.webp", "dry", "nurse", "suture"), []);
   const live = useQuery(api.boards.get, demo ? { boardToken: demo.boardToken } : "skip");
   const news = live?.patients.map((p) => p.statuses.join() + (p.home?.news.join() ?? "")).join("|") ?? "";
   useEffect(() => {

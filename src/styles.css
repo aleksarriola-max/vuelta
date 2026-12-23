@@ -299,19 +299,24 @@ h2,
 }
 
 .lost {
-  padding: clamp(3rem, 8vw, 7rem) clamp(1rem, 4vw, 3rem);
-  background: var(--paper);
-  overflow: hidden;
+  grid-column: 1 / -1;
+  padding-bottom: clamp(1.4rem, 4vw, 3rem);
+  border-bottom: 3px dashed #a99fff;
 }
 .lost-line {
   font:
-    750 clamp(2.6rem, 10.5vw, 10rem)/0.98 "Bricolage Grotesque Variable",
+    750 clamp(2.6rem, 8.4vw, 8rem)/0.98 "Bricolage Grotesque Variable",
     sans-serif;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.05em;
+}
+.lost > p:last-child {
+  margin-top: 0.9rem;
+  font-size: 1.35rem;
+  color: #d5e8e0;
 }
 .lost-line span {
   display: inline-block;
-  color: var(--good);
+  color: #f0bd4b;
   animation: vanish 5s infinite;
   transform-origin: left bottom;
 }
@@ -320,25 +325,21 @@ h2,
   38% {
     opacity: 1;
     transform: none;
-    color: var(--good);
+    color: #f0bd4b;
   }
   48% {
-    color: var(--alert);
+    color: #f3a283;
   }
   58%,
   88% {
     opacity: 0.08;
     transform: rotate(-4deg) translateY(12%);
-    color: var(--alert);
+    color: #f3a283;
   }
   100% {
     opacity: 1;
     transform: none;
   }
-}
-.lost .lead {
-  margin-top: 1.2rem;
-  font-size: 1.5rem;
 }
 
 /* pages */
@@ -2802,13 +2803,15 @@ main {
   padding: 0.7rem 1rem;
 }
 .plan-lines {
-  columns: 2 22rem;
-  column-gap: 3rem;
-  margin-top: 1.8rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 2rem 3rem;
+  margin: 1.8rem 0;
 }
 .plan-lines > div {
-  break-inside: avoid;
-  margin-bottom: 1.8rem;
+  display: grid;
+  align-content: start;
+  gap: 1.8rem;
 }
 .plan-lines ul,
 .one-worse ul {
@@ -2824,12 +2827,6 @@ main {
 .plan-now h3,
 .plan-call h3 {
   color: var(--alert);
-}
-.plan-side {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
-  gap: 2rem 3rem;
-  margin: 0.6rem 0 1.4rem;
 }
 .plan-days {
   list-style: none;
@@ -3122,12 +3119,6 @@ main {
   .top nav a {
     flex: none;
   }
-}
-.plan-side {
-  margin-top: 2.2rem;
-}
-.plan-lines > div:last-child {
-  margin-bottom: 0;
 }
 @media (max-width: 860px) {
   .care-words .lead {
@@ -3486,43 +3477,31 @@ main {
 .homes-street {
   display: grid;
   grid-template-columns: repeat(20, 1fr);
-  gap: 0.7rem clamp(0.3rem, 1vw, 1rem);
+  gap: 0.35rem clamp(0.1rem, 0.6vw, 0.6rem);
   margin: 2rem 0 1.6rem;
 }
-.homes-street svg {
-  width: 100%;
-  overflow: visible;
+.homes-street i {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--homes) 0 0 / 400% 100%;
+}
+.homes-street i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--homes) 33.33% 0 / 400% 100%;
+  opacity: 0;
+  transition: opacity 0.5s;
   transition-delay: inherit;
 }
-.homes-street path {
-  stroke-linejoin: round;
-  stroke-width: 2;
-  transition: fill 0.5s;
-  transition-delay: inherit;
+.homes-street i:nth-child(3n)::after {
+  background-position-x: 66.67%;
 }
-.homes-street .wall {
-  fill: #1b403a;
+.homes-street i:nth-child(4n)::after {
+  background-position-x: 100%;
 }
-.homes-street .roof {
-  fill: #2b564e;
-}
-.homes-street .pane {
-  fill: #081a17;
-}
-.homes-street .on .wall {
-  fill: #a9583a;
-}
-.homes-street .on:nth-child(3n) .wall {
-  fill: #4a55a8;
-}
-.homes-street .on:nth-child(4n) .wall {
-  fill: #35806c;
-}
-.homes-street .on .roof {
-  fill: #e3dcc4;
-}
-.homes-street .on .pane {
-  fill: #ffd668;
+.homes-street .on::after {
+  opacity: 1;
 }
 .homes-later {
   font-size: 1.25rem;
@@ -4138,4 +4117,73 @@ main {
 /* While a page's own code arrives */
 .coming {
   min-height: 100svh;
+}
+
+/* A tablet: the street is narrow, so Alma steps back and everything keeps its own place. */
+@media (min-width: 761px) and (max-width: 1100px) {
+  .opening {
+    --alma: min(40svh, 40vw);
+    --band: 84%;
+  }
+  .opening-street::after {
+    background: linear-gradient(90deg, #10332f 34%, #10332f00 62%);
+  }
+  .opening h1 {
+    font-size: clamp(2.5rem, 5.4vw, 3.4rem);
+  }
+  .opening .lead {
+    max-width: 24ch;
+  }
+  .opening-alma {
+    margin-left: calc(20% - var(--alma) / 2);
+  }
+  .opening-says {
+    max-width: 19rem;
+  }
+  .opening-doll {
+    width: 23vw;
+    margin-right: 1.6rem;
+  }
+  .opening-touch {
+    left: auto;
+    right: -0.8rem;
+    transform: rotate(-2deg);
+  }
+  .opening-touch::after {
+    left: 58%;
+  }
+  .alma {
+    align-items: center;
+    padding-block: 2.5rem 0;
+  }
+  .alma .face.big {
+    align-self: end;
+    width: 100%;
+  }
+}
+.care-empty {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.care-empty img {
+  width: 5rem;
+  height: auto;
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .top nav {
+    order: 0;
+    width: auto;
+    flex-wrap: nowrap;
+    margin-left: auto;
+  }
+  .alma .face.big {
+    width: 124%;
+    margin-left: -18%;
+  }
+}
+
+/* While the written page shows, the app gets ready underneath without moving anything. */
+#first ~ #root {
+  display: none;
 }

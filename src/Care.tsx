@@ -134,6 +134,24 @@ export function CarePage({ lang, plan }: { lang: Lang; plan?: string }) {
   );
 }
 
+function Lines({ guide, lang, t, kinds }: { guide: Guide; lang: Lang; t: CareText; kinds: Kind[] }) {
+  return kinds.map((k) => {
+    const lines = guide.lines.filter((l) => l.kind === k);
+    return (
+      lines.length > 0 && (
+        <div key={k} className={`plan-${k}`}>
+          <h3>{t.kinds[k]}</h3>
+          <ul>
+            {lines.map((l) => (
+              <li key={l.text.en}>{l.text[lang]}</li>
+            ))}
+          </ul>
+        </div>
+      )
+    );
+  });
+}
+
 function Plan({ guide, lang, t }: { guide: Guide; lang: Lang; t: CareText }) {
   const [flags, setFlags] = useState<Flag[]>([]);
   const [saved, setSaved] = useState(() => inHistory(guide.id));
@@ -181,36 +199,26 @@ function Plan({ guide, lang, t }: { guide: Guide; lang: Lang; t: CareText }) {
           ))}
         </fieldset>
       )}
+      {/* When to call and what each day asks on one side, what to do and what to ask on the other. */}
       <div className="plan-lines">
-        {KINDS.map((k) => {
-          const lines = guide.lines.filter((l) => l.kind === k);
-          return (
-            lines.length > 0 && (
-              <div key={k} className={`plan-${k}`}>
-                <h3>{t.kinds[k]}</h3>
-                <ul>
-                  {lines.map((l) => (
-                    <li key={l.text.en}>{l.text[lang]}</li>
-                  ))}
-                </ul>
-              </div>
-            )
-          );
-        })}
-      </div>
-      <div className="plan-side">
         <div>
-          <h3>{t.days}</h3>
-          <ol className="plan-days">
-            {guide.days.map((d) => (
-              <li key={d.from}>
-                <b>{d.when[lang]}</b>
-                <span>{d.text[lang]}</span>
-              </li>
-            ))}
-          </ol>
+          <Lines guide={guide} lang={lang} t={t} kinds={KINDS.slice(0, 2)} />
+          <div>
+            <h3>{t.days}</h3>
+            <ol className="plan-days">
+              {guide.days.map((d) => (
+                <li key={d.from}>
+                  <b>{d.when[lang]}</b>
+                  <span>{d.text[lang]}</span>
+                </li>
+              ))}
+            </ol>
+          </div>
         </div>
-        <Ask guide={guide} lang={lang} t={t} />
+        <div>
+          <Lines guide={guide} lang={lang} t={t} kinds={KINDS.slice(2)} />
+          <Ask guide={guide} lang={lang} t={t} />
+        </div>
       </div>
       <div className="care-go">
         <a className="primary big" href={`#/demo/${guide.id}${flags.length ? `/${flags.join("+")}` : ""}`}>

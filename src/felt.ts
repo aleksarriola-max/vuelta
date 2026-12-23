@@ -1,10 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 /** Raise this whenever the art is rendered again: browsers keep the old files otherwise. */
-const ART = 5;
+const ART = 6;
 /** AVIF is about a third lighter. Older browsers get WebP. */
 const PICTURE =
-  typeof CSS !== "undefined" &&
+  typeof CSS === "undefined" || // writing the first screen ahead, for the browser most people have
   CSS.supports("background-image", 'image-set(url("a.avif") type("image/avif"))')
     ? "avif"
     : "webp";
@@ -36,6 +36,12 @@ export const restOf = (name: string, frame: number) =>
 const sheetFile = (name: string) =>
   art(`${SMALL && (name === "suture" || name === "nurse") ? `${name}-small` : name}.${PICTURE}`);
 
+/** Asks for the small pictures a screen will need, while it waits for the server. */
+export const askFor = (...names: string[]) =>
+  names.forEach((n) => {
+    new Image().src = n in RESTS ? lightArt(`${n}-still`) : art(n);
+  });
+
 const here = new Set<string>();
 const asked = new Set<string>();
 const told = new Set<() => void>();
@@ -58,7 +64,12 @@ export function whenIdle(what: () => void) {
 function bring(name: string) {
   if (asked.has(name) || spare()) return;
   asked.add(name);
-  whenIdle(() => {
+  // The small picture first, all of it. The big one never gets in its way.
+  const small = new Image();
+  small.src = lightArt(`${name}-still`);
+  const next = () => whenIdle(() => setTimeout(load, 300));
+  small.decode().then(next, next);
+  const load = () => {
     const picture = new Image();
     picture.src = sheetFile(name);
     picture.decode().then(
@@ -68,7 +79,7 @@ function bring(name: string) {
       },
       () => asked.delete(name), // the small picture stays; the next screen tries again
     );
-  });
+  };
 }
 /** Brings a sheet, and draws again when it arrives. */
 export function useSheet(name: string | null) {
@@ -81,6 +92,7 @@ export function useSheet(name: string | null) {
       return () => told.delete(on);
     },
     () => !!name && here.has(name),
+    () => false,
   );
 }
 
@@ -110,7 +122,9 @@ export function frameStyle(
 
 /** True when the person asked their device for less motion. */
 export function useStill() {
-  const [still, setStill] = useState(() => matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [still, setStill] = useState(
+    () => typeof matchMedia !== "undefined" && matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   useEffect(() => {
     const m = matchMedia("(prefers-reduced-motion: reduce)");
     const on = () => setStill(m.matches);

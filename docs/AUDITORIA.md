@@ -4,18 +4,35 @@
 
 ## Rápido en un teléfono lento
 
-Prueba de Lighthouse con teléfono y red lentos, sobre la versión de producción con un servidor de prueba. Es una prueba de laboratorio, no gente real.
+Prueba de laboratorio (Lighthouse) con teléfono lento y la red frenada de verdad, sobre la versión de producción. Tres vueltas por página. No es gente real.
 
-| | Antes | Después |
+| Aparece lo principal | Antes | Después |
 |---|---|---|
-| Portada: aparece lo principal | 8.1 s | 4.8 s |
-| Demo: aparece lo principal | 7.7 s | 2.7 s |
-| Portada: peso total | 1.9 MB | 1.4 MB |
-| Nota de velocidad, portada y demo | 76 y 76 | 83 y 96 |
+| Portada | 5.6 a 5.9 s | 2.6 a 2.8 s |
+| Demo | 5.5 a 5.7 s | 4.7 a 5.3 s |
 
-El 4.8 cuenta cuando llega la animación completa de Alma. Con la red limitada de verdad, lo más grande de la portada ya estaba en pantalla a los 2.8 segundos.
+En los dos casos «antes» es la versión publicada a mediodía del 23, medida igual. Una primera medición de este mismo día decía 8.1 → 4.8 y 7.7 → 2.7; era una simulación que contaba mal las animaciones, así que esta tabla la reemplaza. Lo recomendado es menos de 2.5 s: la portada casi llega, la demo no, porque espera a que el servidor cree un paciente nuevo.
 
-**La causa:** los dibujos no aparecían hasta que bajaba la animación entera. **El arreglo:** primero una imagen ligera de Alma y de la costura; la animación llega después (`src/felt.ts`, `blender/stills.py`). Quien ahorra datos o pide menos movimiento se queda con la ligera. Cada página baja solo su código. Una prueba en cada cambio evita que vuelva a engordar (`scripts/check-weight.mjs`).
+**Qué se hizo:** la portada ya viene escrita en la página (`src/first/`, `vite.config.ts`), así que se ve antes de que baje el código, en inglés o español. Primero salen dibujos ligeros y la animación llega después (`src/felt.ts`, `blender/stills.py`). Cada página baja solo su código. Una prueba en cada cambio evita que vuelva a engordar (`scripts/check-weight.mjs`).
+
+## Cómo se ve
+
+Diez áreas, del 1 al 5. La nota es nuestra, viendo las pantallas en teléfono, tableta y computadora. No es de un jurado. Mínimo que nos pusimos: 4 en todas.
+
+| Área | Antes | Después | Qué se vio |
+|---|---|---|---|
+| Idea propia | 5 | 5 | Todo es fieltro e hilo, y significa algo |
+| Letras | 4 | 4 | Títulos claros, texto fácil de leer |
+| Color | 4 | 4 | Rojo solo para peligro |
+| Orden y espacio | 3 | 4 | Se quitó una franja vacía; los cuidados van en dos columnas parejas |
+| Dibujos | 3 | 5 | Las 100 casas eran planas; ahora son de fieltro (`blender/homes.py`) |
+| Movimiento | 4 | 4 | Alma asiente al oír; se respeta a quien pide menos |
+| Frases | 4 | 4 | Cortas y simples; faltan las que Aleks aprueba |
+| Para todos | 4 | 4 | Sin errores en la prueba automática; nadie con lector de pantalla lo ha usado |
+| Velocidad | 3 | 4 | La tabla de arriba |
+| Teléfono y tableta | 3 | 4 | En tableta se cortaba un letrero y el menú se partía en dos |
+
+No tocar: la luna, Alma, el muñeco con cruces y el hilo morado.
 
 ## Lo que se intentó romper
 

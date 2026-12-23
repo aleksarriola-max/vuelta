@@ -31,6 +31,18 @@ still("face", 10, 8, [0, 60, 64, 68], 160)
 for scene, frame in (("dry", 8), ("signs", 24), ("call", 8)):
     still(scene, 6, 6, [frame], 560)
 
+# The hundred homes: dark, then lit in three colours, side by side.
+homes = os.path.join(os.path.dirname(__file__), "..", "frames", "homes")
+if os.path.exists(f"{homes}/dark.png"):
+    row = Image.new("RGBA", (4 * 144, 144))
+    for i, n in enumerate(("dark", "rust", "violet", "green")):
+        one = Image.open(f"{homes}/{n}.png").convert("RGBA")
+        side = one.width  # square, from the roof down
+        one = one.crop((0, one.height - side - 8, side, one.height - 8))
+        row.paste(one.resize((144, 144), Image.LANCZOS), (i * 144, 0))
+    row.save(f"{felt}/homes.webp", quality=84, method=6)
+    print("homes", kb(f"{felt}/homes.webp"), "KB")
+
 for name in ("street-off", "street-on"):
     im = Image.open(f"{felt}/{name}.webp")
     im.save(f"{felt}/{name}.avif", quality=52, speed=3)

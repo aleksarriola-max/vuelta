@@ -10,6 +10,7 @@ Every animation on the site is a small scene of felt and yarn, built by code in 
 | `stage.py` | The street at night, before and after the lights come on. `--who alma` adds her | The first screen, and the cover |
 | `rooms.py` | The two walls: the ward, and the patient's home | Behind the demo |
 | `hero.py` | The ward, the patient's chair and the thread between them | End of the film |
+| `homes.py` | One small home, dark and lit | The hundred homes |
 | `people.py` | The nurse, the patient, the family and the doctor | Home page, family and doctor pages |
 
 ```bash
@@ -21,6 +22,7 @@ blender -b -P blender/stage.py -- --out frames/stage --size 2000x1250
 blender -b -P blender/rooms.py -- --out frames/rooms
 blender -b -P blender/hero.py -- --out frames/hero
 python blender/pack.py frames
+blender -b -P blender/homes.py -- --out frames/homes
 python blender/stills.py            # the light pictures that show first
 ```
 

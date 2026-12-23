@@ -1,5 +1,5 @@
 import { useQuery } from "convex/react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
 import { GUIDES } from "../convex/care/guides";
 import { SCRIPTS } from "../convex/content";
@@ -39,7 +39,6 @@ export function Stage({ lang, title, lead, short }: Words) {
   const [explaining, setExplaining] = useState(false);
   const box = useRef<HTMLInputElement>(null);
   const [lamps, setLamps] = useState(false); // the lit street can wait until everything else is here
-  useEffect(() => whenIdle(() => setLamps(true)), []);
   // The words for the other eleven plans come from the database, without the right answers.
   const rounds = useQuery(api.care.round.all, { lang });
   const ready = !!rounds;
@@ -64,6 +63,8 @@ export function Stage({ lang, title, lead, short }: Words) {
     setSaid("");
     setMine("");
   };
+  // The page came with this screen already written. Now the real one is here.
+  useLayoutEffect(() => document.getElementById("first")?.remove(), []);
   useEffect(() => {
     setAuto(true);
     clear("stitches");
@@ -147,7 +148,12 @@ export function Stage({ lang, title, lead, short }: Words) {
   return (
     <section className={`opening ${good ? "lit" : ""}`} aria-label={t.label}>
       <div className="opening-street" aria-hidden="true">
-        <img src={lightArt("street-off")} alt="" fetchPriority="high" />
+        <img
+          src={lightArt("street-off")}
+          alt=""
+          fetchPriority="high"
+          onLoad={() => setTimeout(() => whenIdle(() => setLamps(true)), 1500)}
+        />
         {(lamps || good) && <img className="on" src={lightArt("street-on")} alt="" />}
       </div>
       <div className="opening-words">

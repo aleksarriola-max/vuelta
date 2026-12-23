@@ -1,4 +1,5 @@
 import { useSyncExternalStore, useState } from "react";
+import { art } from "./felt";
 import { GUIDES, type Flag } from "../convex/care/guides";
 import { Again } from "./Again";
 import { CARE } from "./careText";
@@ -63,7 +64,12 @@ export function CareHistory({ lang }: { lang: Lang }) {
     <section className="care-history">
       <h2>{t.history}</h2>
       <p>{t.historyLead}</p>
-      {!all.length && <p className="care-empty">{t.historyEmpty}</p>}
+      {!all.length && (
+        <p className="care-empty">
+          <img src={art("person-patient.webp")} alt="" width="594" height="814" loading="lazy" />
+          {t.historyEmpty}
+        </p>
+      )}
       <ul>
         {all.map((e) => (
           <One

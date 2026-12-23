@@ -43,13 +43,13 @@ export function Home({ lang }: { lang: Lang }) {
           </a>
         </div>
       </section>
-      <section className="lost" aria-label={t.lost.join(" ")}>
-        <p className="lost-line" aria-hidden="true">
-          <span>{t.lost[0]}</span> {t.lost[1]}
-        </p>
-        <p className="lead">{t.lostNote}</p>
-      </section>
       <section className="rule">
+        <div className="lost">
+          <p className="lost-line">
+            <span>{t.lost[0]}</span> {t.lost[1]}
+          </p>
+          <p>{t.lostNote}</p>
+        </div>
         <div>
           <h2>{t.ruleTitle}</h2>
           <p className="lead">{t.ruleBody}</p>

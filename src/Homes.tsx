@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { art } from "./felt";
 import { SITE } from "./siteText";
 import type { Lang } from "./i18n";
 
@@ -56,18 +57,15 @@ export function Homes({ lang }: { lang: Lang }) {
           ))}
         </div>
       </div>
-      <div className="homes-street" ref={street} role="img" aria-label={t.picture(dark)}>
+      <div
+        className="homes-street"
+        ref={street}
+        role="img"
+        aria-label={t.picture(dark)}
+        style={{ "--homes": `url(${art("homes.webp")})` } as CSSProperties}
+      >
         {HOMES.map((n, i) => (
-          <svg
-            key={i}
-            viewBox="0 0 40 44"
-            className={n < dark ? "" : "on"}
-            style={{ transitionDelay: `${(i % 20) * 45}ms` }}
-          >
-            <path className="wall" d="M6 19h28v22H6z" />
-            <path className="roof" d="M2 20 20 4l18 16z" />
-            <path className="pane" d="M14 24h12v11H14z" />
-          </svg>
+          <i key={i} className={n < dark ? "" : "on"} style={{ transitionDelay: `${(i % 20) * 45}ms` }} />
         ))}
       </div>
       <p className="homes-later">{t.later}</p>

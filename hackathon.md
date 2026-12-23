@@ -217,3 +217,10 @@ Measured the production build on a slow phone and tried to break it (`docs/AUDIT
 from 7.7 to 2.7 seconds and the home page's from 8.1 to 4.8, by showing light stills before the animation and loading
 each page's code alone. A second quick tap could press the button that had just appeared; now it can't (`src/steady.ts`).
 The page can only talk to our server and AssemblyAI, and CI fails if the first screen gets heavy.
+
+### 2026-12-23 - audit: how it looks
+Scored ten visual areas from screenshots at three sizes, by our own judgment, and raised every one to at least 4 of 5
+(`docs/AUDITORIA.md`). The hundred houses are felt now (`blender/homes.py`), the care page has two even columns and tablets
+no longer cut the label. The home page is written ahead at build time (`src/first/`), so on a slow phone its main picture
+shows in 2.6 to 2.8 seconds instead of 5.6 to 5.9 in the lab. That replaces the simulated numbers in the entry above. The
+demo still takes about 5 seconds there.

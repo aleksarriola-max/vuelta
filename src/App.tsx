@@ -1,5 +1,5 @@
 import { useAction, useMutation, useQuery } from "convex/react";
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
 import { api } from "../convex/_generated/api";
 import type { Flag } from "../convex/care/guides";
 import { browserLang, UI, type Lang } from "./i18n";
@@ -7,7 +7,7 @@ import { whenIdle } from "./felt";
 import { errorText } from "./errorText";
 import { Offline } from "./Safety";
 import { SITE } from "./siteText";
-import { setSound, soundOn } from "./sound";
+import { TopBar } from "./TopBar";
 import { connectVoice } from "./voice";
 
 /** Each page brings its own code, so a patient's phone never loads the studio or the exams. */
@@ -26,9 +26,6 @@ const ProofPage = lazy(() => import("./Proof").then((m) => ({ default: m.ProofPa
 const ShiftPage = lazy(() => import("./Shift").then((m) => ({ default: m.ShiftPage })));
 
 const isFlag = (f: string): f is Flag => ["diabetes", "thinner", "alone"].includes(f);
-
-/** Pages reached from "How we know". */
-const UNDER_PROOF = ["listening", "crew", "guardrails"];
 
 function useHash() {
   const [hash, setHash] = useState(location.hash);
@@ -54,7 +51,6 @@ export function App() {
 
 function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   const [page, token, extra] = useHash();
-  const [sound, hear] = useState(soundOn);
   // Alma's own ear and voice, when the server has them. Without them the browser's are used.
   const ready = useQuery(api.voice.speech.ready, {});
   const say = useAction(api.voice.speech.say);
@@ -63,6 +59,10 @@ function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
   useEffect(() => {
     document.documentElement.lang = lang;
   }, [lang]);
+  // They left the written home page before the app was ready.
+  useLayoutEffect(() => {
+    if (page) document.getElementById("first")?.remove();
+  }, [page]);
   useEffect(() => {
     scrollTo(0, 0);
   }, [page]);
@@ -121,61 +121,9 @@ function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
         <Admin />
       </Suspense>
     );
-  const t = SITE[lang].nav;
-  const links = [
-    ["demo", t.demo],
-    ["care", t.care],
-    ["proof", t.proof],
-  ] as const;
   return (
     <>
-      <header className="top over-hero">
-        <a className="brand" href="#/">
-          Vuelta
-        </a>
-        <nav aria-label="Vuelta">
-          {links.map(([id, name]) => (
-            <a
-              key={id}
-              href={`#/${id}`}
-              aria-current={
-                page === id ? "page" : id === "proof" && UNDER_PROOF.includes(page) ? "true" : undefined
-              }
-            >
-              {name}
-            </a>
-          ))}
-        </nav>
-        <button
-          className="sound"
-          aria-pressed={sound}
-          aria-label={t.sound}
-          title={t.sound}
-          onClick={() => {
-            setSound(!sound);
-            hear(!sound);
-          }}
-        >
-          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-            <path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor" />
-            <path
-              d={sound ? "M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11" : "M16.500 9.500l5 5m0-5l-5 5"}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-        </button>
-        <div className="langs" role="group" aria-label="Language / Idioma">
-          <button aria-pressed={lang === "en"} aria-label="EN, English" onClick={() => setLang("en")}>
-            EN
-          </button>
-          <button aria-pressed={lang === "es"} aria-label="ES, Español" onClick={() => setLang("es")}>
-            ES
-          </button>
-        </div>
-      </header>
+      <TopBar lang={lang} page={page} setLang={setLang} />
       <Suspense fallback={<main className="coming" aria-busy="true" />}>
         {page === "judge" ? (
           <DemoPage lang={lang} judge />

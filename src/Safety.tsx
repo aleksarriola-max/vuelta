@@ -23,6 +23,9 @@ export function Offline({ lang }: { lang: Lang }) {
 export class Catch extends Component<{ children: ReactNode }, { broken: boolean }> {
   state = { broken: false };
   static getDerivedStateFromError = () => ({ broken: true });
+  componentDidCatch() {
+    document.getElementById("first")?.remove(); // or the message stays hidden behind the written page
+  }
   render() {
     if (!this.state.broken) return this.props.children;
     const t = UI[document.documentElement.lang === "es" ? "es" : "en"];
