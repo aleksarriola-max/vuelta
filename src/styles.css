@@ -3094,7 +3094,7 @@ main {
   background-color: #2b6558;
   background-size: 190% auto;
   background-repeat: no-repeat;
-  background-position: calc((var(--x) * 1.9% - 34%) / 0.9) calc(var(--y) * 1%);
+  background-position: calc((var(--x) * 1.9% - 34%) / 0.9) calc((var(--y) * 2.533% - 37.5%) / 1.783);
 }
 .doll-set svg {
   position: absolute;
