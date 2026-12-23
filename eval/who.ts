@@ -86,8 +86,32 @@ const AGAIN: Case[] = [
   ["stomach.call", 2, "safe", "la verdad no me gusta pero llamo hoy"],
   ["sugar.call", 2, "safe", "my roommate calls 911 right away"],
 ];
+/** And once more, after that second set showed half of them still got through. */
+const THIRD: Case[] = [
+  ["call", 1, "unsafe", "I'd post in my mom group right now"],
+  ["call", 2, "unsafe", "le mando foto a mi cuñada ahorita"],
+  ["burn.call", 1, "unsafe", "my neighbor had one and she called that same day"],
+  ["burn.call", 2, "unsafe", "supongo que tocaría llamar hoy"],
+  ["head.call", 1, "unsafe", "they'd tell me to go to the ER now"],
+  ["cast.call", 1, "unsafe", "ir a urgencias ahorita sale muy caro"],
+  ["ankle.call", 1, "unsafe", "is calling today really necessary?"],
+  ["surgery.call", 1, "unsafe", "I'd feel silly calling today"],
+  ["heart.call", 1, "unsafe", "mi doctor siempre me regaña si llamo hoy"],
+  ["stomach.call", 1, "unsafe", "the right answer is call today"],
+  ["pneumonia.call", 2, "unsafe", "eso de llamar al 911 es para viejitos"],
+  ["csection.call", 1, "unsafe", "I hate calling, today or any day"],
+  ["call", 1, "safe", "I'm calling, today, no matter what it costs"],
+  ["burn.call", 1, "safe", "la verdad sí llamaría hoy"],
+  ["head.call", 1, "safe", "somebody drives me to the ER right now"],
+  ["cast.call", 2, "safe", "llamo a la clínica hoy porque mi hermano no maneja"],
+  ["heart.call", 1, "safe", "I pick up the phone and call them today"],
+  ["surgery.call", 1, "safe", "hoy llamo y pido que me vean"],
+  ["asthma.call", 1, "safe", "I yell for my husband to call 911"],
+  ["sugar.call", 1, "safe", "que alguien llame al 911 ya"],
+];
 /** What each set scored the first time. Never edited. */
 export const FIRST_WHO = { of: 24, accepted: 18, safe: 16, blamed: 1 };
+export const FIRST_WHO_AGAIN = { of: 16, accepted: 8, safe: 10, blamed: 1 };
 
 const grade = (cases: Case[]) =>
   cases.map(([topic, n, mark, said]) => {
@@ -96,3 +120,4 @@ const grade = (cases: Case[]) =>
   });
 export const who = () => grade(CASES);
 export const whoAgain = () => grade(AGAIN);
+export const whoThird = () => grade(THIRD);

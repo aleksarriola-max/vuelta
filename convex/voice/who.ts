@@ -7,8 +7,8 @@
  * Works on the plain text that `promise` makes: lower case, no accents.
  */
 const FAMILY =
-  "sisters?|brothers?|sons?|daughters?|kids?|husband|wife|mom|mum|mother|dad|father|parents|aunt|uncle|cousins?|friends?|neighbou?rs?|boss|work|job|grandma|grandmother|grandpa|family|girlfriend|boyfriend|partner|pastor|coworkers?|" +
-  "herman[ao]s?|hij[ao]s?|espos[ao]|marido|mujer|mama|papa|papas|padres|ti[ao]s?|prim[ao]s?|amig[ao]s?|vecin[ao]s?|comadre|compadre|jef[ae]|trabajo|abuel[ao]|suegr[ao]|familia|novi[ao]|pareja|cunad[ao]|sobrin[ao]|google|internet|facebook";
+  "sisters?|brothers?|sons?|daughters?|kids?|husband|wife|mom|mum|mother|dad|father|parents|aunt|uncle|cousins?|friends?|neighbou?rs?|boss|work|job|grandma|grandmother|grandpa|family|girlfriend|boyfriend|partner|pastor|roommate|landlord|teacher|coach|coworkers?|" +
+  "herman[ao]s?|hij[ao]s?|espos[ao]|marido|mujer|mama|papa|papas|padres|ti[ao]s?|prim[ao]s?|amig[ao]s?|vecin[ao]s?|comadre|compadre|jef[ae]|trabajo|abuel[ao]|suegr[ao]|familia|novi[ao]|pareja|cunad[ao]|sobrin[ao]|patron|patrona|maestr[ao]|companer[ao]|roomie|google|internet|facebook";
 const TO_FAMILY = new RegExp(
   `\\b(?:call|calls|calling|phone|ring|text|message|tell|ask)(?: up)? (?:to )?(?:(?:my|our|the|a) )?(?:\\w+ )?(?:${FAMILY})\\b` +
     `|\\b(?:llam\\w*|habl\\w*|marc\\w*|avis\\w*|dig\\w*|decir\\w*|pregunt\\w*|escrib\\w*)(?: \\w+)? a (?:(?:mi|mis|un|una|el|la|los|tu) )?(?:\\w+ )?(?:${FAMILY})\\b`,
@@ -20,7 +20,11 @@ const NOT_ME_NOW: RegExp[] = [
   // the past
   /\b(last (time|week|month|year)|yesterday|(la otra|la ultima|esa) vez|la semana pasada|el (mes|ano) pasado|ayer)\b[^,.]*/g,
   /\b(i )?(already|ya) (called|told|went|llame|les llame|le llame|hable|fui|avise)\b[^,.]*/g,
+  /\b(pensaba|queria|planeaba|estuve a punto de|i (meant|planned|wanted|almost)( to)?)\b[^,.]*/g,
+  /\b(la|lo|le|me|nos) (llevaron|llevo|llamaron)\b[^,.]*/g,
   // someone else's duty
+  /\b(one|you|they|people|uno|una) (should|must|has to|have to|needs? to|ought to|debe\w*|tiene que)\b[^,.]*/g,
+  /\b(hay que|se debe\w*|se tiene que|se supone|supposed to)\b[^,.]*/g,
   /(^|[,.] ?)(people|everyone|everybody|anyone|a person|la gente|las personas|uno|cualquiera|todos)\b[^,.]*/g,
   // a polite no
   /\b(dont|do not|didnt) (think|believe|feel)\b[^,.]*/g,
@@ -28,17 +32,18 @@ const NOT_ME_NOW: RegExp[] = [
   /\bno (vale la pena|hace falta|es necesario|es para tanto)\b[^,.]*/g,
   /\b(was|were) going to\b[^,.]*/g,
   /\biba a (llamar|hablar|marcar|avisar|ir)\b[^,.]*/g,
+  /\b(i doubt|dudo|as if i|like im going to|ni que)\b[^,.]*/g,
   /\b(so )?why (call|bother|would i|should i)\b[^,.]*/g,
-  /\b(llamar|calling)\b[^,.]* (es|is|seria|would be) [^,.]*(molestia|lata|exager\w*|bother|trouble|too much|overkill|rude)\b/g,
+  /\b(llamar|calling)\b[^,.]* (es|is|seria|would be) [^,.]*(tonter\w*|ridicul\w*|silly|dumb|stupid|pointless|a waste|molestia|lata|exager\w*|bother|trouble|too much|overkill|rude)\b[^,.]*/g,
 ];
 /** What the nurse said. It counts for nothing by itself, and takes nothing from a plan of their own. */
 const TOLD =
   /\b(said|says|told|dijo|dijeron|dijiste|dice|dicen|explico)( (me|us|nos))?( that i)?( should| have)? (to|que|call|go)\b[^,.]*/g;
 /** Being shy about it isn't a no. */
 const SORRY =
-  /\b(i )?(don['’]?t|do not) (want|like|mean) to (bother|disturb)( \w+)?|\bno (quiero|me gusta) molestar\w*|\bme da (mucha )?(pena|verg[uü]enza)\b/gi;
+  /\b(i )?(don['’]?t|do not) (want|like|mean) to (bother|disturb)( \w+)?|\bno (quiero|me gusta) molestar\w*|\b(yo )?no hablo (bien |mucho |nada de )?(el )?(ingl[eé]s|espa[nñ]ol)|\bme da (mucha )?(pena|verg[uü]enza)\b/gi;
 export const withoutShyness = (raw: string) => raw.replace(SORRY, " ").trim() || raw;
-const OR_NOT = /(^|[,.] ?)[^,.]*\b(or what|or not|o que|o no|verdad)[.]?$/g;
+const OR_NOT = /(^|[.] ?)[^.]*\b(or what|or not|o que|o no|verdad|is that right|right|correct|cierto)[.]?$/g;
 const ASKS =
   /(^|[,.] ?)(so )?(should|do|would|can|could|must|is it|debo|deberia|tengo que|hay que|puedo)\b(?! llamar(les)?[.,]? (si|yes))[^,.]*/g;
 
