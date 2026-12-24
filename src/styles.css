@@ -4489,3 +4489,44 @@ main {
   transform: none;
   transform-origin: 0 100%;
 }
+
+/* One main button on the home page: the way to the demo. Answering here stays quieter. */
+.go .primary {
+  background: #f2c14e;
+  color: #1c1503;
+}
+.go .primary:hover {
+  background: #ffd56b;
+}
+.desk form .primary {
+  background: none;
+  color: #fff;
+  border: 2px solid #ffffffb0;
+}
+.desk form .primary:hover {
+  background: #ffffff1f;
+}
+.web-back a {
+  color: inherit;
+  font-weight: 650;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.home-more {
+  margin: 0;
+  padding: 0 clamp(1rem, 4vw, 3rem) 2.6rem;
+  background: #d9d4fa;
+  font-size: 1.15rem;
+}
+.home-more a {
+  color: var(--ink);
+  font-weight: 700;
+}
+.how-title {
+  margin: 0;
+  padding: 6.4rem clamp(1rem, 4vw, 3rem) 1.6rem;
+  background: #132636;
+  color: #fff;
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  letter-spacing: -0.04em;
+}

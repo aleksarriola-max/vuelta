@@ -74,6 +74,7 @@ const en = {
     demo: "Try the demo",
     crew: "Watch the agents work",
     hint: "No account. About 90 seconds.",
+    more: "How it works",
     try: {
       label: "Try it here",
       waiting: "Alma is listening.",
@@ -447,6 +448,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
       demo: "Probar la demo",
       crew: "Ver trabajar a los agentes",
       hint: "Sin cuenta. Unos 90 segundos.",
+      more: "Cómo funciona",
       try: {
         label: "Pruébalo aquí",
         waiting: "Alma está escuchando.",
