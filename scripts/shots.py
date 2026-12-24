@@ -23,13 +23,11 @@ def go(p, where):
 
 
 with sync_playwright() as pw:
-    b = pw.chromium.launch()
+    b = pw.chromium.launch(executable_path=os.environ.get("CHROME"), args=["--autoplay-policy=no-user-gesture-required"])
 
     p = page(b)
     go(p, "care/ankle")
-    p.evaluate("scrollTo(0,0)")
-    p.wait_for_timeout(500)
-    p.screenshot(path=out("care.png"))
+    p.locator("#plan").screenshot(path=out("care.png"))
 
     go(p, "")
     p.locator(".web").scroll_into_view_if_needed()
@@ -57,8 +55,8 @@ with sync_playwright() as pw:
             more.first.click()
             p.wait_for_timeout(1200)
     p.wait_for_timeout(1500)
-    if p.locator(".sheet").count():
-        p.locator(".sheet").first.screenshot(path=out("sheet.png"))
+    if p.locator(".phone .home-sheet").count():
+        p.locator(".phone .home-sheet").first.screenshot(path=out("sheet.png"))
     else:
         print("no sheet:", p.locator(".phone").inner_text()[:300])
 
@@ -83,24 +81,25 @@ with sync_playwright() as pw:
     q.screenshot(path=out("shift.png"), clip={"x": 0, "y": 0, "width": 1280, "height": 1000})
 
     # The first screen, moving
-    p = page(b, 1120, 700, 1, "no-preference")
+    p = page(b, 1200, 740, 1, "no-preference")
     with tempfile.TemporaryDirectory() as d:
         p.goto(SITE)
-        p.wait_for_timeout(1500)
+        p.add_style_tag(content=".go,.opening~*{display:none!important}body{overflow:hidden}")
+        p.wait_for_timeout(700)
         n = 0
-        for i in range(165):
+        for i in range(230):
             if i == 25:
-                p.get_by_role("button", name="a dangerous one").click()
-            if i == 50:
-                p.get_by_role("button", name="Hear it another way").click()
+                p.get_by_role("button", name="a dangerous one").evaluate("b => b.click()")
             if i == 78:
-                p.get_by_role("button", name="Get the next question").click()
-            if i == 100:
-                p.get_by_role("button", name="a good answer").click()
+                p.get_by_role("button", name="Hear it another way").evaluate("b => b.click()")
+            if i == 125:
+                p.get_by_role("button", name="Get the next question").evaluate("b => b.click()")
+            if i == 138:
+                p.get_by_role("button", name="a good answer").evaluate("b => b.click()")
             p.screenshot(path=f"{d}/{n:04}.jpg", type="jpeg", quality=92)
             n += 1
             p.wait_for_timeout(50)
         subprocess.run(
             ["ffmpeg", "-loglevel", "error", "-y", "-framerate", "10", "-i", f"{d}/%04d.jpg", "-vf",
-             "scale=800:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
+             "scale=760:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=256[p];[b][p]paletteuse=dither=bayer:bayer_scale=4",
              out("demo.gif")], check=True)

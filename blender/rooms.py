@@ -41,10 +41,14 @@ def ward():
     pendant(-2.6, 2.75, "#efb04a")
     pendant(2.4, 2.75, "#efb04a")
     frame(-4.35, 1.2, 0.95, 1.2, "#8fcbb8", "#fbf3e6")
-    v = yarn("#4a3fe0")
-    v.node_tree.nodes["twists"].inputs[1].default_value = 4
-    for s in (-1, 1):
-        strand([(-4.35 - 0.2, -0.16, 1.2 - 0.26 * s), (-4.35, -0.19, 1.2), (-4.35 + 0.2, -0.16, 1.2 + 0.26 * s)], 0.045, v)
+    # her patient's window, with the light on
+    glass = felt("#ffd479", 2, "picture")
+    p = glass.node_tree.nodes["Principled BSDF"]
+    p.inputs["Emission Color"].default_value = hexc("#ff9a2e")
+    p.inputs["Emission Strength"].default_value = 0.4
+    slab(-4.65, -4.05, -0.17, -0.12, 0.84, 1.56, glass, 0.02)
+    slab(-4.38, -4.32, -0.21, -0.16, 0.84, 1.56, felt("#fbf3e6", 1.6), 0.01)
+    slab(-4.65, -4.05, -0.21, -0.165, 1.17, 1.23, felt("#fbf3e6", 1.6), 0.01)
 
 
 def home():

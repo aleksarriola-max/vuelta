@@ -4290,7 +4290,7 @@ main {
   align-self: end;
   justify-self: start;
   max-width: none;
-  margin: 0 1.6rem 2.6rem calc(var(--alma) + clamp(1.6rem, 4vw, 3.4rem));
+  margin: 1.2rem 1.6rem 2.6rem calc(var(--alma) + clamp(1.6rem, 4vw, 3.4rem));
 }
 .opening-says::after {
   right: 100%;
@@ -4303,7 +4303,8 @@ main {
   justify-self: start;
   width: auto;
   min-width: 13rem;
-  margin: 0 1.1rem 1.1rem;
+  margin: 0 1.1rem 1.1rem max(1.1rem, calc(100% - 112svh + 1.1rem)); /* inside the house, at any width */
+  max-width: calc(100% - 19rem); /* beside the advice, never over it */
 }
 .opening-how {
   grid-area: 3 / 2;
@@ -4423,6 +4424,7 @@ main {
     border-radius: 0;
     outline: 0;
     box-shadow: none;
+    max-width: none;
   }
   .opening-how {
     grid-area: 5 / 1;

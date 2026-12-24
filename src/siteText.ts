@@ -62,7 +62,7 @@ const swap = (table: [RegExp, string][]) => (text: string) => {
 
 const en = {
   nav: {
-    sound: "Sewing sounds",
+    sound: "Sounds",
     demo: "Demo",
     care: "Care",
     proof: "How we know",
@@ -436,7 +436,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
   en,
   es: {
     nav: {
-      sound: "Sonidos de costura",
+      sound: "Sonidos",
       demo: "Demo",
       care: "Cuidados",
       proof: "Cómo sabemos",

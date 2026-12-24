@@ -303,3 +303,8 @@ are Alma's approved lines, unchanged. 164 frames in all, made by code.
 ### 2026-12-23 - three sections and one button
 The home page had six sections and three big buttons. It keeps what happens tonight, why it matters and who it joins, and one yellow
 button, to the judges' path. What Alma does, the days after and the guardrails moved to "How it works" (`src/How.tsx`), linked below.
+
+### 2026-12-24 - the film, the cover and the pictures again
+All of them still showed the doll and the cuts. The film is 86 seconds, filmed in the real app with a simulated microphone: home, the
+mistake, how to do it, out loud with a nurse watching, a whole evening, and the numbers. The cover, the picture for links, the README's
+pictures and the judge's guide follow it. Filming it at other sizes found the nurse's sign covering the advice. Fixed.

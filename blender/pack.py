@@ -1,13 +1,10 @@
-"""Packs rendered frames into what the site loads: sheets of frames, and one
-short film for the home page.   python blender/pack.py FRAMES_DIR"""
-import glob, os, subprocess, sys
+"""Packs rendered frames into what the site loads: sheets of frames.   python blender/pack.py FRAMES_DIR"""
+import glob, os, sys
 from PIL import Image
 
 src = sys.argv[1]
 out = os.path.join(os.path.dirname(__file__), "..", "public", "felt")
-film = os.path.join(os.path.dirname(__file__), "film", "art")
 os.makedirs(out, exist_ok=True)
-os.makedirs(film, exist_ok=True)
 
 
 def sheet(name, cols, size, quality, crop=None, to=None):
@@ -33,11 +30,6 @@ if os.path.exists(f"{src}/alma/alma.png"):
     Image.open(f"{src}/alma/alma.png").save(f"{out}/alma.png", optimize=True)
 for scene in ("dry", "signs", "call"):
     sheet(scene, 6, (640, 480), 76)
-hero = sorted(glob.glob(f"{src}/hero/hero_*.png"))
-if hero:
-    Image.open(hero[0]).save(f"{film}/hero.webp", quality=84, method=6)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "12", "-i", f"{src}/hero/hero_%03d.png", "-c:v", "libx264", "-preset", "veryslow", "-crf", "21", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", "-movflags", "+faststart", "-an", f"{film}/hero.mp4"], check=True)
-    print("hero", os.path.getsize(f"{film}/hero.mp4") // 1024, "KB")
 for n in ("off", "on"):
     if os.path.exists(f"{src}/stage/street_{n}.png"):
         Image.open(f"{src}/stage/street_{n}.png").convert("RGB").save(f"{out}/street-{n}.webp", quality=80, method=6)
