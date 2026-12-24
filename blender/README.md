@@ -7,7 +7,7 @@ Every animation on the site is a small scene of felt and yarn, built by code in 
 | `windows.py` | A patient's house with three windows: dark, a small light, lit, lit with a plant on the sill, red | Under each patient's name, and on the phone |
 | `nurse.py` | Alma, our nurse: 5 replacement mouths, 12 poses and 3 moods. `--portrait warm` renders the still that Hedra animates | The clip stand-in, beside each thing she says, and on the home page |
 | `props.py` | Rain on an umbrella, a wound getting redder, a ringing phone | Behind the nurse |
-| `tonight.py` | The patient's house tonight, open like a doll's house. She comes home; then she showers and the thread comes out, or she goes to bed with the lamp on. And how to do it: patting around the stitches, and washing around them | The first screen |
+| `tonight.py` | The patient's house tonight, open like a doll's house. She comes home; then she showers and the thread comes out, or she goes to bed with the lamp on. And how to do it: patting around the stitches, and washing around them. An infection too: letting it be, looking at it, calling | The first screen |
 | `stage.py` | The street at night, before and after the lights come on. `--who alma` adds her | The cover |
 | `rooms.py` | The two walls: the ward, and the patient's home | Behind the demo |
 | `hero.py` | The ward, the patient's chair and the thread between them | End of the film |
@@ -21,7 +21,7 @@ blender -b -P blender/nurse.py -- --portrait warm --out frames/alma
 blender -b -P blender/props.py -- --scene dry --out frames/dry     # also signs, call
 blender -b -P blender/stage.py -- --out frames/stage --size 2000x1250
 blender -b -P blender/tonight.py -- --out frames/tonight --samples 12
-python blender/tonight_pack.py frames/tonight  # five clips, and their still pictures
+python blender/tonight_pack.py frames/tonight  # eight clips, and their still pictures
 blender -b -P blender/rooms.py -- --out frames/rooms
 blender -b -P blender/hero.py -- --out frames/hero
 python blender/pack.py frames

@@ -1,4 +1,4 @@
-"""Turns the frames of tonight.py into five small clips and their pictures.
+"""Turns the frames of tonight.py into eight small clips and their pictures.
 python blender/tonight_pack.py frames/tonight
 
 The clips open on the lights going down over the patient standing at home, so
@@ -39,7 +39,7 @@ def still(name, clip, k):
     im.save(f"{felt}/tonight-{name}.avif", quality=58, speed=3)
 
 
-long = {c: len([f for f in os.listdir(src) if f.startswith(c + "_")]) for c in ("home", "wet", "dry", "pat", "wash")}
+long = {c: len([f for f in os.listdir(src) if f.startswith(c + "_")]) for c in ("home", "wet", "dry", "pat", "wash", "wait", "look", "call")}
 home = [frame("home", k) for k in range(long["home"])]
 film("home", [f for f in home for _ in range(2)])
 still("home", "home", 0)
@@ -60,3 +60,11 @@ again = wash[13:21]  # one full turn of the sponge
 out = [dim(wash[0], 0.3), dim(wash[0], 0.7)] + wash[:10] + [f for f in wash[10:21] + again + wash[21:] for _ in range(3)]
 film("wash", out + [wash[-1]] * 4)
 still("wash", "wash", long["wash"] - 3)
+
+# An infection: waiting, looking, and calling.
+for clip in ("wait", "look", "call"):
+    shots = [frame(clip, k) for k in range(long[clip])]
+    slow = 0 if clip == "look" else 10  # the camera's walk in stays quick, and what happens after can be followed
+    out = [dim(shots[0], 0.3), dim(shots[0], 0.7)] + shots[:slow] + [f for f in shots[slow:] for _ in range(3)]
+    film(clip, out + [shots[-1]] * 6)
+    still(clip, clip, long[clip] - 2)

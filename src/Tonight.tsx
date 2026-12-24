@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import { art, lightArt, useStill, whenIdle } from "./felt";
 
-export type Night = "home" | "wet" | "pat" | "dry" | "wash";
-const CLIPS = ["home", "wet", "pat", "dry", "wash"] as const;
+export type Night = "home" | "wet" | "pat" | "dry" | "wash" | "wait" | "look" | "call";
+/** What the shower question can need. Other screens say which ones they want. */
+const CLIPS: readonly Night[] = ["home", "wet", "pat", "dry", "wash"];
 
 /**
  * Tonight, in a doll's house. The answer isn't graded here: it happens. Say you

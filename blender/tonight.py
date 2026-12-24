@@ -5,6 +5,9 @@
   dry    she keeps them dry, and the lamp comes on by her bed
   pat    they got wet: she pats around them with a clean towel, and never on them
   wash   two days later, by day: cool water and soap around them, no rubbing
+  wait   she lets it be: nights and days go by in the window, and it gets redder
+  look   she looks at it by day, with a thermometer: redder than yesterday, and pus
+  call   she calls the clinic, and is glad she did
 
 blender -b -P blender/tonight.py -- --out frames/tonight
 python blender/tonight_pack.py frames/tonight"""
@@ -16,7 +19,7 @@ import nurse
 o = args()
 F = -1.62  # the floor
 PUSH = 10  # frames the camera takes to go in
-LONG = {"home": 12, "wet": PUSH + 20, "dry": PUSH + 11, "pat": 14, "wash": PUSH + 14}
+LONG = {"home": 12, "wet": PUSH + 20, "dry": PUSH + 11, "pat": 14, "wash": PUSH + 14, "wait": PUSH + 15, "look": 14, "call": PUSH + 14}
 
 
 def wool_skin(): return felt("#e0a883", 1.6)
@@ -43,6 +46,25 @@ def seam(a, b, n, left, sore=0.0):
         c = a.lerp(b, (i + 0.5) / n)
         if i < n - left: continue
         for k in (-1, 1): strand([tuple(c - d * 0.026 - up * 0.058 * k), tuple(c + Vector((0, -0.03, 0))), tuple(c + d * 0.026 + up * 0.058 * k)], 0.014, wind(yarn("#4a3fe0"), 4))
+def redness(a, b, much, pus=False):
+    """The skin around the stitches, from a little pink to hot red."""
+    if much <= 0: return
+    a, b = Vector(a), Vector(b); mid = (a + b) / 2; d = (b - a).normalized()
+    m = felt("#e0a883", 1.6, f"sore-{much:.2f}-{mid.x:.1f}"); n, l = m.node_tree.nodes, m.node_tree.links
+    # the colour fades into the skin, away from the stitches
+    at, way = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeVectorMath"); way.operation = "SUBTRACT"; way.inputs[1].default_value = mid
+    flat = n.new("ShaderNodeVectorMath"); flat.operation = "MULTIPLY"; flat.inputs[1].default_value = (1 / 0.31, 0, 1 / 0.155)
+    far = n.new("ShaderNodeVectorMath"); far.operation = "LENGTH"
+    fade = n.new("ShaderNodeMapRange"); fade.interpolation_type = "SMOOTHSTEP"
+    fade.inputs["From Min"].default_value, fade.inputs["From Max"].default_value = 0.45, 1.05
+    fade.inputs["To Min"].default_value, fade.inputs["To Max"].default_value = 0.95 * much, 0
+    mix = n.new("ShaderNodeMix"); mix.data_type = "RGBA"; mix.inputs[6].default_value = hexc("#e0a883"); mix.inputs[7].default_value = hexc("#d0301f")
+    l.new(at.outputs["Object"], way.inputs[0]); l.new(way.outputs[0], flat.inputs[0]); l.new(flat.outputs[0], far.inputs[0])
+    l.new(far.outputs["Value"], fade.inputs["Value"]); l.new(fade.outputs["Result"], mix.inputs[0])
+    for k_ in list(n["base"].outputs[0].links): l.new(mix.outputs[2], k_.to_socket)
+    strand([tuple(mid - d * 0.27), tuple(mid), tuple(mid + d * 0.27)], 0.0945, m)
+    if pus:
+        for k_, up in ((0.3, -0.062), (0.55, -0.075), (0.8, -0.058)): ball(tuple(a.lerp(b, k_) + Vector((0, -0.078, up))), (0.024, 0.014, 0.028), shiny("#f0cf3c", 0.25), seg=16)
 def limb(pts, radius, mat, tuft):
     o_ = strand(pts, radius, mat); fuzz(o_, tuft, 1500, 0.014, 0.0009, 5)
     for p in (pts[0], pts[-1]): ball(p, radius * 0.995, mat, seg=28)
@@ -73,8 +95,11 @@ def person(x, y, hip, lean, turn, pose, kind, mood, look, gaze, cloth, tuft):
 
 
 def scene(clip, frame):
-    WET, HOME, SINK, DAY = clip == "wet", clip == "home", clip in ("pat", "wash"), clip == "wash"
-    lamp_on = HOME or (clip == "dry" and frame >= 7)
+    WET, HOME, SINK, DAY = clip == "wet", clip == "home", clip in ("pat", "wash", "look"), clip in ("wash", "look")
+    since = frame - PUSH  # frames since the camera got close
+    # In "wait" the window shows night, day, night, day.
+    if clip == "wait": DAY = since >= 0 and (since // 4) % 2 == 1
+    lamp_on = HOME or clip == "call" or (clip == "dry" and frame >= 7) or (clip == "wait" and not DAY)
     skin, stitch = wool_skin(), wind(yarn("#4a3fe0"), 4)
     # night outside
     mesh("sky", [(-14, 6, -5), (14, 6, -5), (14, 6, 9), (-14, 6, 9)], [(0, 1, 2, 3)], felt("#8cc6de" if DAY else "#16324a", 0.5))
@@ -167,14 +192,16 @@ def scene(clip, frame):
         for s in (-1, 1):
             limb([(x + 0.13 * s, y, -0.62), (x + 0.135 * s, y - 0.01, -1.05), (x + 0.14 * s, y, F + 0.16)], 0.125, felt("#5b67b8", 1.4), "#8590da")
             ball((x + 0.15 * s, y - 0.05, F + 0.11), (0.125, 0.17, 0.09), felt("#f0e7d3", 1.4), seg=28)
-        sh = person(x, y, -0.70, 0.05, 0.22, (k // 2) % 8, "closed", "listen" if (near if DAY else k) < 11 else "proud", (0.20, 0, 0.12), (0.02, -0.06), pj, tuft)
+        sh = person(x, y, -0.70, 0.05, 0.22, (k // 2) % 8, "small" if clip == "look" and k > 6 else "closed", "care" if clip == "look" and k > 6 else "listen" if clip == "look" or (near if DAY else k) < 11 else "proud", (0.20, 0, 0.12), (0.02, -0.06), pj, tuft)
         z = -0.33
         limb([(x - 0.26, y - 0.08, sh - 0.12), (x - 0.36, y - 0.20, sh - 0.30), (x - 0.24, y - 0.34, z)], 0.105, pj, tuft)
         limb([(x - 0.24, y - 0.34, z), (x - 0.18, y - 0.35, z)], 0.105, pj, tuft)
         limb([(x - 0.18, y - 0.35, z), (x + 0.10, y - 0.36, z), (x + 0.42, y - 0.36, z)], 0.085, skin, "#efc4a4"); hand((x + 0.46, y - 0.36, z), 1)
-        seam((x - 0.02, y - 0.440, z + 0.005), (x + 0.24, y - 0.442, z + 0.005), 4, 4)
+        seam((x - 0.02, y - (0.452 if clip == "look" else 0.440), z + 0.005), (x + 0.24, y - (0.454 if clip == "look" else 0.442), z + 0.005), 4, 4)
+        if clip == "look": redness((x + 0.0, y - 0.36, z), (x + 0.22, y - 0.36, z), ease((k - 3) / 6), k > 7)
         # the other hand goes beside the stitches, over them in the air, and beside them again
-        if DAY:
+        if clip == "look": dx, dz = (0.36, 0.24 - 0.09 * ease((k - 6) / 4))  # she points beside it
+        elif DAY:
             around = [(-0.10, 0.11), (0.0, 0.17), (0.11, 0.185), (0.23, 0.17), (0.34, 0.11), (0.23, 0.17), (0.11, 0.185), (0.0, 0.17)]
             dx, dz = around[max(0, near) % 8]
         else:
@@ -183,7 +210,10 @@ def scene(clip, frame):
         limb([(x + 0.30, y + 0.06, sh - 0.12), (x + 0.46, y - 0.06, sh - 0.26), tuple(h + Vector((0.22, 0.10, 0.10)))], 0.10, pj, tuft)
         limb([tuple(h + Vector((0.22, 0.10, 0.10))), tuple(h + Vector((0.10, 0.03, 0.09)))], 0.08, skin, "#efc4a4"); hand(tuple(h + Vector((0.07, 0.0, 0.085))), -1)
         rng = np.random.default_rng(6)
-        if DAY:
+        if clip == "look":  # a thermometer, and it goes up
+            tip = Vector((x + 0.17, y - 0.33, sh + 0.255)); far_ = tip + Vector((0.27, -0.16, -0.05)); up = 0.15 + 0.8 * ease((k - 4) / 6)
+            strand([tuple(tip), tuple(far_)], 0.026, felt("#fbfdfc", 2)); strand([tuple(tip + Vector((0, -0.022, 0.006))), tuple(tip.lerp(far_, up) + Vector((0, -0.022, 0.006)))], 0.013, felt("#d63a1e", 2))
+        elif DAY:
             ball(tuple(h), (0.085, 0.07, 0.055), felt("#f3c34f", 2.4), "sponge", 32)
             for i in range(34):  # soap on the skin around them, none on them
                 px, top = rng.uniform(-0.17, 0.42), rng.uniform(0.2, 1.0)
@@ -220,9 +250,10 @@ def scene(clip, frame):
         lamp((0.62, 0.35, 0.05), 30, "#ffc27a"); lamp((2.3, -0.5, 1.4), 22, "#ffd9a0"); lamp((-2.2, 0.2, 1.3), 22, "#dff2ff")
     else:
         pj, tuft = felt("#efb04a", 1.4), "#f7cd84"
-        glad = near > 1
+        WAIT, CALL = clip == "wait", clip == "call"
+        glad = near > (9 if CALL else 1) if not WAIT else near < 3
         nod = 0.07 * math.sin(near * 0.9) if glad else 0.16
-        sh = person(3.02, 0.80, -0.70, 0.14, -0.42, (k // 2) % 8, "wide" if glad else "rest", "proud" if glad else "listen", (nod, 0, -0.05 if glad else -0.12), (0, 0) if glad else (-0.02, -0.05), pj, tuft)
+        sh = person(3.02, 0.80, -0.70, 0.14, -0.42, (k // 2) % 8, ("open" if (k // 2) % 2 else "rest") if CALL and not glad and near >= 0 else "wide" if glad else "small" if WAIT else "rest", "proud" if glad else "care" if WAIT else "listen", (nod, 0, -0.05 if glad else -0.12), (0, 0) if glad else (-0.02, -0.05), pj, tuft)
         rug = felt("#cf5a3d", 1.1)
         blanket = slab(1.02, 3.05, -0.02, 1.58, -0.80, -0.55, rug, 0.12); fuzz(blanket, "#ee9474", 240, 0.05, 0.002, 6)
         for y in (0.55, 0.98):  # her legs under it
@@ -232,11 +263,24 @@ def scene(clip, frame):
         limb([(3.40, 0.62, sh - 0.12), (3.46, 0.36, sh - 0.34), (3.36, 0.18, -0.24)], 0.115, pj, tuft)
         limb([(3.36, 0.18, -0.24), (3.22, 0.14, -0.25), (3.10, 0.12, -0.25)], 0.115, pj, tuft)
         limb([(3.10, 0.12, -0.25), (2.90, 0.10, -0.25), (2.66, 0.10, -0.25)], 0.092, skin, "#efc4a4"); hand((2.60, 0.10, -0.25), -1)
-        seam((3.00, 0.012, -0.245), (2.68, 0.006, -0.245), 4, 4)
-        limb([(2.86, 0.98, sh - 0.12), (2.66, 0.80, sh - 0.38), (2.52, 0.62, -0.24)], 0.11, pj, tuft); hand((2.48, 0.60, -0.25), -1)
+        if WAIT or CALL: redness((2.98, 0.10, -0.25), (2.70, 0.10, -0.25), 0.45 if CALL else ease((near + 1) / 13), WAIT and near > 8)
+        out = 0.012 if WAIT or CALL else 0
+        seam((3.00, 0.012 - out, -0.245), (2.68, 0.006 - out, -0.245), 4, 4)
+        if CALL:
+            ear = Vector((2.72, 0.46, sh + 0.33))
+            limb([(2.86, 0.92, sh - 0.12), (2.62, 0.62, sh - 0.22), (2.68, 0.46, sh + 0.06)], 0.105, pj, tuft)
+            limb([(2.68, 0.46, sh + 0.06), tuple(ear + Vector((-0.02, 0.0, -0.10)))], 0.08, skin, "#efc4a4"); ball(tuple(ear + Vector((-0.01, 0.0, -0.02))), (0.095, 0.075, 0.105), skin, seg=28)
+            ph = empty(tuple(ear + Vector((0.03, -0.05, 0.02)))); ph.rotation_euler = (0.1, 0.22, -0.35)
+            slab(-0.075, 0.075, -0.03, 0.03, -0.20, 0.20, felt("#1c3a5e", 2), 0.03, parent=ph); slab(-0.055, 0.055, -0.045, -0.025, -0.15, 0.15, felt("#bfe9da", 2), 0.008, parent=ph)
+            for i in range(3):  # sound, in yarn, going out
+                if near < 0 or (near // 2) % 4 <= i: continue
+                q = 0.26 + 0.13 * i
+                strand([(ear.x - q * math.cos(a_), 0.36, ear.z + 0.06 + q * math.sin(a_)) for a_ in [(-0.6 + 1.2 * n_ / 8) for n_ in range(9)]], 0.024, wind(yarn("#6a5cff"), 9))
+        else:
+            limb([(2.86, 0.98, sh - 0.12), (2.66, 0.80, sh - 0.38), (2.52, 0.62, -0.24)], 0.11, pj, tuft); hand((2.48, 0.60, -0.25), -1)
         if lamp_on: lamp((0.62, 0.35, 0.05), 42, "#ffc27a")
         lamp((2.3, -0.5, 1.4), 34 if lamp_on else 12, "#ffd9a0" if lamp_on else "#b9c8ff"); lamp((-2.2, 0.2, 1.3), 7, "#bfe0ff")
-    t = 0 if HOME else 1 if clip == "pat" else ease((frame + 1) / PUSH)
+    t = 0 if HOME else 1 if clip in ("pat", "look") else ease((frame + 1) / PUSH)
     if HOME: x = 0
     else: x = -1.95 if WET else -0.88 if SINK else 2.35
     at = lambda a, b: a + (b - a) * t
@@ -248,7 +292,7 @@ def scene(clip, frame):
 
 if __name__ == "__main__":
     os.makedirs(o["out"], exist_ok=True)
-    for clip in o.get("clip", "home,wet,dry,pat,wash").split(","):
+    for clip in o.get("clip", "home,wet,dry,pat,wash,wait,look,call").split(","):
         for k in [int(x) for x in o["only"].split(",")] if o["only"] else range(LONG[clip]):
             path = os.path.join(o["out"], f"{clip}_{k:02d}.png")
             if os.path.exists(path): continue  # so it can go on where it stopped

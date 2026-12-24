@@ -7,21 +7,24 @@ import { Tonight, type Night } from "./Tonight";
 
 /** Alma's approved words for each scene, sentence by sentence, exactly as they are written in content.ts. */
 const sentences = (text: string) => text.split(/(?<=\.) /);
-const from = (variant: "main" | "reteach", first: number, last?: number) => (lang: Lang) =>
-  sentences(SCRIPTS.dry[variant][lang]).slice(first, last).join(" ");
-const WORDS: Partial<Record<Night, (lang: Lang) => string>> = {
-  pat: from("reteach", 1),
-  dry: from("main", 0, 1),
-  wash: from("main", 1),
-};
+type Topic = keyof typeof SCRIPTS;
+const from = (topic: Topic, variant: "main" | "reteach", first: number, last?: number) => (lang: Lang) =>
+  sentences(SCRIPTS[topic][variant][lang]).slice(first, last).join(" ");
+const WORDS = {
+  pat: from("dry", "reteach", 1),
+  dry: from("dry", "main", 0, 1),
+  wash: from("dry", "main", 1),
+  look: from("signs", "main", 0),
+  call: from("call", "main", 0, 1),
+} satisfies Partial<Record<Night, (lang: Lang) => string>>;
+const hasWords = (night: Night): night is keyof typeof WORDS => night in WORDS;
 
 /** The advice that goes with a scene, or nothing when the scene is the mistake. */
 export function How({ night, lang }: { night: Night; lang: Lang }) {
-  const words = WORDS[night]?.(lang);
-  if (!words) return null;
+  if (!hasWords(night)) return null;
   return (
     <p className="opening-how" key={night}>
-      <b>{SITE[lang].home.try.how[night as "pat" | "dry" | "wash"]}</b> {words}
+      <b>{SITE[lang].home.try.how[night]}</b> {WORDS[night](lang)}
     </p>
   );
 }
@@ -29,6 +32,8 @@ export function How({ night, lang }: { night: Night; lang: Lang }) {
 /** The topics whose answer happens in the house: the mistake, how to do it, and what a good answer brings. */
 export const HOUSE: Record<string, { miss: Night; how: Night; good: Night[] }> = {
   dry: { miss: "wet", how: "pat", good: ["dry", "wash"] },
+  signs: { miss: "wait", how: "look", good: ["look"] },
+  call: { miss: "wait", how: "call", good: ["call"] },
 };
 
 /**
