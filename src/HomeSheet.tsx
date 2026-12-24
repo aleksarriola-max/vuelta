@@ -4,7 +4,7 @@ import { SHEET, TOPIC_LINES } from "../convex/crew/sheet";
 import { CARE } from "./careText";
 import type { Lang, Strings } from "./i18n";
 import { Sewn } from "./Sewn";
-import type { TopicStatus } from "./Suture";
+import type { TopicStatus } from "./Windows";
 
 type Topic = { id: string; name: string; said: { text: string; attempt: number } | null };
 

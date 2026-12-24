@@ -62,7 +62,7 @@ const swap = (table: [RegExp, string][]) => (text: string) => {
 
 const en = {
   nav: {
-    sound: "Sewing sounds",
+    sound: "Sounds",
     demo: "Demo",
     care: "Care",
     proof: "How we know",
@@ -74,6 +74,7 @@ const en = {
     demo: "Try the demo",
     crew: "Watch the agents work",
     hint: "No account. About 90 seconds.",
+    more: "How it works",
     try: {
       label: "Try it here",
       waiting: "Alma is listening.",
@@ -96,15 +97,24 @@ const en = {
         pat: "She pats her arm with a clean towel, beside the stitches and never on them.",
         dry: "She is in bed with the lamp on. Her stitches are dry.",
         wash: "By day, she washes her arm at the sink with soap, around the stitches.",
+        wait: "She stays in bed. Nights and days go by in the window, and her wound gets redder.",
+        look: "By day, she looks at her wound with a thermometer in her mouth. It is red, and there is yellow pus.",
+        call: "She is on the phone, in bed with the lamp on.",
       },
-      how: { pat: "How to do it", dry: "Tonight", wash: "What you can do" },
+      how: {
+        pat: "How to do it",
+        dry: "Tonight",
+        wash: "What you can do",
+        look: "How to do it",
+        call: "What you can do",
+      },
       doll: "A felt doll. Each cross is something that can happen to you. Alma asks about the one you touch.",
       ownLabel: "a good answer",
       wrongLabel: "a dangerous one",
       rest: "Practice the other two parts with Alma",
-      gold: "The gold thread means it took a second explanation. Your nurse sees that too.",
+      gold: "It took a second explanation. Your nurse sees that too.",
       verdict: {
-        understood: "Sewn.",
+        understood: "That's right.",
         misunderstood: "Not yet.",
         partial: "Halfway.",
         unsure: "That's fine.",
@@ -114,7 +124,7 @@ const en = {
         distress: "Stop here.",
       } as Record<string, string>,
       why: {
-        understood: "The thread is under the words that show you understood.",
+        understood: "The line is under the words that show you understood.",
         misunderstood: "Alma explains it another way, then asks something new.",
         partial: "Alma asks for the rest.",
         unsure: "Alma explains it another way, then asks something new.",
@@ -150,7 +160,7 @@ const en = {
       ],
       [
         "proud",
-        "She sews it shut, or calls a person",
+        "The light comes on, or she calls a person",
         "Two misses put a call on your nurse's board, with what to talk about.",
       ],
     ],
@@ -363,7 +373,7 @@ const en = {
       "We wrote these sentences too, the way a microphone would write them: glued together, stuttered, misspelled, in two languages. On the first unseen run, 2 of 21 good answers were judged wrong. We fixed those rules afterwards and kept the first score.",
     crowd: {
       title: "What if a whole hospital answers at once?",
-      body: "One nurse has eight patients. Here everyone answers at the same second. Each cross is one answer. It's sewn when its nurse sees it.",
+      body: "One nurse has eight patients. Here everyone answers at the same second. Each window is one answer. It lights up when its nurse sees it.",
       pick: "Patients at once",
       rows: ["Before: one shared count", "Now: the count is split"],
       last: "until the last nurse saw her answer",
@@ -426,7 +436,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
   en,
   es: {
     nav: {
-      sound: "Sonidos de costura",
+      sound: "Sonidos",
       demo: "Demo",
       care: "Cuidados",
       proof: "Cómo sabemos",
@@ -438,6 +448,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
       demo: "Probar la demo",
       crew: "Ver trabajar a los agentes",
       hint: "Sin cuenta. Unos 90 segundos.",
+      more: "Cómo funciona",
       try: {
         label: "Pruébalo aquí",
         waiting: "Alma está escuchando.",
@@ -460,15 +471,24 @@ export const SITE: Record<"en" | "es", typeof en> = {
           pat: "Se seca el brazo con una toalla limpia, al lado de los puntos y nunca encima.",
           dry: "Está en su cama con la lámpara prendida. Sus puntos están secos.",
           wash: "De día, se lava el brazo en el lavabo con jabón, alrededor de los puntos.",
+          wait: "Se queda en la cama. Pasan noches y días en la ventana y la herida se pone más roja.",
+          look: "De día, se mira la herida con un termómetro en la boca. Está roja y tiene pus amarillo.",
+          call: "Habla por teléfono, en su cama con la lámpara prendida.",
         },
-        how: { pat: "Así se hace", dry: "Esta noche", wash: "Lo que sí puedes hacer" },
+        how: {
+          pat: "Así se hace",
+          dry: "Esta noche",
+          wash: "Lo que sí puedes hacer",
+          look: "Así se hace",
+          call: "Lo que sí puedes hacer",
+        },
         doll: "Un muñeco de fieltro. Cada cruz es algo que te puede pasar. Alma pregunta sobre la que toques.",
         ownLabel: "una buena respuesta",
         wrongLabel: "una peligrosa",
         rest: "Practicar las otras dos partes con Alma",
-        gold: "El hilo dorado significa que hizo falta otra explicación. Tu enfermera también lo ve.",
+        gold: "Hizo falta otra explicación. Tu enfermera también lo ve.",
         verdict: {
-          understood: "Cosido.",
+          understood: "Correcto.",
           misunderstood: "Todavía no.",
           partial: "Vas a la mitad.",
           unsure: "Está bien.",
@@ -478,7 +498,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
           distress: "Detente aquí.",
         } as Record<string, string>,
         why: {
-          understood: "El hilo está en las palabras que demuestran que entendiste.",
+          understood: "La línea está en las palabras que demuestran que entendiste.",
           misunderstood: "Alma lo explica de otra forma y luego pregunta algo nuevo.",
           partial: "Alma te pide lo que falta.",
           unsure: "Alma lo explica de otra forma y luego pregunta algo nuevo.",
@@ -518,7 +538,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         ],
         [
           "proud",
-          "Lo cose, o llama a una persona",
+          "Se prende la luz, o llama a una persona",
           "Dos fallos ponen una llamada en el panel de tu enfermera, con lo que hay que hablar.",
         ],
       ],
@@ -746,7 +766,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         "También escribimos estas frases nosotros, como las escribiría un micrófono: pegadas, tartamudeadas, mal escritas, en dos idiomas. En la primera corrida con frases nuevas, juzgó mal 2 de 21 respuestas buenas. Después corregimos esas reglas y conservamos la primera nota.",
       crowd: {
         title: "¿Y si contesta todo un hospital a la vez?",
-        body: "Cada enfermera tiene ocho pacientes. Aquí todos contestan en el mismo segundo. Cada cruz es una respuesta. Se cose cuando su enfermera la ve.",
+        body: "Cada enfermera tiene ocho pacientes. Aquí todos contestan en el mismo segundo. Cada ventana es una respuesta. Se prende cuando su enfermera la ve.",
         pick: "Pacientes a la vez",
         rows: ["Antes: una sola cuenta para todos", "Ahora: la cuenta está repartida"],
         last: "hasta que la última enfermera vio su respuesta",

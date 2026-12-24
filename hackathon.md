@@ -284,3 +284,27 @@ thread coming out is a picture of the risk, not what water does to real stitches
 Testing it by typing found a fault that was already there: touching the box while the page showed itself took the box away. Fixed. The owner then asked for the other half: what she can do, and how. Two more scenes
 show it, drawn from the page of MedlinePlus the plan names: patting beside the stitches with a clean towel, and, two days later,
 washing around them with cool water and soap. The words on them are sentences of Alma's approved lines, unchanged.
+
+### 2026-12-23 - the house, inside the demo too
+The first screen told one story and the demo another. Now the patient's phone uses the same house for the shower question: the
+mistake, how to dry it while Alma explains again, and what a good answer brings (`src/Told.tsx`). Someone who says "I don't know"
+made no mistake, so nothing bad happens to her.
+
+### 2026-12-23 - windows instead of cuts
+On the board a cross meant "understood", and people read a cross as "wrong". Now each patient is a house with a window for each part:
+dark, lit, lit with a plant if it took a second explanation, red with a mark when someone has to call (`blender/windows.py`,
+`src/Windows.tsx`). The words stay beside it, so nobody has to tell colours apart. The marks under a patient's words are lines now.
+
+### 2026-12-23 - an infection, and when to call
+The other two questions of the demo happen in the house too: she lets it be while nights and days go by and the wound gets redder,
+she looks at it with a thermometer, she calls the clinic. Drawn from the signs on the MedlinePlus page the plan names; the words
+are Alma's approved lines, unchanged. 164 frames in all, made by code.
+
+### 2026-12-23 - three sections and one button
+The home page had six sections and three big buttons. It keeps what happens tonight, why it matters and who it joins, and one yellow
+button, to the judges' path. What Alma does, the days after and the guardrails moved to "How it works" (`src/How.tsx`), linked below.
+
+### 2026-12-24 - the film, the cover and the pictures again
+All of them still showed the doll and the cuts. The film is 86 seconds, filmed in the real app with a simulated microphone: home, the
+mistake, how to do it, out loud with a nurse watching, a whole evening, and the numbers. The cover, the picture for links, the README's
+pictures and the judge's guide follow it. Filming it at other sizes found the nurse's sign covering the advice. Fixed.

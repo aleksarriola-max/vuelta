@@ -3,7 +3,7 @@ import { useLayoutEffect, useRef, useState, type RefObject } from "react";
 /**
  * The thread between the patient's phone and the nurse's board. A needle runs
  * along it each time something reaches the nurse. It is drawn between the two
- * felt bands wherever they are on the page.
+ * houses wherever they are on the page.
  */
 export function Thread({ within, pulse }: { within: RefObject<HTMLElement | null>; pulse: string }) {
   const [at, setAt] = useState<{ x: number; w: number; from: number; to: number; gap: number } | null>(null);
@@ -16,9 +16,9 @@ export function Thread({ within, pulse }: { within: RefObject<HTMLElement | null
     const measure = () => {
       frame = 0;
       const board = root.querySelector(".board");
-      const left = root.querySelector(".board .mine .suture") ?? root.querySelector(".board .suture");
+      const left = root.querySelector(".board .mine .windows") ?? root.querySelector(".board .windows");
       const phone = root.querySelector(".phone");
-      const right = root.querySelector(".phone .suture, .phone .family header img");
+      const right = root.querySelector(".phone .windows, .phone .family header img");
       if (!board || !left || !phone || !right) return setAt(null);
       const r = root.getBoundingClientRect();
       const [b, l, p, s] = [board, left, phone, right].map((e) => e.getBoundingClientRect());

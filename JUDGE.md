@@ -1,14 +1,14 @@
 # Judge's guide
 
-**Only have 90 seconds? [Open this](https://rare-lion-544.convex.site/#/judge).** It gives you one step at a time, then shows what really ran. Or [watch 85 seconds](https://rare-lion-544.convex.site/film.html).
+**Only have 90 seconds? [Open this](https://rare-lion-544.convex.site/#/judge).** It gives you one step at a time, then shows what really ran. Or [watch 86 seconds](https://rare-lion-544.convex.site/film.html).
 
 Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-lion-544.convex.site)**. To run it on your machine instead, `npm install && npm run preview:local` and open http://localhost:5199.
 
 **The four that matter**
 
-1. **Touch the doll on the first screen** (30 seconds). Touch the head and press *a dangerous one*. The cut opens, and *Your nurse sees* changes with it. Press *Hear it another way*, get the next question, answer it, and the cut is sewn in gold. Any of the twelve crosses works.
-2. **Fail as a patient** ([open](https://rare-lion-544.convex.site/#/demo), 90 seconds). Press *I'm ready for the question* and answer out loud, however it comes out. No microphone? Press *Very fast*, *Strong accent* or *A wrong answer*. Watch the nurse's board: your words arrive before anything is judged. You get a different explanation and a new question. Miss that one too and the board tells the nurse what to talk about.
-3. **Fill the evening shift** (same page, 30 seconds). Seven pretend patients answer by themselves, out loud and in two languages. Whoever needs a call rises to the top.
+1. **Answer on the first screen** (30 seconds). Say what you would do about showering tonight, or press *a dangerous one*. She does what you said, and the thread comes out of her stitches. Press *Hear it another way* to see how it's done, get the next question and answer it: she's in bed with the lamp on, and two days later she washes around the stitches.
+2. **Fail as a patient** ([open](https://rare-lion-544.convex.site/#/demo), 90 seconds). Press *I'm ready for the question* and answer out loud, however it comes out. No microphone? Press *Very fast*, *Strong accent* or *A wrong answer*. Watch the nurse's board: your words arrive before anything is judged, and each part you understand lights a window. You get a different explanation and a new question. Miss that one too and the board tells the nurse what to talk about.
+3. **Fill the evening shift** (same page, 30 seconds). Seven pretend patients answer by themselves, out loud and in two languages. Whoever needs a call gets a red window and rises to the top.
 4. **Skip two days** (same page, 60 seconds). Finish as the patient and say the nurse can see how you're doing. Press *Two days later*: news arrives from everyone's home. On the phone press *Worse*, or make a link for your family and press *I'm worried* on theirs. The nurse sees it. Then open *What the doctor sees* and change what Alma says first.
 
 **If you have more time**

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { evidence } from "../convex/voice/evidence";
 
-/** The patient's sentence, with thread sewn under the exact words that decided the answer. */
+/** The patient's sentence, with a line under the exact words that decided the answer. */
 export function Sewn({ text, topicId, attempt }: { text: string; topicId: string; attempt: number }) {
   const pieces = useMemo(() => evidence(topicId, attempt, text), [text, topicId, attempt]);
   return (

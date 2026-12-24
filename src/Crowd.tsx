@@ -10,7 +10,7 @@ const seconds = (ms: number, lang: Lang) =>
   (ms / 1000).toLocaleString(lang, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 /**
- * Everyone answers at the same second. Each cross is one answer, sewn when it
+ * Everyone answers at the same second. Each window is one answer. It lights up when it
  * reached the nurse in the measured run, at its real speed (load/README.md).
  */
 export function Crowd({ lang }: { lang: Lang }) {
@@ -52,18 +52,18 @@ export function Crowd({ lang }: { lang: Lang }) {
       </div>
       <div className="crowd-rows">
         {runs.map((r, i) => {
-          const sewn = r.nurseMs.filter((x) => x <= at).length;
-          const done = sewn === r.phones;
+          const lit = r.nurseMs.filter((x) => x <= at).length;
+          const done = lit === r.phones;
           return (
             <div key={i} className={i ? "ours" : ""}>
               <h3>{t.rows[i]}</h3>
               <p className="crowd-time">
                 <b>{seconds(done ? r.nurseLastMs : at, lang)} s</b>{" "}
-                {done ? t.last : t.waiting(r.phones - sewn)}
+                {done ? t.last : t.waiting(r.phones - lit)}
               </p>
               <div className="crowd-marks" aria-hidden="true">
                 {r.nurseMs.map((x, k) => (
-                  <i key={k} className={x <= at ? "sewn" : ""} />
+                  <i key={k} className={x <= at ? "lit" : ""} />
                 ))}
               </div>
             </div>

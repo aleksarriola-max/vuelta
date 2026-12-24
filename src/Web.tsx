@@ -107,9 +107,7 @@ export function Web({ lang }: { lang: Lang }) {
       </ol>
       <p className="web-back">
         <b>{t.webBack}</b>
-        <a className="primary big" href="#/demo">
-          {t.webTry}
-        </a>
+        <a href="#/demo">{t.webTry}</a>
       </p>
     </section>
   );

@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Vuelta, the 85-second film</title>
-    <meta name="description" content="Touch where it hurts. Alma explains, asks, and listens." />
+    <title>Vuelta, the 86-second film</title>
+    <meta name="description" content="What you answer is what happens tonight, at her home." />
     <link rel="icon" href="/icon.svg" />
     <style>
       body {
@@ -34,7 +34,7 @@
     </style>
   </head>
   <body>
-    <video src="/vuelta-film.mp4?v=2" poster="/film.jpg?v=2" controls playsinline preload="metadata"></video>
+    <video src="/vuelta-film.mp4?v=3" poster="/film.jpg?v=3" controls playsinline preload="metadata"></video>
     <p>
       The real app, filmed with a simulated microphone.
       <a href="/">Try it yourself</a>
@@ -45,7 +45,7 @@
       video.addEventListener(
         "error",
         async () => {
-          const file = await fetch("/vuelta-film.mp4?v=2");
+          const file = await fetch("/vuelta-film.mp4?v=3");
           if (file.ok) video.src = URL.createObjectURL(await file.blob());
         },
         { once: true },

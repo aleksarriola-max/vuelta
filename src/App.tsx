@@ -20,6 +20,7 @@ const DemoPage = lazy(() => import("./Demo").then((m) => ({ default: m.DemoPage 
 const DoctorPage = lazy(() => import("./Doctor").then((m) => ({ default: m.DoctorPage })));
 const Family = lazy(() => import("./Family").then((m) => ({ default: m.Family })));
 const Home = lazy(() => import("./Home").then((m) => ({ default: m.Home })));
+const HowPage = lazy(() => import("./How").then((m) => ({ default: m.HowPage })));
 const ListeningPage = lazy(() => import("./Listening").then((m) => ({ default: m.ListeningPage })));
 const Patient = lazy(() => import("./Patient").then((m) => ({ default: m.Patient })));
 const ProofPage = lazy(() => import("./Proof").then((m) => ({ default: m.ProofPage })));
@@ -78,6 +79,7 @@ function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
       judge: s.nav.demo,
       care: s.nav.care,
       proof: s.nav.proof,
+      how: s.home.more,
       listening: s.listen.title,
       crew: s.crew.title,
       guardrails: s.guards.title,
@@ -137,6 +139,8 @@ function Pages({ lang, setLang }: { lang: Lang; setLang: (l: Lang) => void }) {
           <CrewPage lang={lang} />
         ) : page === "guardrails" ? (
           <GuardrailsPage lang={lang} />
+        ) : page === "how" ? (
+          <HowPage lang={lang} />
         ) : page === "proof" ? (
           <ProofPage lang={lang} />
         ) : (

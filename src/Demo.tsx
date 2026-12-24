@@ -44,7 +44,7 @@ export function DemoPage({
   const [slow, setSlow] = useState(false);
   const wanted = useRef<string | null>(demo?.want ?? null);
   const room = useRef<HTMLElement>(null);
-  useEffect(() => askFor("room-home.webp", "dry", "nurse", "suture"), []);
+  useEffect(() => askFor("room-home.webp", "dry", "nurse", "windows.webp"), []);
   const live = useQuery(api.boards.get, demo ? { boardToken: demo.boardToken } : "skip");
   const news = live?.patients.map((p) => p.statuses.join() + (p.home?.news.join() ?? "")).join("|") ?? "";
   useEffect(() => {
@@ -117,7 +117,7 @@ export function DemoPage({
           <p role="status">{slow ? t.slow : t.starting}</p>
         )}
         {(slow || error) && (
-          <video src="/vuelta-film.mp4?v=2" poster="/film.jpg?v=2" controls playsInline preload="none" />
+          <video src="/vuelta-film.mp4?v=3" poster="/film.jpg?v=3" controls playsInline preload="none" />
         )}
       </main>
     );

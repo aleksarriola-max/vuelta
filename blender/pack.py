@@ -1,13 +1,10 @@
-"""Packs rendered frames into what the site loads: sheets of frames, and one
-short film for the home page.   python blender/pack.py FRAMES_DIR"""
-import glob, os, subprocess, sys
+"""Packs rendered frames into what the site loads: sheets of frames.   python blender/pack.py FRAMES_DIR"""
+import glob, os, sys
 from PIL import Image
 
 src = sys.argv[1]
 out = os.path.join(os.path.dirname(__file__), "..", "public", "felt")
-film = os.path.join(os.path.dirname(__file__), "film", "art")
 os.makedirs(out, exist_ok=True)
-os.makedirs(film, exist_ok=True)
 
 
 def sheet(name, cols, size, quality, crop=None, to=None):
@@ -27,19 +24,12 @@ def sheet(name, cols, size, quality, crop=None, to=None):
     print(to or name, len(files), im.size, os.path.getsize(p) // 1024, "KB webp", os.path.getsize(small) // 1024, "KB avif")
 
 
-sheet("suture", 4, (840, 182), 62)
-sheet("suture", 4, (640, 139), 56, to="suture-small")  # phones
 sheet("nurse", 10, (160, 160), 72, crop=(113, 4, 415, 306), to="face")  # beside what she says
 sheet("nurse", 10, (440, 440), 74)
 if os.path.exists(f"{src}/alma/alma.png"):
     Image.open(f"{src}/alma/alma.png").save(f"{out}/alma.png", optimize=True)
 for scene in ("dry", "signs", "call"):
     sheet(scene, 6, (640, 480), 76)
-hero = sorted(glob.glob(f"{src}/hero/hero_*.png"))
-if hero:
-    Image.open(hero[0]).save(f"{film}/hero.webp", quality=84, method=6)
-    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-framerate", "12", "-i", f"{src}/hero/hero_%03d.png", "-c:v", "libx264", "-preset", "veryslow", "-crf", "21", "-pix_fmt", "yuv420p", "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-vf", "scale=out_color_matrix=bt709", "-movflags", "+faststart", "-an", f"{film}/hero.mp4"], check=True)
-    print("hero", os.path.getsize(f"{film}/hero.mp4") // 1024, "KB")
 for n in ("off", "on"):
     if os.path.exists(f"{src}/stage/street_{n}.png"):
         Image.open(f"{src}/stage/street_{n}.png").convert("RGB").save(f"{out}/street-{n}.webp", quality=80, method=6)
@@ -56,3 +46,12 @@ for who in ("nurse", "patient", "family", "doctor"):
 if os.path.exists(f"{src}/doll/doll.png"):
     d = Image.open(f"{src}/doll/doll.png")
     d.save(f"{out}/doll.webp", quality=84, method=6)
+
+# The house on the board: seven pictures, one under another.
+panes = [f"{src}/windows/windows_{i}.png" for i in range(7)]
+if all(map(os.path.exists, panes)):
+    tall = Image.new("RGBA", (780, 260 * 7))
+    for i, p in enumerate(panes):
+        tall.paste(Image.open(p).resize((780, 260), Image.LANCZOS), (0, 260 * i))
+    tall.save(f"{out}/windows.webp", quality=78, method=6, alpha_quality=80)
+    print("windows", os.path.getsize(f"{out}/windows.webp") // 1024, "KB")

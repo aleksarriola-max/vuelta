@@ -9,8 +9,9 @@ import { HomeSheet } from "./HomeSheet";
 import { Face } from "./Puppet";
 import { Sewn } from "./Sewn";
 import { cutOpens, sewn } from "./sound";
-import { Suture } from "./Suture";
+import { Windows } from "./Windows";
 import { THREAD } from "./threadText";
+import { Told } from "./Told";
 import { AskNurse, Talk, type Settled } from "./Talk";
 
 type Shown = {
@@ -18,7 +19,7 @@ type Shown = {
   reply: Settled;
   say: string | null;
   own: boolean;
-  at?: { topicId: string; attempt: number };
+  at: { topicId: string; attempt: number };
 };
 
 export function Patient({ token, fallbackLang }: { token: string; fallbackLang: Lang }) {
@@ -74,7 +75,13 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
     setError("");
     try {
       const reply = await call();
-      setShown({ picked, reply, say: null, own: false });
+      setShown({
+        picked,
+        reply,
+        say: null,
+        own: false,
+        at: { topicId: step.topicId, attempt: step.attempt },
+      });
     } catch (e) {
       setError(errorText(e, t));
     } finally {
@@ -105,8 +112,9 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           </h2>
         </div>
         <p className={`picked ${reply.correct ? "good" : "miss"}`}>
-          {shown.own && shown.at ? <Sewn text={shown.picked} {...shown.at} /> : shown.picked}
+          {shown.own ? <Sewn text={shown.picked} {...shown.at} /> : shown.picked}
         </p>
+        <Told {...shown.at} said={shown.picked} own={shown.own} correct={reply.correct} lang={data.lang} />
         {shown.say && <p className="nurse-says">{shown.say}</p>}
         <p className="lead">{reply.why}</p>
         {!reply.correct && <p>{toPerson ? t.wrongSecondNext : t.wrongFirstNext}</p>}
@@ -230,7 +238,7 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
   return (
     <div className="patient" lang={data.lang}>
       <header>
-        <Suture
+        <Windows
           statuses={data.statuses}
           label={data.topics.map((x, i) => `${x.name}: ${t.status[data.statuses[i]]}`).join(". ")}
         />

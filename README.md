@@ -1,4 +1,4 @@
-<p align="center"><a href="https://rare-lion-544.convex.site"><img src="docs/cover.png" width="100%" alt="Vuelta. Say it back before you go home. Alma, a wool nurse, stands before a felt moon. In front of her, a band of felt with two cuts sewn and one still open."></a></p>
+<p align="center"><a href="https://rare-lion-544.convex.site"><img src="docs/cover.png" width="100%" alt="Vuelta. Say it back before you go home. Alma, a wool nurse, asks: What will you do about showering tonight? Beside her, the patient has just come home, in a house open like a doll's house."></a></p>
 
 # Vuelta
 
@@ -7,9 +7,9 @@
 
 **You leave the hospital with a list. Vuelta checks that you understood it.** Alma, a wool nurse, explains your care and asks what you would do. You answer in your own words. If something isn't clear, she explains it another way. Miss it twice and your real nurse sees it live, and calls.
 
-**[Try it in 90 seconds](https://rare-lion-544.convex.site/#/judge)** · **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 85 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
+**[Try it in 90 seconds](https://rare-lion-544.convex.site/#/judge)** · **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 86 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
 
-![Someone touches the doll's head and Alma asks about a knock to the head. A wrong answer opens the cut. She explains it another way and asks something new. A right answer sews the cut in gold and the lights come on down the street.](docs/demo.gif)
+![Alma asks about showering tonight. After a wrong answer the patient showers and the thread comes out of her stitches. Alma explains it another way while the patient pats her arm dry. After a right answer she is in bed with the lamp on, and two days later she washes around the stitches.](docs/demo.gif)
 
 > **What isn't real yet:** Patients are invented. No clinician has reviewed the wording. Vuelta hasn't been tested with patients.
 
@@ -40,16 +40,16 @@ Nothing from home reaches the nurse until the patient says yes. Only results tra
 
 | The nurse watches the words arrive | The patient takes this home |
 |---|---|
-| <img src="docs/demo.png" width="560" alt="The nurse's board shows a patient's words before they are judged, beside the patient's phone"> | <img src="docs/sheet.png" width="250" alt="A sheet with the approved instructions and the patient's own right answers, sewn"> |
+| <img src="docs/demo.png" width="560" alt="The nurse's board shows a patient's words before they are judged, beside the patient's phone"> | <img src="docs/sheet.png" width="250" alt="A sheet with the approved instructions and the patient's own right answers, underlined"> |
 
 - **A miss gets a different explanation and a new question.** Never the same thing twice.
 - **Not hearing you is never your mistake.** Nerves, accents, fast speech and two languages at once are repaired in plain code, and nothing is judged until you say "yes, that's it".
 - **Repeating the video isn't enough.** Of the 24 ways to recite a clip, none passes now.
 - **Twelve reasons for going home**, from stitches to a C-section, each with what to do every day and when to call. Anything else is searched live in the public library, [MedlinePlus](https://medlineplus.gov). Questions about medicines always wait for a person.
 
-| Eight people going home at once | Touch where it hurts |
+| Eight people going home at once | What to do each day |
 |---|---|
-| <img src="docs/evening.png" width="360" alt="The nurse's board with eight patients. Beside some of them, the words they are saying right now"> | <img src="docs/care.png" width="520" alt="A felt doll with twelve crosses to touch, beside the care for a sprained ankle"> |
+| <img src="docs/evening.png" width="360" alt="The nurse's board with eight patients. Beside some of them, the words they are saying right now"> | <img src="docs/care.png" width="520" alt="The plan for a sprained ankle: what to do today and on each day after, and when to call"> |
 
 The nurse marks a call as done or sends that part back to Alma. An answer in Spanish shows what it means in English. The shift leaves [a record](docs/shift.png), and one button deletes the board with every word on it. Patients' words are deleted after a day.
 

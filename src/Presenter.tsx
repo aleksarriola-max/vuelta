@@ -4,6 +4,8 @@ import { guideOf } from "../convex/care/guides";
 import { art, frameStyle, useSheet, useStill } from "./felt";
 import { lipsNow, trackOf } from "./lips";
 import { sentenceStarts } from "./lips/mouth";
+import { HOUSE } from "./Told";
+import { Tonight } from "./Tonight";
 import { pose, puppet, shape, type Mouth } from "./Puppet";
 import { audioPlayer, hasVoice, setVoice, voiceOf, voiceOn } from "./voice";
 
@@ -227,6 +229,8 @@ export function Presenter({
   const done = at >= total;
   // "burn.call" plays the scene about calling. The other parts of a plan show the doll.
   const set = topicId in STILL ? topicId : topicId.endsWith(".call") ? "call" : null;
+  // The second time, the house shows how to do it while she says it.
+  const how = second ? HOUSE[topicId]?.how : undefined;
   // Captions show one sentence at a time.
   let from = index;
   while (from > 0 && !/[.?!]$/.test(words[from - 1])) from--;
@@ -234,7 +238,7 @@ export function Presenter({
   while (to < words.length - 1 && !/[.?!]$/.test(words[to])) to++;
 
   useSheet("nurse");
-  useSheet(set);
+  useSheet(how ? null : set);
 
   const toggle = () => {
     if (done) {
@@ -245,8 +249,10 @@ export function Presenter({
   };
   return (
     <figure className="clip">
-      <div className={`stage ${second ? "second" : ""}`}>
-        {set ? (
+      <div className={`stage ${second ? "second" : ""} ${how ? "in-house" : ""}`}>
+        {how ? (
+          <Tonight now={how} only={[how]} alt="" loop={playing} />
+        ) : set ? (
           <i className="set" style={frameStyle(set, still ? STILL[set] : Math.floor(at * 12) % 36, 6, 6)} />
         ) : (
           <i

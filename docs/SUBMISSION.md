@@ -16,7 +16,7 @@ Formulario: https://buildbreak.sh/submit (semana 2). Lo leí el 23 de diciembre.
 | Live URL | https://rare-lion-544.convex.site |
 | Public GitHub repo | https://github.com/aleksarriola-max/vuelta |
 | App image | `docs/cover.png` (1600 × 900, 1.3 MB; el límite es 5 MB) |
-| Demo video link | Solo acepta YouTube, Vimeo, Loom o Google Drive, de 3 minutos o menos. **Hay que subir** `public/vuelta-film.mp4` (85 segundos) y pegar el enlace. Es opcional, pero ayuda. |
+| Demo video link | Solo acepta YouTube, Vimeo, Loom o Google Drive, de 3 minutos o menos. **Hay que subir** `public/vuelta-film.mp4` (86 segundos) y pegar el enlace. Es opcional, pero ayuda. |
 | Built with | Convex y AssemblyAI |
 | X, LinkedIn | Opcionales. Los tuyos |
 | Teammate | Nombre completo, correo, X y LinkedIn de Héctor. Pídeselos; aquí no van porque el repositorio es público |
