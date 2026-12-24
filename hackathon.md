@@ -299,3 +299,7 @@ dark, lit, lit with a plant if it took a second explanation, red with a mark whe
 The other two questions of the demo happen in the house too: she lets it be while nights and days go by and the wound gets redder,
 she looks at it with a thermometer, she calls the clinic. Drawn from the signs on the MedlinePlus page the plan names; the words
 are Alma's approved lines, unchanged. 164 frames in all, made by code.
+
+### 2026-12-23 - three sections and one button
+The home page had six sections and three big buttons. It keeps what happens tonight, why it matters and who it joins, and one yellow
+button, to the judges' path. What Alma does, the days after and the guardrails moved to "How it works" (`src/How.tsx`), linked below.
