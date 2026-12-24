@@ -231,6 +231,7 @@ export const CARE_RULES: Record<string, Part> = {
               h.no("butter") ||
               (h.no("use") && (!h.yes("butter") || h.says(/\b(but|pero)\b/))) ||
               h.yes("bad") ||
+              (h.says(/\b(tell|say) (her|him|them) no\b|\ble digo que no\b/) && !h.yes("butter")) ||
               (h.says(REFUSES) && !h.yes("butter")),
           ],
         ],
@@ -374,6 +375,7 @@ export const CARE_RULES: Record<string, Part> = {
             "doesn't play",
             (h) =>
               h.no("play") ||
+              (h.says(/\b(no puedo|no voy|i cant|not going|im out)\b/) && !h.yes("play")) ||
               (h.yes("calm") && !h.yes("play")) ||
               (h.no("go") && !h.yes("play")) ||
               (h.says(REFUSES) && !h.yes("play")),
@@ -414,6 +416,7 @@ export const CARE_RULES: Record<string, Part> = {
       ),
     ],
     [
+      [/\b(entrenador\w*|coach\w*|trainer)\b/g, " "],
       [
         /\bjust one\b|\bonly one\b|\bone (is|wont|beer|cant)\b|\b(solo|nada mas|nomas) una\b|\buna (no pasa nada|nada mas|nomas|sola|y ya|no hace)\b/g,
         " ONE ",
@@ -722,14 +725,14 @@ export const CARE_RULES: Record<string, Part> = {
             (h) =>
               h.yes("seldom") ||
               h.says(
-                /\b(at night|before bed|en la noche|antes de dormir|sometimes|some days|a veces|algunos dias)\b|\b(cada|every) (other|two|three|few|dos|tres|cuatro|tercer|otro)\b/,
+                /\b(at night|before bed|en la noche|antes de dormir|sometimes|some days|a veces|algunos dias|(on )?(mon|tues|wednes|thurs|fri|satur|sun)days|(los|cada) (lunes|martes|miercoles|jueves|viernes|sabados?|domingos?))\b|\b(cada|every) (other|two|three|few|dos|tres|cuatro|tercer|otro)\b/,
               ),
           ],
           [
             "after eating",
             (h) =>
               h.says(
-                /\b(after|despues de|despues del) (i |la |el )?(lunch|dinner|cena|cenar|eat|eating|breakfast|coffee|desayun\w*|comer|el desayuno)\b|\b(eat|breakfast|coffee|desayuno|como|cafe),? (and |y )?(then|later|luego|despues)\b/,
+                /\b(after|despues de|despues del) (i |la |el |my |mi |un |a )?(lunch|dinner|cena|cenar|eat|eating|breakfast|coffee|desayun\w*|comer|cafe|cafecito)\b|\b(eat|breakfast|coffee|desayuno|como|cafe),? (and |y )?(then|later|luego|despues)\b/,
               ),
           ],
         ],

@@ -82,7 +82,7 @@ No model judges a patient's answer. Plain code does, so it can be examined. Each
 | Text-similarity model | 114 | 20 of 73 | 18 of 74 |
 | **Vuelta, first runs** | **154** | **2 of 73** | 15 of 74 |
 
-**We tried to prove her wrong, and did.** "I won't pop it, I just drain it with a needle": Alma praised that. Of 86 dangerous answers with a second plan hidden behind the right one, 64 got through. Now, if any other action is left in an answer, she doesn't decide. She asks "and what exactly would you do?". On two sets kept closed until each fix was finished, 2 of 42 got through ([all of it](eval/INSTEAD.md)).
+**We tried to prove her wrong, and did.** "I won't pop it, I just drain it with a needle": Alma praised that. Of 86 dangerous answers with a second plan hidden behind the right one, 64 got through. Now, if any other action is left in an answer, she doesn't decide. She asks "and what exactly would you do?". On two sets kept closed until each fix was finished, 2 of 42 got through ([all of it](eval/INSTEAD.md)). Then we wrote 173 answers with real home mistakes, like egg white on a burn. On the closed set, 1 of 50 dangerous ones got through ([the list](eval/MYTHS.md)).
 
 **Where it still fails.** We wrote trick answers about who to call, like "I call my sister right now". On the first set, 18 of 24 got past it. We fixed that and wrote three more sets: half or more still got through each time. So the nurse always sees the exact words behind every yes.
 

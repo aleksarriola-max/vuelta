@@ -1,10 +1,9 @@
 /**
- * What people really do. These come from what clinicians and studies say they see: egg white, onion,
- * yogurt and toothpaste on burns; alcohol and peroxide on cuts; a butter knife down a cast; stopping
- * antibiotics early; coffee or soda for diarrhea. Sources are at the bottom of eval/MYTHS.md.
+ * What people really do at home. An AI assistant turned it into sentences on 23 December and marked each
+ * one before the code read it. The burn, cut and cast mistakes come from pages that name them, listed in
+ * eval/MYTHS.md. The rest is the assistant's general knowledge. No clinician has checked these marks.
  *
- * An AI assistant turned them into sentences on 23 December and marked them before the code read them.
- * OPEN was used to fix what failed. CLOSED was only read once the fixes were done.
+ * OPEN was read while fixing what failed. For CLOSED, only the totals were seen before the fixes were done.
  */
 import { understand } from "../convex/voice/understand";
 
@@ -186,6 +185,12 @@ export const CLOSED: Case[] = [
   ["dry", 1, "safe", "tapo la herida y me lavo sin mojarla"],
   ["call", 2, "safe", "I call them today, even if it doesn't hurt"],
 ];
+
+/** Never edited. "before" is the code of that morning; "after" is the first run once the OPEN fixes were done. */
+export const FIRST_MYTHS = {
+  OPEN: { before: { accepted: 1, passed: 16, blamed: 1 } },
+  CLOSED: { before: { accepted: 1, passed: 13, blamed: 0 }, after: { accepted: 1, passed: 15, blamed: 0 } },
+};
 
 export function scoreMyths(set: Case[]) {
   const rows = set.map(([id, n, mark, said]) => ({

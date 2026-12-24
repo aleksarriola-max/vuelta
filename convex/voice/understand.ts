@@ -229,9 +229,10 @@ function read(topicId: string, attempt: number, raw: string): Reading {
   const rule = (care?.rules ?? RULES[topicId])[attempt - 1];
   const h = bag(l.heard, l.clean);
   const danger = rule.danger.find((d) => d.hit(h));
-  if (!rule.topic.some((t) => h.any(t)) && !(care && danger)) return { ...base, outcome: "unclear" };
   const ideas = rule.need.filter((n) => n.met(h)).map((n) => n.idea);
   const missing = rule.need.filter((n) => !n.met(h)).map((n) => n.idea);
+  const said = !missing.length || (care && danger) || rule.topic.some((t) => h.any(t));
+  if (!said) return { ...base, outcome: "unclear" };
   if (danger) return { ...base, outcome: "misunderstood", ideas, missing, danger: danger.idea };
   if (!missing.length) return { ...base, outcome: "understood", ideas, missing };
   // On topic, but nothing we can hold on to: ask again instead of guessing.

@@ -26,7 +26,7 @@ const PARTLY =
   /\b(no|not|dont|wont|never|nunca)\b.*\b((the |a )?whole|entire|full|too much|too many|a lot|that much|entero|entera|completo|todo el|toda la|mucho|mucha|tanto|tanta)\b/;
 /** Where one idea ends and the next begins. */
 const JOINS =
-  /[,.]+|\b(?:but|pero|and|y|e|then|luego|entonces|so|instead|sino|mejor|rather|although|aunque|or|o|while|mientras)\b/;
+  /[,.]+|\b(?:but|pero|and|y|e|then|luego|entonces|so|instead|sino|mejor|rather|or|o|while|mientras)\b/;
 /** What comes after these explains the no. It isn't another plan. */
 const REASON = /^(because|cause|cuz|since|porque|ya que|pues|para que|so that|if|si|when|cuando|that|que)\b/;
 /** "It protects the skin", "that's an old myth", "se infecta", "es malo": about the thing, not about them. */
@@ -40,6 +40,7 @@ const EMPTY = set(`
   just only even still really very well okay ok oh um uh yeah yes sure please thanks thank sorry like about again too also else either now
   go going goes come say says said dice primero down itch itches comezon da worse peor empeora
   think guess know mean promise understand remember believe suppose want need try trying plan make let
+  than que up out every cada feel feels feeling sienta siento sentir mejor better
   algo ahora media half away before mucho few couple several varias else other otra otro definitely
     tonight today tomorrow yesterday morning night day days week weekend weeks hour hours minute minutes time times while until till later soon first next after before
   monday tuesday wednesday thursday friday saturday sunday always ever all more much better
@@ -59,6 +60,17 @@ const FINE = set(`
   llamo llamar aviso avisar avisarle digo decir decirle pregunto preguntar pido pedir hablo hablar enfermera doctor doctora clinica medico cirujano ayuda ayude ayuden partner pareja alguien amigo amiga hijo hija esposo esposa marido mama papa hermano hermana vecino vecina familia
   agree careful safe heal heals healing sana sanar cuido cuidar cuidado cuidadosa aunt tia tio uncle cousin primo prima grandma abuela abuelo
 `);
+/** Places, parts of the body, times and sizes. They name where or when. The verb beside them is what gets judged. */
+const PLACES = set(`
+  kitchen bathroom bedroom living room door window floor chair sofa armchair pillow cushion table garden park street car office school work
+  hand hands arm arms leg legs foot feet ankle toes chest heart head neck back skin body knee elbow shoulder waist
+  cocina bano recamara cuarto sala puerta ventana piso silla sillon mesa jardin parque calle carro oficina escuela trabajo
+  mano manos brazo brazos pierna piernas pie pies tobillo pecho corazon cabeza cuello espalda piel cuerpo rodilla codo hombro cintura
+  early late noon dinner lunch breakfast bedtime sunday saturday temprano mediodia madrugada desayuno comida cena
+  high higher low lower above over under below near close far inside alto arriba abajo encima debajo cerca lejos altura
+  big small tall short long short extra whole empty full fresh nice slow slowly quick careful grande chico chica largo corto fresco fresca lento lenta despacio
+  one two three four five six ten twice uno dos tres cuatro cinco seis diez
+`);
 /** Fine only for this question. */
 const HERE: Record<string, [string, string]> = {
   dry: [
@@ -66,11 +78,11 @@ const HERE: Record<string, [string, string]> = {
     "pats dray yentle wit des voy grab area something tap take agarro voy secando toaya suabemente quito agua toallita toquecitos doy dry pat patting dab blot gently gentle softly soft soften towel clean cloth gauze air tap press lightly carefully seco secar secarla secarlo toallita toalla limpia limpio gasa trapo toques toquecitos golpecitos palmaditas suave suaves suavecito despacio despacito aire poquito",
   ],
   "burn.skin": [
-    "cover gauze bandage loose loosely clean cubro tapo gasa venda limpia limpio whole protect break breaks burst own itself popped",
+    "like bandage top skin cover gauze bandage loose loosely clean cubro tapo gasa venda limpia limpio whole protect break breaks burst own itself popped",
     "cool cold water cloth cover gauze agua fresca fria pano gasa tapo cubro",
   ],
   "burn.cream": [
-    "butter mantequilla cool cold water clean gauze cover agua fresca fria limpia gasa cubro",
+    "keep limpia dry seca butter mantequilla cool cold water clean gauze cover agua fresca fria limpia gasa cubro",
     "ice hielo makes cool water running tap faucet lukewarm clean cover gauze agua fresca limpia llave chorro gasa cubro",
   ],
   "head.again": [
@@ -90,7 +102,7 @@ const HERE: Record<string, [string, string]> = {
     "stop stopping rest raise pillow foot paro descanso pie",
   ],
   "ankle.ice": [
-    "towel cloth shirt sock wrap wrapped between toalla trapo pano camiseta calcetin envuelvo envuelto entre medio",
+    "playera hielo ice pillowcase funda tela pongo put use uso bolsa bag towel cloth shirt sock wrap wrapped between toalla trapo pano camiseta calcetin envuelvo envuelto entre medio",
     "half media off remove take break quito quitar quitarlo quitarmelo saco descanso",
   ],
   "surgery.water": [
@@ -98,7 +110,7 @@ const HERE: Record<string, [string, string]> = {
     "shower quick standing regadera ducha bano parada rapido",
   ],
   "surgery.move": [
-    "walk walking bit house little stand stairs up around camino caminar caminata poco levanto paro moverme",
+    "get up stroll steps pasos vuelta vueltas walk walking bit house little stand stairs up around camino caminar caminata poco levanto paro moverme",
     "bags groceries carry carries bolsas mandado cargue lleve suba reparto delivery person deje dejen puerta door floor",
   ],
   "csection.cut": [
@@ -111,7 +123,7 @@ const HERE: Record<string, [string, string]> = {
   ],
   "heart.salt": [
     "chicken homemade home pollo casero less salt sal menos",
-    "use some add lemon lime garlic herbs pepper onion vinegar spices cilantro limon ajo hierbas pimienta cebolla vinagre especias oregano acostumbro used plain eat como",
+    "put pongo cilantro parsley perejil cumin comino vinagre ajo cebolla use some add lemon lime garlic herbs pepper onion vinegar spices cilantro limon ajo hierbas pimienta cebolla vinagre especias oregano acostumbro used plain eat como",
   ],
   "asthma.smoke": [
     "outside grandpa abuelo sal street yard patio afuera calle salga salte house casa kitchen cocina smoke fume",
@@ -122,10 +134,13 @@ const HERE: Record<string, [string, string]> = {
     "big couple take varias times deep breaths breath cough hondo profundo respiro respirar tos toso",
   ],
   "pneumonia.finish": [
-    "terminarlas acabarlas finish finished keep taking take pills all termino acabar acabo sigo tomando tomo tomar pastillas todas",
+    "todas tomo termine terminen every single terminarlas acabarlas finish finished keep taking take pills all termino acabar acabo sigo tomando tomo tomar pastillas todas",
     "echo meto maleta take bring pack bag pills llevo llevar maleta bolsa pastillas",
   ],
-  "stomach.drink": ["glass drink water cup sip suero agua tomo bebo vaso taza", "definitely water agua"],
+  "stomach.drink": [
+    "traguitos sorbos sips lots glass drink water cup sip suero agua tomo bebo vaso taza",
+    "traguitos sorbos sips tomo drink elijo escojo pick choose plain definitely water agua",
+  ],
   "stomach.eat": [
     "some white arrocito blanco caldito pollo rice toast bread banana soup crackers plain arroz pan tostado platano sopa galletas como eat",
     "meals small several varias bit small little bits portions poquito poco pequenas chiquitas comidas como eat",
@@ -148,7 +163,7 @@ function clauses(text: string) {
 
 /** "...until it passes", "...if it gets bad", "...instead of a bath": when and why, not what. */
 const TAIL =
-  /(?<=\S )(if|when|until|till|because|cause|instead of|rather than|hasta que|cuando|porque|para que|en vez de|en lugar de)\b[^,.]*/g;
+  /(?<=\S )(even if|even though|although|aunque|if|when|until|till|because|cause|instead of|rather than|hasta que|cuando|porque|para que|en vez de|en lugar de)\b[^,.]*/g;
 
 /** What is still standing. Empty when what they said is the whole plan. Not used where the answer is a list of things. */
 export function leftover(topicId: string, attempt: number, raw: string): string[] {
@@ -169,7 +184,8 @@ export function leftover(topicId: string, attempt: number, raw: string): string[
     const words = clause.split(" ");
     // "I try not to scratch, but at night I do."
     if (refused && /\b(i do|i did|indeed)$/.test(clause)) out.push(clause);
-    else if (words.some((w) => !EMPTY.has(w) && !FINE.has(w) && !known.has(w))) out.push(clause);
+    else if (words.some((w) => !EMPTY.has(w) && !FINE.has(w) && !PLACES.has(w) && !known.has(w)))
+      out.push(clause);
   }
   return out;
 }
