@@ -10,6 +10,7 @@ import { Sewn } from "./Sewn";
 import { SITE } from "./siteText";
 import { cutOpens, sewn } from "./sound";
 import type { TopicStatus } from "./Suture";
+import { How } from "./Told";
 import { Tonight, type Night } from "./Tonight";
 
 /** The care this screen asks about. The other eleven are on the care page. */
@@ -19,17 +20,6 @@ const round = {
   main: SCRIPTS.dry.main,
   reteach: SCRIPTS.dry.reteach,
 };
-
-/** Alma's approved words for each scene, sentence by sentence, exactly as they are written in content.ts. */
-const sentences = (text: string) => text.split(/(?<=\.) /);
-const how = (night: Night, lang: Lang) =>
-  night === "pat"
-    ? sentences(round.reteach[lang]).slice(1).join(" ")
-    : night === "dry"
-      ? sentences(round.main[lang])[0]
-      : night === "wash"
-        ? sentences(round.main[lang]).slice(1).join(" ")
-        : "";
 
 /**
  * The first screen is the first night at home, in a doll's house. Alma asks,
@@ -149,15 +139,10 @@ export function Stage({ lang, title, lead, short }: Words) {
   useEffect(() => {
     if (!good) setLater(false);
   }, [good]);
-  const steps = how(night, lang);
   return (
     <section className="opening" aria-label={t.label}>
       <Tonight now={night} alt={t.night[night]} onEnd={() => night === "dry" && setLater(true)} />
-      {steps && (
-        <p className="opening-how" key={night}>
-          <b>{t.how[night as "pat" | "dry" | "wash"]}</b> {steps}
-        </p>
-      )}
+      <How night={night} lang={lang} />
       <div className="opening-words">
         <h1>{title}</h1>
         <p className="lead">{lead}</p>

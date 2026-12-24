@@ -4446,3 +4446,49 @@ main {
     animation: none;
   }
 }
+
+/* The same house, on the patient's phone. */
+.told-home {
+  margin: 0.2rem 0 0.6rem;
+  border-radius: 14px;
+  overflow: hidden;
+  background: #fffdf4;
+  box-shadow: 0 6px 16px #1f463c33;
+}
+.told-home .tonight,
+.stage .tonight {
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  margin: 0;
+  aspect-ratio: 16 / 10;
+  border-radius: 0;
+}
+.told-home .opening-how {
+  max-width: none;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+  animation: none;
+}
+.stage .tonight {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  aspect-ratio: auto;
+}
+.stage .tonight video,
+.told-home .tonight video {
+  aspect-ratio: auto;
+  border-radius: 0;
+}
+/* Alma steps into the corner, so her patient's hands are in sight. */
+.in-house .puppet,
+.second.in-house .puppet {
+  right: auto;
+  left: -5%;
+  width: 40%;
+  transform: none;
+  transform-origin: 0 100%;
+}

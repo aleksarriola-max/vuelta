@@ -284,3 +284,8 @@ thread coming out is a picture of the risk, not what water does to real stitches
 Testing it by typing found a fault that was already there: touching the box while the page showed itself took the box away. Fixed. The owner then asked for the other half: what she can do, and how. Two more scenes
 show it, drawn from the page of MedlinePlus the plan names: patting beside the stitches with a clean towel, and, two days later,
 washing around them with cool water and soap. The words on them are sentences of Alma's approved lines, unchanged.
+
+### 2026-12-23 - the house, inside the demo too
+The first screen told one story and the demo another. Now the patient's phone uses the same house for the shower question: the
+mistake, how to dry it while Alma explains again, and what a good answer brings (`src/Told.tsx`). Someone who says "I don't know"
+made no mistake, so nothing bad happens to her.

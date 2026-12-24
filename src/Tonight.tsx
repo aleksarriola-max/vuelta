@@ -11,7 +11,20 @@ const CLIPS = ["home", "wet", "pat", "dry", "wash"] as const;
  * Made in blender/tonight.py. Without motion, or if a phone won't play it, the
  * last picture of each clip tells the same thing.
  */
-export function Tonight({ now, alt, onEnd }: { now: Night; alt: string; onEnd: () => void }) {
+export function Tonight({
+  now,
+  alt,
+  onEnd,
+  loop = false,
+  only = CLIPS,
+}: {
+  now: Night;
+  alt: string;
+  onEnd?: () => void;
+  loop?: boolean;
+  /** The clips this screen can need. The rest are never asked for. */
+  only?: readonly Night[];
+}) {
   const still = useStill();
   const [ready, setReady] = useState(false); // the clips wait until the page has painted
   const [playing, setPlaying] = useState<Night | null>(null);
@@ -33,7 +46,7 @@ export function Tonight({ now, alt, onEnd }: { now: Night; alt: string; onEnd: (
   });
   useEffect(() => {
     if (!picture || now === "home") return;
-    const id = setTimeout(() => end.current(), 5000); // a still picture stays long enough to read
+    const id = setTimeout(() => end.current?.(), 5000); // a still picture stays long enough to read
     return () => clearTimeout(id);
   }, [picture, now]);
   return (
@@ -44,7 +57,7 @@ export function Tonight({ now, alt, onEnd }: { now: Night; alt: string; onEnd: (
       )}
       {!picture &&
         ready &&
-        CLIPS.map((c) => (
+        only.map((c) => (
           <video
             key={c}
             ref={(v) => {
@@ -54,11 +67,11 @@ export function Tonight({ now, alt, onEnd }: { now: Night; alt: string; onEnd: (
             className={playing === c && now === c ? "on" : ""}
             muted
             playsInline
-            loop={c === "home"}
+            loop={c === "home" || (loop && c === now)}
             preload={now === "home" && (c === "pat" || c === "wash") ? "none" : "auto"}
             tabIndex={-1}
             onPlaying={() => setPlaying(c)}
-            onEnded={() => c === now && end.current()}
+            onEnded={() => c === now && end.current?.()}
             onError={() => setStuck(true)}
           />
         ))}
