@@ -130,8 +130,8 @@ export class VisemeStream {
     this.logits = new Float32Array(classes);
   }
 
-  /** Feed 16 kHz samples; calls onFrame(visemeId) once per completed 10 ms frame. */
-  push(samples: Float32Array, onFrame: (viseme: number) => void): void {
+  /** Feed 16 kHz samples; calls onFrame(visemeId, scores) once per 10 ms frame. The scores are reused: copy them. */
+  push(samples: Float32Array, onFrame: (viseme: number, logits: Float32Array) => void): void {
     const { WIN, HOP } = this.m;
     for (const sample of samples) {
       this.frame.copyWithin(0, 1);
@@ -140,7 +140,7 @@ export class VisemeStream {
       this.sinceHop += 1;
       if (this.filled === WIN && this.sinceHop >= HOP) {
         this.sinceHop = 0;
-        onFrame(this.step());
+        onFrame(this.step(), this.logits);
       }
     }
   }

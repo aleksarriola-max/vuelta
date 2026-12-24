@@ -11,8 +11,16 @@ const MIN_RUN_FRAMES = 2;
 const SILENCE = 0;
 const PP = 21;
 
+function logs(logits: Float32Array): Float32Array {
+  const top = Math.max(...logits);
+  const all = Math.log(logits.reduce((sum, x) => sum + Math.exp(x - top), 0)) + top;
+  return logits.map((x) => x - all);
+}
+
 /** Audio at any sample rate in, viseme changes out, timed from `startMs` (the time of the first sample pushed). */
 export class VisemeDetector {
+  /** How likely each mouth was at each frame, as logs. Kept so align.ts can match them with the text. */
+  readonly scores: Float32Array[] = [];
   private readonly resampler: Resampler;
   private readonly stream: VisemeStream;
   private frames = 0;
@@ -31,7 +39,10 @@ export class VisemeDetector {
   }
 
   push(samples: Float32Array): void {
-    this.stream.push(this.resampler.push(samples), (viseme) => this.onFrame(viseme));
+    this.stream.push(this.resampler.push(samples), (viseme, logits) => {
+      if (this.frames >= this.model.lookahead) this.scores.push(logs(logits));
+      this.onFrame(viseme);
+    });
   }
 
   /** Push silence through so the last sounds (held back by the model's lookahead) are reported. */

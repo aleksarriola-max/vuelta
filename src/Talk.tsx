@@ -1,7 +1,7 @@
 import { useMutation } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
-import { LINES } from "../convex/voice/lines";
+import { FOLLOW_UPS, LINES } from "../convex/voice/lines";
 import { disagree } from "../convex/voice/understand";
 import { CARE_SAMPLES } from "./careSamples";
 import { answerLeft, answerStayed } from "./crossing";
@@ -11,9 +11,11 @@ import { errorText } from "./errorText";
 import { Face } from "./Puppet";
 import { SAMPLES } from "./samples";
 import { useListener } from "./useListener";
-import { speak } from "./voice";
+import { haveReady, speak } from "./voice";
 
 export type Settled = { correct: boolean; why: string; next: "reteach" | "topic" | "done" };
+/** What Alma most often says back. */
+const NEXT = [LINES.readBack, LINES.which, LINES.again, FOLLOW_UPS.exactly, FOLLOW_UPS.now, FOLLOW_UPS.call];
 type Props = {
   token: string;
   lang: Lang;
@@ -57,6 +59,14 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   }, [now, !!options, busy, token, tell]);
   const canHear = ear.supported && ear.state !== "denied" && ear.state !== "offline";
 
+  useEffect(
+    () =>
+      void haveReady(
+        NEXT.map((l) => l[lang]),
+        lang,
+      ),
+    [lang],
+  );
   useEffect(() => {
     if (typing) box.current?.focus();
   }, [typing]);

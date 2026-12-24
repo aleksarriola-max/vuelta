@@ -39,11 +39,16 @@ export function voiceOf(text: string, lang: Lang): Promise<string | null> {
     url = cloud.say({ text, lang }).catch(() => null);
     urls.set(key, url);
     void url.then((u) => {
-      if (u) void import("./lips").then((m) => m.hearLine(u));
+      if (u) void import("./lips").then((m) => m.hearLine(u, text, lang));
       else urls.delete(key);
     });
   }
   return url;
+}
+
+/** Gets lines she may need next, one by one, so she answers without a wait. */
+export async function haveReady(lines: string[], lang: Lang) {
+  if (on) for (const line of lines) if (!(await voiceOf(line, lang))) return;
 }
 
 export function hush() {

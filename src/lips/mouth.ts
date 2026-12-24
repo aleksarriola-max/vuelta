@@ -18,13 +18,18 @@ const FELT: Record<string, Mouth> = {
   PP: "closed",
   FF: "closed",
 };
-export type Track = { segments: Segment[]; pauses: [from: number, to: number][] };
+export type Track = {
+  segments: Segment[];
+  pauses: [from: number, to: number][];
+  /** When each written word starts, in ms, if we could match the sound with the text. */
+  words?: number[];
+};
 
-export function track(events: { id: number; ms: number }[], length: number): Track {
+export function track(events: { id: number; ms: number }[], length: number, words?: number[]): Track {
   const pauses = events.flatMap((e, i): [number, number][] =>
     e.id === 0 ? [[e.ms, events[i + 1]?.ms ?? length]] : [],
   );
-  return { segments: buildSegments(events), pauses };
+  return { segments: buildSegments(events), pauses, words };
 }
 
 /** Alma's mouth at `ms` into the sound. */

@@ -1,8 +1,9 @@
 /**
  * Alma's lips follow the real sound. A small free model (262 KB, once, only with the sound on) hears
- * the line in this browser and says which mouth goes with each moment. Nothing is sent anywhere, and
- * until it's ready her mouth follows the letters, as before.
+ * the line in this browser, and align.ts matches what it heard with what we know she says. Nothing is
+ * sent anywhere, and until it's ready her mouth follows the letters, as before.
  */
+import type { Lang } from "../i18n";
 import type { Mouth } from "../Puppet";
 import { nowPlaying } from "../voice";
 import { mouthOf, track, type Track } from "./mouth";
@@ -14,14 +15,16 @@ const whole = (url: string) => new URL(url, location.href).href;
 const breath = () => new Promise((r) => setTimeout(r));
 
 /** Hears a line before it's played. Call it as soon as its address is known. */
-export async function hearLine(url: string) {
+export async function hearLine(url: string, text: string, lang: Lang) {
   const key = whole(url);
   if (tracks.has(key)) return;
   tracks.set(key, null);
   try {
-    const [{ parseVisemeModel }, { VisemeDetector }] = await Promise.all([
+    const [{ parseVisemeModel }, { VisemeDetector }, { align, spell }, book] = await Promise.all([
       import("./visemeModel"),
       import("./visemeDetector"),
+      import("./align"),
+      lang === "en" ? import("./words.json").then((m) => m.default) : {},
     ]);
     model ??= fetch("/lips.bin").then(async (r) => {
       if (!r.ok) throw new Error("no lips");
@@ -39,7 +42,9 @@ export async function hearLine(url: string) {
       await breath();
     }
     ear.flush();
-    tracks.set(key, track(events, sound.duration * 1000));
+    const { HOP, WIN, SR } = ears;
+    const found = align(ear.scores, spell(text, lang, book), (HOP / SR) * 1000, (WIN / 2 / SR) * 1000);
+    tracks.set(key, track(found?.events ?? events, sound.duration * 1000, found?.words));
   } catch {
     model = null;
     tracks.delete(key);

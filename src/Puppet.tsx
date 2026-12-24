@@ -51,7 +51,7 @@ export function Face({
     setAt(0);
     if (still) return;
     const from = performance.now();
-    const id = setInterval(() => setAt((performance.now() - from) / 1000), 1000 / 12);
+    const id = setInterval(() => setAt((performance.now() - from) / 1000), 1000 / 30);
     return () => clearInterval(id);
   }, [text, mood, still]);
   const letter = still ? undefined : text[Math.floor(at * 13)];

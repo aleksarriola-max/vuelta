@@ -101,11 +101,13 @@ export function Presenter({
       let live = true;
       const length = () => (Number.isFinite(a.duration) && a.duration > 0 ? a.duration : total);
       if (!a.src.endsWith(line)) a.src = line;
-      // Once we've heard the line, each caption starts with its sentence and not where we guessed.
+      // Once we've heard the line, each word shows when she says it and not where we guessed.
       const firsts = starts.filter((_, i) => i > 0 && /[.?!]$/.test(words[i - 1]));
       let knots: [heard: number, shown: number][] | null = null;
       const captionAt = (now: number, long: number) => {
         const heard = trackOf(line);
+        if (heard?.words?.length === starts.length)
+          knots ??= [...starts.map((s, i): [number, number] => [heard.words![i] / 1000, s]), [long, total]];
         if (heard && !knots) {
           const found = sentenceStarts(
             heard,

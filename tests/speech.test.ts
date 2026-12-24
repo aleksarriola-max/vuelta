@@ -92,3 +92,20 @@ test("if her voice stops working, Alma's own speaks", async () => {
   );
   expect(await t.action(api.voice.speech.say, { text: LINES.hello.en, lang: "en" })).toBeTruthy();
 });
+
+test("Alma learns every written line once, and stops if the service says no", async () => {
+  vi.stubEnv("ASSEMBLYAI_API_KEY", "secret-key");
+  await t.action(internal.voice.speech.rehearse, {});
+  const kept = () => t.run((ctx) => ctx.db.query("voiceLines").collect());
+  expect((await kept()).length).toBe(12);
+  await t.action(internal.voice.speech.rehearse, {});
+  expect(new Set((await kept()).map((r) => r.key)).size).toBe(24);
+  expect(calls.length).toBe(24);
+  let asked = 0;
+  vi.stubGlobal("fetch", async () => {
+    asked++;
+    return new Response("slow down", { status: 429 });
+  });
+  await t.action(internal.voice.speech.rehearse, {});
+  expect(asked).toBe(1);
+});

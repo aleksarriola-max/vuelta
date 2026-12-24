@@ -8,7 +8,14 @@
  */
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
-import { action, internalMutation, internalQuery, query, type ActionCtx } from "../_generated/server";
+import {
+  action,
+  internalAction,
+  internalMutation,
+  internalQuery,
+  query,
+  type ActionCtx,
+} from "../_generated/server";
 import { CARE_TOPICS } from "../care/checks";
 import { GUIDES } from "../care/guides";
 import { TOPICS, type Lang } from "../content";
@@ -41,7 +48,7 @@ const wordsOf = (x: unknown, of: Lang, into: Set<string>) => {
   return into;
 };
 const WRITTEN = [TOPICS, CARE_TOPICS, GUIDES, SHEET, LINES, FOLLOW_UPS, OPEN_QUESTIONS];
-const APPROVED = { en: wordsOf(WRITTEN, "en", new Set()), es: wordsOf(WRITTEN, "es", new Set()) };
+export const APPROVED = { en: wordsOf(WRITTEN, "en", new Set()), es: wordsOf(WRITTEN, "es", new Set()) };
 export const isWritten = (text: string, of: Lang) => APPROVED[of].has(text);
 
 /**
@@ -66,12 +73,21 @@ export const nurse = query({
 export const forgetVoice = internalMutation({
   args: {},
   handler: async (ctx) => {
-    const kept = [VOICES.en[0] as string, VOICES.es[0], lentVoice()?.id];
-    for (const row of await ctx.db.query("voiceLines").take(500))
-      if (!kept.includes(row.key.split("|")[0])) {
+    const kept = [VOICES.en[0] as string, VOICES.es[0], lentVoice()?.id ?? ""].filter(Boolean).sort();
+    // Every line starts with its voice, so whatever sits between the voices we keep has to go.
+    for (let i = 0; i <= kept.length; i++) {
+      const rows = await ctx.db
+        .query("voiceLines")
+        .withIndex("by_key", (q) => {
+          const after = q.gt("key", i ? `${kept[i - 1]}}` : "");
+          return i < kept.length ? after.lt("key", `${kept[i]}|`) : after;
+        })
+        .take(200);
+      for (const row of rows) {
         await ctx.storage.delete(row.storageId);
         await ctx.db.delete(row._id);
       }
+    }
   },
 });
 
@@ -177,7 +193,14 @@ export const spoken = internalQuery({
 export const keep = internalMutation({
   args: { key: v.string(), storageId: v.id("_storage") },
   handler: async (ctx, a) => {
-    await ctx.db.insert("voiceLines", a);
+    const twin = await ctx.db
+      .query("voiceLines")
+      .withIndex("by_key", (q) => q.eq("key", a.key))
+      .first();
+    // Two phones asked for the same new line at once. One copy is enough.
+    if (twin) await ctx.storage.delete(a.storageId);
+    else await ctx.db.insert("voiceLines", a);
+    return twin?.storageId ?? a.storageId;
   },
 });
 
@@ -198,10 +221,14 @@ export const say = action({
 });
 
 async function spokenBy(ctx: ActionCtx, key: string, voice_id: string, language: string, text: string) {
-  const line = `${voice_id}|${language}|${text}`;
-  const have = await ctx.runQuery(internal.voice.speech.spoken, { key: line });
+  const have = await ctx.runQuery(internal.voice.speech.spoken, { key: `${voice_id}|${language}|${text}` });
   if (have) return have;
   await ctx.runMutation(internal.voice.speech.allow, { what: "voice" });
+  const storageId = await record(ctx, key, voice_id, language, text);
+  return storageId && (await ctx.storage.getUrl(storageId));
+}
+
+async function record(ctx: ActionCtx, key: string, voice_id: string, language: string, text: string) {
   const res = await fetch(VOICE_URL, {
     method: "POST",
     headers: { authorization: key, "content-type": "application/json" },
@@ -212,6 +239,54 @@ async function spokenBy(ctx: ActionCtx, key: string, voice_id: string, language:
     return null;
   }
   const storageId = await ctx.storage.store(await res.blob());
-  await ctx.runMutation(internal.voice.speech.keep, { key: line, storageId });
-  return await ctx.storage.getUrl(storageId);
+  return await ctx.runMutation(internal.voice.speech.keep, {
+    key: `${voice_id}|${language}|${text}`,
+    storageId,
+  });
 }
+
+/**
+ * Alma learns her lines before anyone arrives, so nobody waits for her first word. All of them, in both
+ * languages, are about 70,000 letters: one dollar, once. It stops at the first sign of trouble and tries
+ * again the next day.
+ */
+const AT_ONCE = 12;
+export const REHEARSALS_A_DAY = 1500;
+export const unsaid = internalQuery({
+  args: { from: v.number() },
+  handler: async (ctx, a) => {
+    const lines = (["en", "es"] as const).flatMap((l) => {
+      const [alma, language] = VOICES[l];
+      return [...APPROVED[l]].map((text) => ({ voice: lentVoice()?.id ?? alma, language, text }));
+    });
+    const next: (typeof lines)[number][] = [];
+    let at = a.from;
+    // A hundred looks at a time, so checking a finished list stays cheap.
+    for (const end = Math.min(lines.length, at + 100); at < end && next.length < AT_ONCE; at++) {
+      const line = lines[at];
+      const have = await ctx.db
+        .query("voiceLines")
+        .withIndex("by_key", (q) => q.eq("key", `${line.voice}|${line.language}|${line.text}`))
+        .first();
+      if (!have) next.push(line);
+    }
+    return { next, at: at < lines.length ? at : null };
+  },
+});
+export const allowRehearsal = internalMutation({
+  args: {},
+  handler: async (ctx) => await limitPerDay(ctx, "voice rehearsal", REHEARSALS_A_DAY),
+});
+export const rehearse = internalAction({
+  args: { from: v.optional(v.number()) },
+  handler: async (ctx, a): Promise<void> => {
+    const key = process.env.ASSEMBLYAI_API_KEY;
+    if (!key) return;
+    const { next, at } = await ctx.runQuery(internal.voice.speech.unsaid, { from: a.from ?? 0 });
+    for (const line of next) {
+      await ctx.runMutation(internal.voice.speech.allowRehearsal, {});
+      if (!(await record(ctx, key, line.voice, line.language, line.text))) return;
+    }
+    if (at !== null) await ctx.scheduler.runAfter(5_000, internal.voice.speech.rehearse, { from: at });
+  },
+});
