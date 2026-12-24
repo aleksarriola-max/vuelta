@@ -20,6 +20,17 @@ const round = {
   reteach: SCRIPTS.dry.reteach,
 };
 
+/** Alma's approved words for each scene, sentence by sentence, exactly as they are written in content.ts. */
+const sentences = (text: string) => text.split(/(?<=\.) /);
+const how = (night: Night, lang: Lang) =>
+  night === "pat"
+    ? sentences(round.reteach[lang]).slice(1).join(" ")
+    : night === "dry"
+      ? sentences(round.main[lang])[0]
+      : night === "wash"
+        ? sentences(round.main[lang]).slice(1).join(" ")
+        : "";
+
 /**
  * The first screen is the first night at home, in a doll's house. Alma asks,
  * and what you answer is what the patient does: the thread comes out in the
@@ -124,21 +135,29 @@ export function Stage({ lang, title, lead, short }: Words) {
     waited.current = goOn;
   }, [goOn, explaining]);
   const asked = explaining ? round.reteach[lang] : round.ask[attempt - 1][lang];
-  // What she does tonight. It stays in sight while Alma explains it another way.
-  const last = useRef<Night>("home");
+  // What she does tonight, how to do it while Alma explains, and what she can do two days later.
+  const [later, setLater] = useState(false);
   const night: Night = good
-    ? "dry"
+    ? later
+      ? "wash"
+      : "dry"
     : outcome === "misunderstood" && attempt === 1
       ? "wet"
       : explaining
-        ? last.current
+        ? "pat"
         : "home";
   useEffect(() => {
-    last.current = night;
-  }, [night]);
+    if (!good) setLater(false);
+  }, [good]);
+  const steps = how(night, lang);
   return (
     <section className="opening" aria-label={t.label}>
-      <Tonight now={night} alt={t.night[night]} />
+      <Tonight now={night} alt={t.night[night]} onEnd={() => night === "dry" && setLater(true)} />
+      {steps && (
+        <p className="opening-how" key={night}>
+          <b>{t.how[night as "pat" | "dry" | "wash"]}</b> {steps}
+        </p>
+      )}
       <div className="opening-words">
         <h1>{title}</h1>
         <p className="lead">{lead}</p>

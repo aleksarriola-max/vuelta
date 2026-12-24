@@ -281,4 +281,6 @@ The owner said the first picture didn't explain itself: a cross means "wrong" to
 first screen is the patient's house, open like a doll's house (`blender/tonight.py`, 63 frames, all by code). What you answer is
 what she does: she showers and the thread comes out, or she goes to bed with the lamp on. The same rules as before decide. The
 thread coming out is a picture of the risk, not what water does to real stitches, and Alma's approved words say the real advice.
-Testing it by typing found a fault that was already there: touching the box while the page showed itself took the box away. Fixed.
+Testing it by typing found a fault that was already there: touching the box while the page showed itself took the box away. Fixed. The owner then asked for the other half: what she can do, and how. Two more scenes
+show it, drawn from the page of MedlinePlus the plan names: patting beside the stitches with a clean towel, and, two days later,
+washing around them with cool water and soap. The words on them are sentences of Alma's approved lines, unchanged.

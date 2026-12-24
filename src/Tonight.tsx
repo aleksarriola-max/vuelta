@@ -1,16 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { art, lightArt, useStill, whenIdle } from "./felt";
 
-export type Night = "home" | "wet" | "dry";
-const CLIPS = ["home", "wet", "dry"] as const;
+export type Night = "home" | "wet" | "pat" | "dry" | "wash";
+const CLIPS = ["home", "wet", "pat", "dry", "wash"] as const;
 
 /**
  * Tonight, in a doll's house. The answer isn't graded here: it happens. Say you
  * will shower and she showers; say you will keep it dry and she goes to bed.
+ * Then it shows how: patting around the stitches, and washing around them later.
  * Made in blender/tonight.py. Without motion, or if a phone won't play it, the
  * last picture of each clip tells the same thing.
  */
-export function Tonight({ now, alt }: { now: Night; alt: string }) {
+export function Tonight({ now, alt, onEnd }: { now: Night; alt: string; onEnd: () => void }) {
   const still = useStill();
   const [ready, setReady] = useState(false); // the clips wait until the page has painted
   const [playing, setPlaying] = useState<Night | null>(null);
@@ -26,6 +27,15 @@ export function Tonight({ now, alt }: { now: Night; alt: string }) {
     clip.play().catch((e: Error) => e.name !== "AbortError" && setStuck(true));
   }, [now, still, ready]);
   const picture = still || stuck;
+  const end = useRef(onEnd);
+  useEffect(() => {
+    end.current = onEnd;
+  });
+  useEffect(() => {
+    if (!picture || now === "home") return;
+    const id = setTimeout(() => end.current(), 5000); // a still picture stays long enough to read
+    return () => clearTimeout(id);
+  }, [picture, now]);
   return (
     <div className="tonight" role="img" aria-label={alt}>
       <img src={lightArt("tonight-home")} alt="" width="1120" height="700" fetchPriority="high" />
@@ -45,9 +55,10 @@ export function Tonight({ now, alt }: { now: Night; alt: string }) {
             muted
             playsInline
             loop={c === "home"}
-            preload="auto"
+            preload={now === "home" && (c === "pat" || c === "wash") ? "none" : "auto"}
             tabIndex={-1}
             onPlaying={() => setPlaying(c)}
+            onEnded={() => c === now && end.current()}
             onError={() => setStuck(true)}
           />
         ))}

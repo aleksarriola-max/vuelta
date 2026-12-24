@@ -3,6 +3,8 @@
   home   she has just come back, with her stitches. 12 frames, loops
   wet    she showers as always, and the thread comes out. The camera goes in with her
   dry    she keeps them dry, and the lamp comes on by her bed
+  pat    they got wet: she pats around them with a clean towel, and never on them
+  wash   two days later, by day: cool water and soap around them, no rubbing
 
 blender -b -P blender/tonight.py -- --out frames/tonight
 python blender/tonight_pack.py frames/tonight"""
@@ -14,7 +16,7 @@ import nurse
 o = args()
 F = -1.62  # the floor
 PUSH = 10  # frames the camera takes to go in
-LONG = {"home": 12, "wet": PUSH + 20, "dry": PUSH + 11}
+LONG = {"home": 12, "wet": PUSH + 20, "dry": PUSH + 11, "pat": 14, "wash": PUSH + 14}
 
 
 def wool_skin(): return felt("#e0a883", 1.6)
@@ -71,23 +73,24 @@ def person(x, y, hip, lean, turn, pose, kind, mood, look, gaze, cloth, tuft):
 
 
 def scene(clip, frame):
-    WET, HOME = clip == "wet", clip == "home"
+    WET, HOME, SINK, DAY = clip == "wet", clip == "home", clip in ("pat", "wash"), clip == "wash"
     lamp_on = HOME or (clip == "dry" and frame >= 7)
     skin, stitch = wool_skin(), wind(yarn("#4a3fe0"), 4)
     # night outside
-    mesh("sky", [(-14, 6, -5), (14, 6, -5), (14, 6, 9), (-14, 6, 9)], [(0, 1, 2, 3)], felt("#16324a", 0.5))
+    mesh("sky", [(-14, 6, -5), (14, 6, -5), (14, 6, 9), (-14, 6, 9)], [(0, 1, 2, 3)], felt("#8cc6de" if DAY else "#16324a", 0.5))
     mesh("ground", [(-14, -5, F - 0.35), (14, -5, F - 0.35), (14, 6, F - 0.35), (-14, 6, F - 0.35)], [(0, 1, 2, 3)], felt("#1c4a42", 0.7))
     for i, (x, w, h, c) in enumerate(((-7, 3.4, 1.5, "#1f5a4c"), (7.2, 3.6, 1.3, "#256757"), (0, 6, 0.8, "#1b5246"))): fuzz(ball((x, 4.4, F - 0.4), (w, 0.8, h), felt(c, 1)), "#3b8571", 140, 0.07, 0.003, i + 1)
-    moon = ball((5.7, 5.2, 4.15), (0.72, 0.16, 0.72), glow(felt("#f7e7bd", 1.4), "#f7e7bd", 0.25)); fuzz(moon, "#fff6da", 600, 0.06, 0.002, 9)
+    moon = ball((5.7, 5.2, 4.15), (0.72, 0.16, 0.72), glow(felt("#ffcf4d" if DAY else "#f7e7bd", 1.4), "#ffcf4d" if DAY else "#f7e7bd", 0.6 if DAY else 0.25)); fuzz(moon, "#fff6da", 600, 0.06, 0.002, 9)
     star = [(math.cos(math.pi / 2 + k * math.pi / 5) * (0.13 if k % 2 == 0 else 0.055), math.sin(math.pi / 2 + k * math.pi / 5) * (0.13 if k % 2 == 0 else 0.055)) for k in range(10)]
-    for x, z in ((-6.2, 3.9), (-5.2, 2.6), (-3.9, 4.6), (4.4, 3.3), (6.7, 2.4)):
-        cutout(star, 0.05, glow(felt("#fbf3e6", 2), "#fbf3e6", 0.2), loc=(x, 4.8, z), rot=(math.pi / 2, 0, 0), puff=0.012); strand([(x, 4.85, z + 0.12), (x, 4.85, 5), (x, 4.85, 8)], 0.007, felt("#7fa4b8", 2))
+    if not DAY:
+        for x, z in ((-6.2, 3.9), (-5.2, 2.6), (-3.9, 4.6), (4.4, 3.3), (6.7, 2.4)):
+            cutout(star, 0.05, glow(felt("#fbf3e6", 2), "#fbf3e6", 0.2), loc=(x, 4.8, z), rot=(math.pi / 2, 0, 0), puff=0.012); strand([(x, 4.85, z + 0.12), (x, 4.85, 5), (x, 4.85, 8)], 0.007, felt("#7fa4b8", 2))
     # the house, open like a doll's house
     cream, roof = felt("#f1e4c8", 1.2), felt("#c8543a", 1.1)
     slab(-4.25, 4.25, -0.2, 2.0, F - 0.3, F, felt("#b98255", 1.2), 0.06)
     for x in (-4.2, 4.2): slab(x - 0.13, x + 0.13, -0.2, 2.0, F, 1.85, cream, 0.06)
     slab(-0.09, 0.09, 0.0, 1.95, F, 1.85, cream, 0.05); slab(-4.33, 4.33, -0.25, 2.0, 1.82, 2.02, cream, 0.06)
-    slab(-4.1, -0.05, 1.8, 2.0, F, 1.9, felt("#3f93a0" if WET or HOME else "#2d6a74", 1)); slab(0.05, 4.1, 1.8, 2.0, F, 1.9, felt("#6b5488", 1))
+    slab(-4.1, -0.05, 1.8, 2.0, F, 1.9, felt("#3f93a0" if WET or HOME or SINK else "#2d6a74", 1)); slab(0.05, 4.1, 1.8, 2.0, F, 1.9, felt("#6b5488", 1))
     slab(-4.1, -0.05, -0.15, 1.8, F - 0.02, F + 0.05, felt("#dfeee9", 1.4), 0.03); slab(0.05, 4.1, -0.15, 1.8, F - 0.02, F + 0.05, felt("#a86a45", 1.2), 0.03)
     g = [(-4.75, 2.0), (4.75, 2.0), (0, 3.95)]
     cutout(g, 0.5, cream, loc=(0, 1.2, 0), rot=(math.pi / 2, 0, 0), puff=0.08)
@@ -103,14 +106,15 @@ def scene(clip, frame):
     pale = wind(yarn("#9fd2d6"), 4)
     for z in (-0.6, 0.35, 1.3): dashes((-4.0, 1.78, z), (-0.2, 1.78, z), 18, pale, 0.016)
     tub = felt("#f8f3e8", 1.3)
-    lathe([(0.0, F + 0.08), (1.05, F + 0.08), (1.28, F + 0.45), (1.36, -0.62), (1.44, -0.56), (1.44, -0.46), (1.34, -0.42), (1.24, -0.50), (1.16, F + 0.5), (0, F + 0.4)], -2.35, 0.45, tub, sx=0.98, sy=0.74)
+    lathe([(0.0, F + 0.08), (1.05, F + 0.08), (1.28, F + 0.45), (1.36, -0.62), (1.44, -0.56), (1.44, -0.46), (1.34, -0.42), (1.24, -0.50), (1.16, F + 0.5), (0, F + 0.4)], -2.70 if SINK else -2.35, 0.45, tub, sx=0.98, sy=0.74)
     fuzz(bpy.data.objects["lathe"], "#ffffff", 180, 0.04, 0.0018, 3)
     for x in (-3.2, -1.5): ball((x, -0.25, F + 0.12), 0.12, shiny("#e0a93c", 0.25, 0.9), seg=24)
     strand([(-3.85, 1.6, -0.4), (-3.85, 1.55, 1.2), (-3.75, 0.9, 1.52), (-2.8, 0.1, 1.58), (-1.99, -0.5, 1.45)], 0.05, shiny("#d9e0e4", 0.2, 1)); lathe([(0.05, 1.46), (0.08, 1.40), (0.24, 1.32), (0.24, 1.27), (0, 1.27)], -1.96, -0.55, shiny("#d9e0e4", 0.2, 1))
     slab(-0.95, -0.35, 1.68, 1.8, -0.1, 0.9, felt("#bfe3ec", 2), 0.04); slab(-1.02, -0.28, 1.72, 1.84, -0.17, 0.97, felt("#e0a93c", 1.5), 0.04)
-    slab(-0.78, -0.28, 0.75, 1.25, -1.08, -0.98, felt("#c98f5f", 1.4), 0.04)
-    for x, y in ((-0.72, 0.8), (-0.34, 0.8), (-0.72, 1.2), (-0.34, 1.2)): strand([(x, y, F), (x, y, -1.3), (x, y, -1.05)], 0.035, felt("#a5703f", 1.4))
-    lathe([(0, -0.98), (0.085, -0.98), (0.09, -0.76), (0.035, -0.70), (0.035, -0.64), (0, -0.63)], -0.60, 0.95, felt("#ee6a3c", 1.8)); slab(-0.48, -0.32, 0.88, 1.06, -0.98, -0.90, felt("#8fcbb8", 1.8), 0.03)
+    if not SINK:  # by the sink there is no room for the stool
+        slab(-0.78, -0.28, 0.75, 1.25, -1.08, -0.98, felt("#c98f5f", 1.4), 0.04)
+        for x, y in ((-0.72, 0.8), (-0.34, 0.8), (-0.72, 1.2), (-0.34, 1.2)): strand([(x, y, F), (x, y, -1.3), (x, y, -1.05)], 0.035, felt("#a5703f", 1.4))
+        lathe([(0, -0.98), (0.085, -0.98), (0.09, -0.76), (0.035, -0.70), (0.035, -0.64), (0, -0.63)], -0.60, 0.95, felt("#ee6a3c", 1.8)); slab(-0.48, -0.32, 0.88, 1.06, -0.98, -0.90, felt("#8fcbb8", 1.8), 0.03)
     # bedroom
     v = wind(yarn("#a78cc0"), 4)
     for x in (0.7, 1.5, 2.3, 3.1, 3.8): dashes((x, 1.78, -1.4), (x, 1.78, 1.7), 13, v, 0.014)
@@ -120,7 +124,7 @@ def scene(clip, frame):
     slab(0.32, 0.86, 0.5, 1.3, F, -0.78, felt("#8a5534", 1.2), 0.06)
     shade = felt("#ffd591", 1.6, "shade2"); glow(shade, "#ffb95a", 1.1 if lamp_on else 0.05)
     strand([(0.58, 0.9, -0.78), (0.58, 0.9, -0.5), (0.58, 0.9, -0.3)], 0.04, felt("#2b2033", 1.4)); lathe([(0.30, -0.36), (0.26, -0.18), (0.20, 0.02), (0.17, 0.10)], 0.58, 0.9, shade)
-    slab(1.65, 2.55, 1.70, 1.8, 0.45, 1.45, felt("#efb04a", 1.4), 0.04); slab(1.73, 2.47, 1.66, 1.74, 0.53, 1.37, felt("#12303f", 1.4), 0.01); slab(2.07, 2.13, 1.62, 1.7, 0.5, 1.4, felt("#efb04a", 1.4), 0.01); slab(1.7, 2.5, 1.62, 1.7, 0.92, 0.98, felt("#efb04a", 1.4), 0.01)
+    slab(1.65, 2.55, 1.70, 1.8, 0.45, 1.45, felt("#efb04a", 1.4), 0.04); slab(1.73, 2.47, 1.66, 1.74, 0.53, 1.37, felt("#8cc6de" if DAY else "#12303f", 1.4), 0.01); slab(2.07, 2.13, 1.62, 1.7, 0.5, 1.4, felt("#efb04a", 1.4), 0.01); slab(1.7, 2.5, 1.62, 1.7, 0.92, 0.98, felt("#efb04a", 1.4), 0.01)
     k, near = frame, frame - PUSH  # `near` counts from when the camera is close
     if WET:
         calm = near < 5
@@ -154,6 +158,50 @@ def scene(clip, frame):
         if pool > 0.05: cutout([(pool * 0.62 * math.cos(q / 40 * math.tau) * (1 + 0.12 * math.sin(3 * q / 40 * math.tau)), pool * 0.24 * math.sin(q / 40 * math.tau)) for q in range(40)], 0.05, shiny("#6cc3ea", 0.12), loc=(-1.6, -0.50, F + 0.05), puff=0.02)
         slab(1.05, 3.0, 0.0, 1.6, -0.78, -0.56, felt("#cf5a3d", 1.2), 0.12)
         lamp((-2.4, -0.9, 1.3), 42, "#dff2ff"); lamp((-1.0, 0.3, 1.3), 18, "#fff0dc")
+    elif SINK:
+        china, chrome = felt("#f8f3e8", 1.3), shiny("#d9e0e4", 0.2, 1)
+        lathe([(0.16, F + 0.05), (0.09, F + 0.2), (0.08, -0.95), (0.14, -0.86)], -0.50, -0.02, china)
+        lathe([(0.0, -0.88), (0.20, -0.86), (0.34, -0.70), (0.37, -0.62), (0.33, -0.60), (0.29, -0.68), (0.0, -0.78)], -0.50, -0.02, china, sy=0.85)
+        strand([(-0.42, 0.26, -0.62), (-0.42, 0.28, -0.20), (-0.42, 0.20, 0.0), (-0.42, 0.02, 0.02), (-0.42, -0.08, -0.08)], 0.032, chrome)
+        pj, tuft, x, y = felt("#efb04a", 1.4), "#f7cd84", -1.06, 0.02
+        for s in (-1, 1):
+            limb([(x + 0.13 * s, y, -0.62), (x + 0.135 * s, y - 0.01, -1.05), (x + 0.14 * s, y, F + 0.16)], 0.125, felt("#5b67b8", 1.4), "#8590da")
+            ball((x + 0.15 * s, y - 0.05, F + 0.11), (0.125, 0.17, 0.09), felt("#f0e7d3", 1.4), seg=28)
+        sh = person(x, y, -0.70, 0.05, 0.22, (k // 2) % 8, "closed", "listen" if (near if DAY else k) < 11 else "proud", (0.20, 0, 0.12), (0.02, -0.06), pj, tuft)
+        z = -0.33
+        limb([(x - 0.26, y - 0.08, sh - 0.12), (x - 0.36, y - 0.20, sh - 0.30), (x - 0.24, y - 0.34, z)], 0.105, pj, tuft)
+        limb([(x - 0.24, y - 0.34, z), (x - 0.18, y - 0.35, z)], 0.105, pj, tuft)
+        limb([(x - 0.18, y - 0.35, z), (x + 0.10, y - 0.36, z), (x + 0.42, y - 0.36, z)], 0.085, skin, "#efc4a4"); hand((x + 0.46, y - 0.36, z), 1)
+        seam((x - 0.02, y - 0.440, z + 0.005), (x + 0.24, y - 0.442, z + 0.005), 4, 4)
+        # the other hand goes beside the stitches, over them in the air, and beside them again
+        if DAY:
+            around = [(-0.10, 0.11), (0.0, 0.17), (0.11, 0.185), (0.23, 0.17), (0.34, 0.11), (0.23, 0.17), (0.11, 0.185), (0.0, 0.17)]
+            dx, dz = around[max(0, near) % 8]
+        else:
+            dx, dz = [(0.35, 0.30), (0.35, 0.13), (0.35, 0.13), (0.35, 0.28), (0.11, 0.33), (-0.10, 0.28), (-0.10, 0.13), (-0.10, 0.13), (-0.10, 0.28), (0.11, 0.33), (0.35, 0.28), (0.35, 0.13), (0.35, 0.13), (0.35, 0.30)][k]
+        h = Vector((x + dx, y - 0.37, z + dz))
+        limb([(x + 0.30, y + 0.06, sh - 0.12), (x + 0.46, y - 0.06, sh - 0.26), tuple(h + Vector((0.22, 0.10, 0.10)))], 0.10, pj, tuft)
+        limb([tuple(h + Vector((0.22, 0.10, 0.10))), tuple(h + Vector((0.10, 0.03, 0.09)))], 0.08, skin, "#efc4a4"); hand(tuple(h + Vector((0.07, 0.0, 0.085))), -1)
+        rng = np.random.default_rng(6)
+        if DAY:
+            ball(tuple(h), (0.085, 0.07, 0.055), felt("#f3c34f", 2.4), "sponge", 32)
+            for i in range(34):  # soap on the skin around them, none on them
+                px, top = rng.uniform(-0.17, 0.42), rng.uniform(0.2, 1.0)
+                if near > i / 5 and (px < -0.05 or px > 0.27 or top > 0.8): ball((x + px, y - 0.36 - 0.085 * math.cos(top * 1.5), z + 0.085 * math.sin(top * 1.5)), rng.uniform(0.016, 0.034), felt("#f2fbfd", 1.6), seg=12)
+            water = [wind(yarn(c), 5) for c in ("#5fb7e6", "#8fd3f2", "#3f9ad6")]
+            for i in range(14):
+                q = -0.10 - (rng.uniform(0, 0.6) + k * 0.17) % 0.6
+                strand([(-0.42 + rng.uniform(-0.025, 0.025), -0.08, q), (-0.42, -0.085, q - 0.05), (-0.42 + rng.uniform(-0.02, 0.02), -0.09, q - 0.11)], 0.012, water[i % 3])
+        else:
+            slab(h.x - 0.10, h.x + 0.10, h.y - 0.075, h.y + 0.075, h.z - 0.035, h.z + 0.035, felt("#f6fbf8", 1.8), 0.03)
+            slab(h.x - 0.102, h.x + 0.102, h.y - 0.078, h.y + 0.078, h.z - 0.012, h.z + 0.008, felt("#6fc0ad", 1.8), 0.01)
+            for i in range(12):  # the drops, fewer after each pat
+                px = rng.uniform(-0.15, 0.40)
+                if i >= 12 - max(0, k - 1): continue
+                ball((x + px, y - 0.445, z + rng.uniform(-0.05, 0.06)), rng.uniform(0.012, 0.02), shiny("#8fd3f2", 0.1), seg=12)
+        slab(1.05, 3.0, 0.0, 1.6, -0.78, -0.56, felt("#cf5a3d", 1.2), 0.12)
+        lamp((-1.6, -1.2, 1.3), 30, "#fff3dc"); lamp((-0.6, 0.6, 1.3), 12, "#fff0dc")
+        if DAY: lamp((2.2, -1.0, 1.0), 30, "#fff3dc"); light((0, -10, 6), (0, 0, 1), 420, 5, "#fff6e4")
     elif HOME:
         fuzz(slab(1.05, 3.0, 0.0, 1.6, -0.78, -0.56, felt("#cf5a3d", 1.2), 0.12), "#ee9474", 240, 0.05, 0.002, 6)
         pj, tuft = felt("#efb04a", 1.4), "#f7cd84"
@@ -188,19 +236,19 @@ def scene(clip, frame):
         limb([(2.86, 0.98, sh - 0.12), (2.66, 0.80, sh - 0.38), (2.52, 0.62, -0.24)], 0.11, pj, tuft); hand((2.48, 0.60, -0.25), -1)
         if lamp_on: lamp((0.62, 0.35, 0.05), 42, "#ffc27a")
         lamp((2.3, -0.5, 1.4), 34 if lamp_on else 12, "#ffd9a0" if lamp_on else "#b9c8ff"); lamp((-2.2, 0.2, 1.3), 7, "#bfe0ff")
-    t = 0 if HOME else ease((frame + 1) / PUSH)
+    t = 0 if HOME else 1 if clip == "pat" else ease((frame + 1) / PUSH)
     if HOME: x = 0
-    else: x = -1.95 if WET else 2.35
+    else: x = -1.95 if WET else -0.88 if SINK else 2.35
     at = lambda a, b: a + (b - a) * t
     # the eye and the lens go together, so the walk in is even
-    camera((at(0, x), at(-17.5, -9.0), at(2.3, 1.0)), (at(0, x), 0.4, at(0.98, 0.05)), lens=62 * (78 / 62) ** t)
-    light((-6, -8, 7), (0, 0, 0), {"wet": 420, "home": 380, "dry": 330}[clip], 3, "#dcebff" if WET else "#ffe9cc")
+    camera((at(0, x), at(-17.5, -9.0), at(2.3, 1.0)), (at(0, x), 0.4, at(0.98, 0.02 if SINK else 0.05)), lens=62 * ((108 if SINK else 78) / 62) ** t)
+    light((-6, -8, 7), (0, 0, 0), {"wet": 420, "home": 380, "dry": 330}.get(clip, 420), 3, "#dcebff" if WET else "#ffe9cc")
     light((6, -7, 5), (1, 0, 0), 200, 3, "#cfe0ff")
 
 
 if __name__ == "__main__":
     os.makedirs(o["out"], exist_ok=True)
-    for clip in o.get("clip", "home,wet,dry").split(","):
+    for clip in o.get("clip", "home,wet,dry,pat,wash").split(","):
         for k in [int(x) for x in o["only"].split(",")] if o["only"] else range(LONG[clip]):
             path = os.path.join(o["out"], f"{clip}_{k:02d}.png")
             if os.path.exists(path): continue  # so it can go on where it stopped

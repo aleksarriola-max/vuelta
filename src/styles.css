@@ -4304,6 +4304,27 @@ main {
   min-width: 13rem;
   margin: 0 1.1rem 1.1rem;
 }
+.opening-how {
+  grid-area: 3 / 2;
+  align-self: end;
+  justify-self: end;
+  z-index: 2;
+  max-width: 15.5rem;
+  margin: 0 1.1rem 1.1rem;
+  padding: 0.7rem 1rem 0.8rem;
+  border-radius: 14px;
+  background: #fffdf4;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 8px 20px #04110e80;
+  animation: say 0.35s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.opening-how b {
+  display: block;
+  color: #1f6b5c;
+  font-weight: 800;
+}
 .desk {
   z-index: 2;
 }
@@ -4344,6 +4365,9 @@ main {
     outline: 1px dashed #7fb5a4;
     margin: 0 0 0.8rem 0.8rem;
   }
+  .opening-how {
+    grid-area: 3 / 1;
+  }
   .desk {
     grid-area: 4 / 1;
   }
@@ -4352,7 +4376,7 @@ main {
   .opening {
     --alma: 5.6rem;
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: repeat(4, auto);
+    grid-template-rows: repeat(6, auto);
     align-content: start;
   }
   .tonight {
@@ -4381,18 +4405,35 @@ main {
     bottom: 1.6rem;
     border-color: transparent #fffdf4 transparent transparent;
   }
+  /* Under the house, so it never covers her face or her arm. */
   .nurse-sees {
-    grid-area: 3 / 1;
-    align-self: start;
-    min-width: 0;
-    margin: 0.6rem 0.6rem 0;
-    padding: 0.4rem 0.7rem 0.5rem;
+    grid-area: 4 / 1;
+    justify-self: stretch;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 0.55rem 1rem;
+    border-radius: 0;
+    outline: 0;
+    box-shadow: none;
   }
-  .nurse-sees span {
-    font-size: 0.9rem;
+  .opening-how {
+    grid-area: 5 / 1;
+    justify-self: stretch;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
   }
   .desk {
-    grid-area: 4 / 1;
+    grid-area: 6 / 1;
     padding-top: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-how {
+    animation: none;
   }
 }
