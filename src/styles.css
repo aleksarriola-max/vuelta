@@ -4252,6 +4252,9 @@ main {
 .opening .lead {
   text-shadow: none;
 }
+.opening-words {
+  padding-right: 1.4rem;
+}
 .tonight {
   grid-area: 1 / 2 / 4 / 3;
   align-self: end;
@@ -4271,6 +4274,7 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: 50% 72%;
 }
 .tonight video {
   opacity: 0;
@@ -4345,6 +4349,10 @@ main {
     width: 100%;
     margin: 0;
     border-radius: 0;
+    max-height: 48svh; /* so the box to answer is in sight */
+    min-height: 14rem;
+    aspect-ratio: auto;
+    height: 62.5vw;
   }
   .opening-alma {
     grid-area: 2 / 1;
@@ -4384,6 +4392,7 @@ main {
     width: 100%;
     margin: 0;
     border-radius: 0;
+    max-height: none;
   }
   .opening-alma {
     grid-area: 2 / 1;
