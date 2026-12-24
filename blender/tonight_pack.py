@@ -23,7 +23,7 @@ def dim(im, by):
 
 def film(name, frames):
     path = f"{felt}/tonight-{name}.mp4"
-    cmd = f"ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -an -c:v libx264 -preset veryslow -crf 25 -pix_fmt yuv420p -movflags +faststart"
+    cmd = f"ffmpeg -y -loglevel error -f rawvideo -pix_fmt bgr24 -s {W}x{H} -r {FPS} -i - -an -c:v libx264 -preset veryslow -crf 27 -pix_fmt yuv420p -movflags +faststart"
     p = subprocess.Popen([*cmd.split(), path], stdin=subprocess.PIPE)
     for f in frames:
         p.stdin.write(f.tobytes())
