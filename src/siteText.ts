@@ -102,9 +102,9 @@ const en = {
       ownLabel: "a good answer",
       wrongLabel: "a dangerous one",
       rest: "Practice the other two parts with Alma",
-      gold: "The gold thread means it took a second explanation. Your nurse sees that too.",
+      gold: "It took a second explanation. Your nurse sees that too.",
       verdict: {
-        understood: "Sewn.",
+        understood: "That's right.",
         misunderstood: "Not yet.",
         partial: "Halfway.",
         unsure: "That's fine.",
@@ -114,7 +114,7 @@ const en = {
         distress: "Stop here.",
       } as Record<string, string>,
       why: {
-        understood: "The thread is under the words that show you understood.",
+        understood: "The line is under the words that show you understood.",
         misunderstood: "Alma explains it another way, then asks something new.",
         partial: "Alma asks for the rest.",
         unsure: "Alma explains it another way, then asks something new.",
@@ -150,7 +150,7 @@ const en = {
       ],
       [
         "proud",
-        "She sews it shut, or calls a person",
+        "The light comes on, or she calls a person",
         "Two misses put a call on your nurse's board, with what to talk about.",
       ],
     ],
@@ -363,7 +363,7 @@ const en = {
       "We wrote these sentences too, the way a microphone would write them: glued together, stuttered, misspelled, in two languages. On the first unseen run, 2 of 21 good answers were judged wrong. We fixed those rules afterwards and kept the first score.",
     crowd: {
       title: "What if a whole hospital answers at once?",
-      body: "One nurse has eight patients. Here everyone answers at the same second. Each cross is one answer. It's sewn when its nurse sees it.",
+      body: "One nurse has eight patients. Here everyone answers at the same second. Each window is one answer. It lights up when its nurse sees it.",
       pick: "Patients at once",
       rows: ["Before: one shared count", "Now: the count is split"],
       last: "until the last nurse saw her answer",
@@ -466,9 +466,9 @@ export const SITE: Record<"en" | "es", typeof en> = {
         ownLabel: "una buena respuesta",
         wrongLabel: "una peligrosa",
         rest: "Practicar las otras dos partes con Alma",
-        gold: "El hilo dorado significa que hizo falta otra explicación. Tu enfermera también lo ve.",
+        gold: "Hizo falta otra explicación. Tu enfermera también lo ve.",
         verdict: {
-          understood: "Cosido.",
+          understood: "Correcto.",
           misunderstood: "Todavía no.",
           partial: "Vas a la mitad.",
           unsure: "Está bien.",
@@ -478,7 +478,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
           distress: "Detente aquí.",
         } as Record<string, string>,
         why: {
-          understood: "El hilo está en las palabras que demuestran que entendiste.",
+          understood: "La línea está en las palabras que demuestran que entendiste.",
           misunderstood: "Alma lo explica de otra forma y luego pregunta algo nuevo.",
           partial: "Alma te pide lo que falta.",
           unsure: "Alma lo explica de otra forma y luego pregunta algo nuevo.",
@@ -518,7 +518,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         ],
         [
           "proud",
-          "Lo cose, o llama a una persona",
+          "Se prende la luz, o llama a una persona",
           "Dos fallos ponen una llamada en el panel de tu enfermera, con lo que hay que hablar.",
         ],
       ],
@@ -746,7 +746,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         "También escribimos estas frases nosotros, como las escribiría un micrófono: pegadas, tartamudeadas, mal escritas, en dos idiomas. En la primera corrida con frases nuevas, juzgó mal 2 de 21 respuestas buenas. Después corregimos esas reglas y conservamos la primera nota.",
       crowd: {
         title: "¿Y si contesta todo un hospital a la vez?",
-        body: "Cada enfermera tiene ocho pacientes. Aquí todos contestan en el mismo segundo. Cada cruz es una respuesta. Se cose cuando su enfermera la ve.",
+        body: "Cada enfermera tiene ocho pacientes. Aquí todos contestan en el mismo segundo. Cada ventana es una respuesta. Se prende cuando su enfermera la ve.",
         pick: "Pacientes a la vez",
         rows: ["Antes: una sola cuenta para todos", "Ahora: la cuenta está repartida"],
         last: "hasta que la última enfermera vio su respuesta",

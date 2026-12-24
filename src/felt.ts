@@ -1,14 +1,14 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 
 /** Raise this whenever the art is rendered again: browsers keep the old files otherwise. */
-const ART = 6;
+const ART = 7;
 /** AVIF is about a third lighter. Older browsers get WebP. */
 const PICTURE =
   typeof CSS === "undefined" || // writing the first screen ahead, for the browser most people have
   CSS.supports("background-image", 'image-set(url("a.avif") type("image/avif"))')
     ? "avif"
     : "webp";
-/** Phones show the band at half the size, so they load a smaller one. */
+/** Phones show Alma at half the size, so they load a smaller one. */
 const SMALL = typeof innerWidth !== "undefined" && innerWidth < 760;
 export const art = (file: string) => `/felt/${file}?v=${ART}`;
 /** The same picture in the lightest format this browser reads. */
@@ -20,7 +20,6 @@ export const lightArt = (name: string) => art(`${name}.${PICTURE}`);
  * its resting frames (blender/stills.py), and moves once the sheet is here.
  */
 const RESTS: Record<string, number[]> = {
-  suture: [0, 8, 32, 58],
   nurse: [0, 60, 64, 68],
   face: [0, 60, 64, 68],
   dry: [8],
@@ -33,8 +32,7 @@ export const restOf = (name: string, frame: number) =>
     0,
     RESTS[name].findLastIndex((f) => f <= frame),
   );
-const sheetFile = (name: string) =>
-  art(`${SMALL && (name === "suture" || name === "nurse") ? `${name}-small` : name}.${PICTURE}`);
+const sheetFile = (name: string) => art(`${SMALL && name === "nurse" ? `${name}-small` : name}.${PICTURE}`);
 
 /** Asks for the small pictures a screen will need, while it waits for the server. */
 export const askFor = (...names: string[]) =>

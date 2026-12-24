@@ -9,7 +9,7 @@ import { Face, type Mood } from "./Puppet";
 import { Sewn } from "./Sewn";
 import { SITE } from "./siteText";
 import { cutOpens, sewn } from "./sound";
-import type { TopicStatus } from "./Suture";
+import type { TopicStatus } from "./Windows";
 import { How } from "./Told";
 import { Tonight, type Night } from "./Tonight";
 

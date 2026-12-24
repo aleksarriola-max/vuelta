@@ -198,14 +198,14 @@ button:disabled {
   color: #fff;
 }
 
-/* the suture: a felt band, rendered in Blender */
-.suture {
+/* the patient's house, a window for each part, rendered in Blender */
+.windows {
   display: flex;
   width: 100%;
-  aspect-ratio: 1200 / 260;
+  aspect-ratio: 3;
   filter: drop-shadow(0 3px 5px #0c201c40);
 }
-.suture i {
+.windows i {
   flex: 1;
 }
 
@@ -1466,7 +1466,7 @@ code {
 .slim .doing {
   font-size: 0.95rem;
 }
-.crowded .suture {
+.crowded .windows {
   width: min(100%, 340px);
 }
 .patient-row.needs-call {
@@ -1813,7 +1813,7 @@ main {
   font-size: 1.05rem;
 }
 
-/* thread under the words that counted */
+/* A line under the words that counted: one the first time, two after a second explanation, wavy for a danger. */
 .sewn mark {
   background: none;
   color: inherit;
@@ -1828,19 +1828,19 @@ main {
   animation: stitch 0.5s ease-out both;
 }
 .sewn mark.good {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%234a3fe0' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 5h15' stroke='%231f8a5f' stroke-width='3'/%3E%3C/svg%3E");
 }
 .sewn mark.bad {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 6q3.750-5 7.500 0t7.500 0' fill='none' stroke='%23ee6a3c' stroke-width='2.4'/%3E%3C/svg%3E");
 }
 .sewn.second mark.good {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23c98a00' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 3h15M0 7.500h15' stroke='%23c98a00' stroke-width='2'/%3E%3C/svg%3E");
 }
 .on-dark .sewn.second mark.good {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23f2c14e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 3h15M0 7.500h15' stroke='%23f2c14e' stroke-width='2'/%3E%3C/svg%3E");
 }
 .on-dark .sewn mark.good {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M3 1.500l8 7m0-7l-8 7' stroke='%23a99fff' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 5h15' stroke='%238fe0b8' stroke-width='3'/%3E%3C/svg%3E");
 }
 @keyframes stitch {
   /* Only the thread moves. A clip here hides whole words when the phrase wraps onto a second line. */
@@ -2799,13 +2799,13 @@ main {
   padding: 0 0 1.1rem 2.1rem;
 }
 .plan-days li::before {
-  content: "×";
+  content: "●";
   position: absolute;
   left: 0;
   top: -0.15rem;
   width: 1.2rem;
   text-align: center;
-  font: 800 1.9rem/1 system-ui;
+  font: 800 1.1rem/1.6 system-ui;
   color: var(--thread);
   background: var(--drape);
 }
@@ -3223,10 +3223,10 @@ main {
   }
 }
 .slim .row-head,
-.slim .suture {
+.slim .windows {
   grid-row: 1;
 }
-.slim .suture {
+.slim .windows {
   grid-column: 2;
 }
 .slim .speaking {
@@ -4162,7 +4162,7 @@ main {
   }
 }
 
-/* A whole hospital at once: every cross is one answer */
+/* A whole hospital at once: every window is one answer */
 .crowd-sizes {
   display: flex;
   flex-wrap: wrap;
@@ -4212,19 +4212,16 @@ main {
   gap: 5px;
   align-content: start;
 }
-/* An open cut, then two stitches across it. */
+/* A dark window, then lit. */
 .crowd-marks i {
   width: 15px;
   height: 15px;
-  border-radius: 4px;
-  background: linear-gradient(var(--danger, #c8482b), var(--danger, #c8482b)) center / 13px 4px no-repeat;
-  opacity: 0.55;
+  border-radius: 3px;
+  background: #1c4a42;
+  border: 2px solid #fbf3e6;
 }
-.crowd-marks .sewn {
-  opacity: 1;
-  background:
-    linear-gradient(45deg, transparent 42%, var(--thread) 42% 58%, transparent 58%),
-    linear-gradient(-45deg, transparent 42%, var(--thread) 42% 58%, transparent 58%);
+.crowd-marks .lit {
+  background: #ffc861;
 }
 @media (max-width: 640px) {
   .crowd-rows {

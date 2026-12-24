@@ -9,7 +9,7 @@ import { HomeSheet } from "./HomeSheet";
 import { Face } from "./Puppet";
 import { Sewn } from "./Sewn";
 import { cutOpens, sewn } from "./sound";
-import { Suture } from "./Suture";
+import { Windows } from "./Windows";
 import { THREAD } from "./threadText";
 import { Told } from "./Told";
 import { AskNurse, Talk, type Settled } from "./Talk";
@@ -238,7 +238,7 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
   return (
     <div className="patient" lang={data.lang}>
       <header>
-        <Suture
+        <Windows
           statuses={data.statuses}
           label={data.topics.map((x, i) => `${x.name}: ${t.status[data.statuses[i]]}`).join(". ")}
         />

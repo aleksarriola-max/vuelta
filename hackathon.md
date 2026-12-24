@@ -289,3 +289,8 @@ washing around them with cool water and soap. The words on them are sentences of
 The first screen told one story and the demo another. Now the patient's phone uses the same house for the shower question: the
 mistake, how to dry it while Alma explains again, and what a good answer brings (`src/Told.tsx`). Someone who says "I don't know"
 made no mistake, so nothing bad happens to her.
+
+### 2026-12-23 - windows instead of cuts
+On the board a cross meant "understood", and people read a cross as "wrong". Now each patient is a house with a window for each part:
+dark, lit, lit with a plant if it took a second explanation, red with a mark when someone has to call (`blender/windows.py`,
+`src/Windows.tsx`). The words stay beside it, so nobody has to tell colours apart. The marks under a patient's words are lines now.

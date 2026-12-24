@@ -27,8 +27,6 @@ def sheet(name, cols, size, quality, crop=None, to=None):
     print(to or name, len(files), im.size, os.path.getsize(p) // 1024, "KB webp", os.path.getsize(small) // 1024, "KB avif")
 
 
-sheet("suture", 4, (840, 182), 62)
-sheet("suture", 4, (640, 139), 56, to="suture-small")  # phones
 sheet("nurse", 10, (160, 160), 72, crop=(113, 4, 415, 306), to="face")  # beside what she says
 sheet("nurse", 10, (440, 440), 74)
 if os.path.exists(f"{src}/alma/alma.png"):
@@ -56,3 +54,12 @@ for who in ("nurse", "patient", "family", "doctor"):
 if os.path.exists(f"{src}/doll/doll.png"):
     d = Image.open(f"{src}/doll/doll.png")
     d.save(f"{out}/doll.webp", quality=84, method=6)
+
+# The house on the board: seven pictures, one under another.
+panes = [f"{src}/windows/windows_{i}.png" for i in range(7)]
+if all(map(os.path.exists, panes)):
+    tall = Image.new("RGBA", (780, 260 * 7))
+    for i, p in enumerate(panes):
+        tall.paste(Image.open(p).resize((780, 260), Image.LANCZOS), (0, 260 * i))
+    tall.save(f"{out}/windows.webp", quality=78, method=6, alpha_quality=80)
+    print("windows", os.path.getsize(f"{out}/windows.webp") // 1024, "KB")

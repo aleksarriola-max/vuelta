@@ -25,7 +25,6 @@ def still(name, cols, rows, frames, width, quality=50):
 
 
 # The frames each one rests on. src/felt.ts knows them too.
-still("suture", 4, 15, [0, 8, 32, 58], 640)
 still("nurse", 10, 8, [0, 60, 64, 68], 400)
 still("face", 10, 8, [0, 60, 64, 68], 160)
 for scene, frame in (("dry", 8), ("signs", 24), ("call", 8)):
@@ -57,6 +56,3 @@ small = nurse.resize((3200, 2560), Image.LANCZOS)
 small.save(f"{felt}/nurse-small.webp", quality=66, method=6, alpha_quality=80)
 small.save(f"{felt}/nurse-small.avif", quality=46, speed=3)
 print("nurse-small", kb(f"{felt}/nurse-small.webp"), kb(f"{felt}/nurse-small.avif"), "KB")
-band = Image.open(f"{felt}/suture-small.webp")
-band.save(f"{felt}/suture-small.avif", quality=30, speed=2)
-print("suture-small", band.size, kb(f"{felt}/suture-small.avif"), "KB")

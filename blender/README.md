@@ -4,7 +4,7 @@ Every animation on the site is a small scene of felt and yarn, built by code in 
 
 | Script | What it makes | Where it shows |
 |---|---|---|
-| `suture.py` | A band with three cuts. They open, or a needle sews them: violet the first time, gold after a second explanation | Under each patient's name, and on the phone |
+| `windows.py` | A patient's house with three windows: dark, a small light, lit, lit with a plant on the sill, red | Under each patient's name, and on the phone |
 | `nurse.py` | Alma, our nurse: 5 replacement mouths, 12 poses and 3 moods. `--portrait warm` renders the still that Hedra animates | The clip stand-in, beside each thing she says, and on the home page |
 | `props.py` | Rain on an umbrella, a wound getting redder, a ringing phone | Behind the nurse |
 | `tonight.py` | The patient's house tonight, open like a doll's house. She comes home; then she showers and the thread comes out, or she goes to bed with the lamp on. And how to do it: patting around the stitches, and washing around them | The first screen |
@@ -15,7 +15,7 @@ Every animation on the site is a small scene of felt and yarn, built by code in 
 | `people.py` | The nurse, the patient, the family and the doctor | Home page, family and doctor pages |
 
 ```bash
-blender -b -P blender/suture.py -- --out frames/suture --samples 32
+blender -b -P blender/windows.py -- --out frames/windows
 blender -b -P blender/nurse.py -- --out frames/nurse
 blender -b -P blender/nurse.py -- --portrait warm --out frames/alma
 blender -b -P blender/props.py -- --scene dry --out frames/dry     # also signs, call

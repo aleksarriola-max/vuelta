@@ -9,7 +9,7 @@ import { UI, type Lang } from "./i18n";
 import { IDEAS } from "./ideas";
 import { errorText } from "./errorText";
 import { Sewn } from "./Sewn";
-import { Suture } from "./Suture";
+import { Windows } from "./Windows";
 import { THREAD } from "./threadText";
 
 type Row = NonNullable<FunctionReturnType<typeof api.boards.get>>["patients"][number];
@@ -225,7 +225,7 @@ export function Board({ token, lang, activePatient }: { token: string; lang: Lan
             {speaking?.find((s) => s.patient === p.token) && (
               <Speaking {...speaking.find((s) => s.patient === p.token)!} lang={lang} />
             )}
-            <Suture statuses={p.statuses} label={score} quiet={crowded && !needsCall} />
+            <Windows statuses={p.statuses} label={score} quiet={crowded && !needsCall} />
             {p.home && (
               <AtHomeLine
                 home={p.home}
