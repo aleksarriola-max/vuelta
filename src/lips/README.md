@@ -17,7 +17,7 @@ Closing the lips for p, b and m was the worst part: 21% to 48%. Now it's 89% to 
 
 100% isn't the goal. If we give her the exact sounds and times, she still scores 88% to 93%, because a mouth moves smoothly and doesn't rest in every tiny gap.
 
-Measured on December 23 with 32 of our scripts read by espeak-ng, a robot voice that tells exactly which sound it makes and when. We made choices while looking at these voices, so they aren't a fresh test. On its first run, the second voice scored 78%. AssemblyAI's voice doesn't say which sound it makes, so with Alma's real voice we've only checked by eye.
+Measured on December 23 with 32 of our scripts read by espeak-ng, a robot voice that tells exactly which sound it makes and when. We made choices while looking at these voices, so they aren't a fresh test. On its first run, the second voice scored 78%. AssemblyAI's voice doesn't say which sound it makes, so with Alma's real voice we checked something simpler on the live site: in one Spanish clip, the four words that come after a silence appeared within 20 thousandths of a second of the sound coming back.
 
 Each caption word now appears when she says it. If the sound doesn't match the text, she goes back to only hearing it.
 
