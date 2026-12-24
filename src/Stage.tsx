@@ -1,36 +1,46 @@
-import { useQuery } from "convex/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { api } from "../convex/_generated/api";
-import { GUIDES } from "../convex/care/guides";
 import { SCRIPTS } from "../convex/content";
 import { echoes } from "../convex/voice/echo";
 import { OPEN_QUESTIONS } from "../convex/voice/lines";
 import { understand } from "../convex/voice/understand";
-import { CARE_SAMPLES } from "./careSamples";
-import { Doll } from "./Doll";
-import { lightArt, useStill, whenIdle } from "./felt";
+import { useStill } from "./felt";
 import { UI, type Lang } from "./i18n";
 import { Face, type Mood } from "./Puppet";
 import { Sewn } from "./Sewn";
 import { SITE } from "./siteText";
 import { cutOpens, sewn } from "./sound";
-import { Suture, type TopicStatus } from "./Suture";
+import type { TopicStatus } from "./Suture";
+import { Tonight, type Night } from "./Tonight";
 
-/** What it shows by itself, once, to someone who only looks. */
-const SHOW = ["stitches", "ankle"];
+/** The care this screen asks about. The other eleven are on the care page. */
+const round = {
+  topicId: "dry",
+  ask: OPEN_QUESTIONS.dry,
+  main: SCRIPTS.dry.main,
+  reteach: SCRIPTS.dry.reteach,
+};
+
+/** Alma's approved words for each scene, sentence by sentence, exactly as they are written in content.ts. */
+const sentences = (text: string) => text.split(/(?<=\.) /);
+const how = (night: Night, lang: Lang) =>
+  night === "pat"
+    ? sentences(round.reteach[lang]).slice(1).join(" ")
+    : night === "dry"
+      ? sentences(round.main[lang])[0]
+      : night === "wash"
+        ? sentences(round.main[lang]).slice(1).join(" ")
+        : "";
 
 /**
- * The first screen is the scene, not a page with a picture on it. Alma stands
- * in front of the moon with a doll beside her. Touch where it hurts and she
- * asks about that. Answer well and the cut gets sewn, and the lights come on
- * down the street. The decision is the real one, made by the same code the
- * patient's phone uses.
+ * The first screen is the first night at home, in a doll's house. Alma asks,
+ * and what you answer is what the patient does: the thread comes out in the
+ * shower, or she goes to bed with the lamp on. The decision is the real one,
+ * made by the same code the patient's phone uses.
  */
 type Words = { lang: Lang; title: string; lead: string; short: string };
 export function Stage({ lang, title, lead, short }: Words) {
   const t = SITE[lang].home.try;
   const still = useStill();
-  const [plan, setPlan] = useState("stitches");
   const [attempt, setAttempt] = useState<1 | 2>(1);
   const [said, setSaid] = useState("");
   const [shown, setShown] = useState(0);
@@ -38,59 +48,35 @@ export function Stage({ lang, title, lead, short }: Words) {
   const [auto, setAuto] = useState(true);
   const [explaining, setExplaining] = useState(false);
   const box = useRef<HTMLInputElement>(null);
-  const [lamps, setLamps] = useState(false); // the lit street can wait until everything else is here
-  // The words for the other eleven plans come from the database, without the right answers.
-  const rounds = useQuery(api.care.round.all, { lang });
-  const ready = !!rounds;
-  const round = rounds?.find((r) => r.plan === plan) ?? {
-    plan: "stitches",
-    topicId: "dry",
-    ask: OPEN_QUESTIONS.dry.map((q) => q[lang]),
-    main: SCRIPTS.dry.main,
-    reteach: SCRIPTS.dry.reteach,
-  };
-  const samples = (topicId: string) =>
-    CARE_SAMPLES[topicId]?.map((s) => s[lang]) ?? [
-      { own: t.mixed, wrong: t.wrong },
-      { own: t.right, wrong: t.wrong },
-    ];
-  const sample = samples(round.topicId)[attempt - 1];
+  const sample = [
+    { own: t.mixed, wrong: t.wrong },
+    { own: t.right, wrong: t.wrong },
+  ][attempt - 1];
 
-  const clear = (to: string) => {
-    setPlan(to);
-    setAttempt(1);
-    setExplaining(false);
-    setSaid("");
-    setMine("");
-  };
   // The page came with this screen already written. Now the real one is here.
   useLayoutEffect(() => document.getElementById("first")?.remove(), []);
   useEffect(() => {
     setAuto(true);
-    clear("stitches");
+    setAttempt(1);
+    setExplaining(false);
+    setSaid("");
+    setMine("");
   }, [lang]);
   // Any touch stops it.
   useEffect(() => {
     if (!auto) return;
     const ids: ReturnType<typeof setTimeout>[] = [];
     const at = (ms: number, what: () => void) => ids.push(setTimeout(what, ms));
-    SHOW.forEach((id, i) => {
-      const r = rounds?.find((x) => x.plan === id);
-      if (i && !r) return;
-      const from = i * 22_000;
-      const says = samples(r?.topicId ?? "dry");
-      at(from, () => i && clear(id));
-      at(from + (i ? 3200 : 1200), () => setSaid(says[0].wrong));
-      at(from + 7500, () => {
-        setSaid("");
-        setAttempt(2);
-        setExplaining(true);
-      });
-      at(from + 13_500, () => setExplaining(false));
-      at(from + 16_000, () => setSaid(says[1].own));
+    at(1800, () => setSaid(t.wrong));
+    at(9500, () => {
+      setSaid("");
+      setAttempt(2);
+      setExplaining(true);
     });
+    at(15_500, () => setExplaining(false));
+    at(18_000, () => setSaid(t.right));
     return () => ids.forEach(clearTimeout);
-  }, [auto, t, ready]);
+  }, [auto, t]);
   useEffect(() => {
     if (still || !auto) return setShown(said.length);
     setShown(0);
@@ -103,7 +89,7 @@ export function Stage({ lang, title, lead, short }: Words) {
   const outcome =
     read === "understood" && echoes(said, { main: round.main, reteach: round.reteach }) ? "echo" : read;
   const good = outcome === "understood";
-  const heard = done && !auto ? `${plan} ${attempt} ${said} ${outcome}` : "";
+  const heard = done && !auto ? `${attempt} ${said} ${outcome}` : "";
   useEffect(() => {
     if (!heard) return;
     if (good) sewn(attempt === 2);
@@ -125,12 +111,14 @@ export function Stage({ lang, title, lead, short }: Words) {
     setExplaining(false);
     setSaid(text.trim());
   };
-  const pick = (id: string) => {
+  /** Someone touches the box while it shows itself: the question starts again, now for them. */
+  const takeOver = () => {
+    if (!auto) return;
     setAuto(false);
-    clear(ready ? id : "stitches");
+    setAttempt(1);
+    setExplaining(false);
+    setSaid("");
   };
-  /** On a phone the crosses are too small to choose between, so a tap brings the next one. */
-  const turn = () => pick(GUIDES[(GUIDES.findIndex((g) => g.id === plan) + 1) % GUIDES.length].id);
   const next = () => {
     const heard = explaining;
     answer("", 2);
@@ -146,19 +134,30 @@ export function Stage({ lang, title, lead, short }: Words) {
     else if (waited.current && !auto) box.current?.focus({ preventScroll: true });
     waited.current = goOn;
   }, [goOn, explaining]);
-  const asked = explaining ? round.reteach[lang] : round.ask[attempt - 1];
-  const name = GUIDES.find((g) => g.id === plan)!.name[lang];
+  const asked = explaining ? round.reteach[lang] : round.ask[attempt - 1][lang];
+  // What she does tonight, how to do it while Alma explains, and what she can do two days later.
+  const [later, setLater] = useState(false);
+  const night: Night = good
+    ? later
+      ? "wash"
+      : "dry"
+    : outcome === "misunderstood" && attempt === 1
+      ? "wet"
+      : explaining
+        ? "pat"
+        : "home";
+  useEffect(() => {
+    if (!good) setLater(false);
+  }, [good]);
+  const steps = how(night, lang);
   return (
-    <section className={`opening ${good ? "lit" : ""}`} aria-label={t.label}>
-      <div className="opening-street" aria-hidden="true">
-        <img
-          src={lightArt("street-off")}
-          alt=""
-          fetchPriority="high"
-          onLoad={() => setTimeout(() => whenIdle(() => setLamps(true)), 1500)}
-        />
-        {(lamps || good) && <img className="on" src={lightArt("street-on")} alt="" />}
-      </div>
+    <section className="opening" aria-label={t.label}>
+      <Tonight now={night} alt={t.night[night]} onEnd={() => night === "dry" && setLater(true)} />
+      {steps && (
+        <p className="opening-how" key={night}>
+          <b>{t.how[night as "pat" | "dry" | "wash"]}</b> {steps}
+        </p>
+      )}
       <div className="opening-words">
         <h1>{title}</h1>
         <p className="lead">{lead}</p>
@@ -168,22 +167,6 @@ export function Stage({ lang, title, lead, short }: Words) {
         {asked}
       </p>
       <Alma text={asked} mood={!said ? "warm" : !done ? "listen" : good ? "proud" : "care"} />
-      <div className="opening-doll">
-        {auto && <span className="opening-touch">{t.touch}</span>}
-        <Doll
-          picked={plan}
-          thread={good ? (attempt === 2 ? "gold" : "violet") : "open"}
-          label={t.doll}
-          lang={lang}
-          onPick={pick}
-        />
-        <button type="button" className="doll-turn" onClick={turn}>
-          <span className="sr-only">{t.turn}</span>
-        </button>
-      </div>
-      <div className="opening-band">
-        <Suture key={plan} statuses={[status, "pending", "pending"]} label="" />
-      </div>
       <p className={`nurse-sees is-${status}`} aria-live={auto ? undefined : "polite"}>
         <span>{t.nurse}</span>
         <b key={status}>
@@ -198,7 +181,7 @@ export function Stage({ lang, title, lead, short }: Words) {
         <div>
           <p className="desk-said">
             {!said ? (
-              <span className="waiting">{explaining ? t.explaining : name}</span>
+              <span className="waiting">{explaining ? t.explaining : t.waiting}</span>
             ) : !done ? (
               `“${said.slice(0, shown)}`
             ) : outcome === "echo" ? (
@@ -238,21 +221,21 @@ export function Stage({ lang, title, lead, short }: Words) {
                 value={mine}
                 maxLength={300}
                 autoComplete="off"
-                onFocus={() => setAuto(false)}
+                onFocus={takeOver}
                 onChange={(e) => setMine(e.target.value)}
               />
               <button className="primary">{t.send}</button>
             </div>
             <p>
               {good && !auto ? (
-                <a className="link" href={`#/demo/${plan}`}>
+                <a className="link" href="#/demo/stitches">
                   {t.rest}
                 </a>
               ) : (
                 <>
                   {t.or}{" "}
                   <button type="button" className="link" onClick={() => answer(sample.own)}>
-                    {round.topicId === "dry" && attempt === 1 ? t.mixedLabel : t.ownLabel}
+                    {attempt === 1 ? t.mixedLabel : t.ownLabel}
                   </button>{" "}
                   <button type="button" className="link" onClick={() => answer(sample.wrong)}>
                     {t.wrongLabel}
@@ -267,7 +250,7 @@ export function Stage({ lang, title, lead, short }: Words) {
   );
 }
 
-/** Alma at full size, in front of the moon. She says each new line once. */
+/** Alma beside her question. She says each new line once. */
 function Alma({ text, mood }: { text: string; mood: Mood }) {
   return (
     <div className="opening-alma" aria-hidden="true">

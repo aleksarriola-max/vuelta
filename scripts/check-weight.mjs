@@ -13,13 +13,17 @@ const checks = [
   ["code every page needs", start.reduce((n, f) => n + zipped(f), 0), 150],
   [
     "art before anything moves, on a phone",
-    ["street-off.avif", "doll-small.webp", "nurse-still.avif", "suture-still.avif"].reduce(
+    ["tonight-home.avif", "nurse-still.avif"].reduce((n, f) => n + art(f), 0),
+    240,
+  ],
+  [
+    "moving art on a phone",
+    ["nurse-small.avif", "tonight-home.mp4", "tonight-wet.mp4", "tonight-dry.mp4"].reduce(
       (n, f) => n + art(f),
       0,
     ),
-    240,
+    1000,
   ],
-  ["moving art on a phone", art("nurse-small.avif") + art("suture-small.avif"), 800],
 ];
 let heavy = false;
 for (const [what, kb, most] of checks) {

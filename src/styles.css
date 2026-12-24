@@ -2047,32 +2047,6 @@ main {
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: auto 1fr auto auto;
 }
-.opening-street {
-  position: absolute;
-  inset: 0 0 9rem;
-  z-index: -2;
-}
-.opening-street img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 69% 40%;
-}
-.opening-street::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(48% 62% at 12% 24%, #10332f 45%, #10332f00);
-}
-.opening-street .on {
-  opacity: 0;
-  transition: opacity 1.4s 0.9s;
-}
-.opening.lit .opening-street .on {
-  opacity: 1;
-}
 .opening-words {
   grid-area: 1 / 1;
   padding: clamp(4.4rem, 11svh, 7rem) 0 0 clamp(1rem, 4vw, 3rem);
@@ -2133,13 +2107,6 @@ main {
 .opening-alma .face.big {
   width: 100%;
   display: block;
-}
-.opening-band {
-  grid-area: 3 / 1 / 4 / 3;
-  position: relative;
-  z-index: 2;
-  width: var(--band);
-  margin: 0 0 -1.4rem calc(69% + var(--alma) * 0.42 - var(--band));
 }
 .desk {
   grid-area: 4 / 1 / 5 / 3;
@@ -2270,17 +2237,6 @@ main {
     grid-area: 3 / 1;
     margin: 0.3rem 0 -1.9rem calc(66% - var(--alma) / 2);
   }
-  .opening-band {
-    grid-area: 4 / 1;
-    width: 108%;
-    margin: 0 -4% -0.8rem;
-  }
-  .opening-street {
-    inset: 13rem 0 9rem;
-  }
-  .opening-street::after {
-    background: linear-gradient(#123a36, #123a3600 30%);
-  }
   .opening .lead {
     display: none;
   }
@@ -2299,9 +2255,6 @@ main {
 @media (prefers-reduced-motion: reduce) {
   .opening-says {
     animation: none;
-  }
-  .opening-street .on {
-    transition: none;
   }
 }
 
@@ -3301,64 +3254,6 @@ main {
 .board .to-shift {
   margin-bottom: 0.9rem;
 }
-
-/* The doll beside Alma on the first screen. Touch it and she asks about that. */
-.opening-doll {
-  grid-area: 1 / 2 / 3;
-  justify-self: end;
-  align-self: end;
-  position: relative;
-  z-index: 3;
-  width: min(19.5vw, 34svh, 21rem);
-  margin: 5.5rem clamp(0.3rem, 1vw, 1.4rem) -1.2rem 0;
-}
-.opening-doll .doll {
-  width: 100%;
-}
-.opening-doll .doll button {
-  width: clamp(28px, 11.5%, 46px);
-}
-.opening .doll button[aria-pressed="true"] svg {
-  stroke: #cf4a2c;
-  transform: scale(1.25);
-}
-.opening .sews-violet button[aria-pressed="true"] svg {
-  stroke: #3f35c8;
-}
-.opening .sews-gold button[aria-pressed="true"] svg {
-  stroke: #e0a11b;
-}
-/* Here the name sits at the doll's feet, clear of Alma's face. */
-.opening .doll-tag {
-  left: 50% !important;
-  top: 100% !important;
-  transform: translate(-50%, -0.6rem);
-}
-.opening-touch {
-  position: absolute;
-  z-index: 2;
-  left: 50%;
-  bottom: calc(100% - 0.4rem);
-  transform: translateX(-50%) rotate(-2deg);
-  white-space: nowrap;
-  background: #f2c14e;
-  color: #1c1503;
-  font-weight: 700;
-  border-radius: 8px;
-  padding: 0.35rem 0.8rem;
-  box-shadow: 0 6px 16px #04110e70;
-}
-.opening-touch::after {
-  content: "";
-  position: absolute;
-  left: calc(50% - 0.5rem);
-  top: 100%;
-  border: 0.5rem solid transparent;
-  border-top-color: #f2c14e;
-}
-.doll-turn {
-  display: none;
-}
 .home-days {
   background: #fffdf6;
   color: var(--ink);
@@ -3380,39 +3275,11 @@ main {
   }
 }
 @media (max-width: 760px) {
-  .opening-doll {
-    grid-area: 3 / 1;
-    justify-self: start;
-    width: 9.2rem;
-    margin: 2.2rem 0 -1.4rem 0.9rem;
-  }
-  .opening-doll .doll button {
-    pointer-events: none;
-    visibility: hidden;
-  }
-  .opening-doll .doll button[aria-pressed="true"] {
-    visibility: visible;
-    width: 1.9rem;
-  }
   .opening-alma {
     margin-left: calc(74% - var(--alma) / 2);
   }
   .opening-says::after {
     right: 23%;
-  }
-  .opening-touch {
-    font-size: 0.95rem;
-    left: 0;
-    transform: rotate(-2deg);
-    bottom: calc(100% + 0.1rem);
-  }
-  .doll-turn {
-    display: block;
-    position: absolute;
-    inset: 0;
-    background: none;
-    border: 0;
-    border-radius: 1rem;
   }
 }
 .home-care {
@@ -3648,14 +3515,6 @@ main {
   color: #1c1503;
   font-weight: 700;
   box-shadow: 0 6px 24px #0006;
-}
-/* The name lines up with the doll's right side, so it never leaves the window. */
-@media (max-width: 1500px) {
-  .opening .doll-tag {
-    left: auto !important;
-    right: 0;
-    transform: translateY(-0.6rem);
-  }
 }
 /* As tall as the box it stands in for, so nothing jumps. */
 .desk-next {
@@ -4125,9 +3984,6 @@ main {
     --alma: min(40svh, 40vw);
     --band: 84%;
   }
-  .opening-street::after {
-    background: linear-gradient(90deg, #10332f 34%, #10332f00 62%);
-  }
   .opening h1 {
     font-size: clamp(2.5rem, 5.4vw, 3.4rem);
   }
@@ -4139,18 +3995,6 @@ main {
   }
   .opening-says {
     max-width: 19rem;
-  }
-  .opening-doll {
-    width: 23vw;
-    margin-right: 1.6rem;
-  }
-  .opening-touch {
-    left: auto;
-    right: -0.8rem;
-    transform: rotate(-2deg);
-  }
-  .opening-touch::after {
-    left: 58%;
   }
   .alma {
     align-items: center;
@@ -4205,15 +4049,6 @@ main {
   box-shadow: 0 8px 20px #04110e80;
   display: grid;
 }
-/* The thread that goes from the cuts to her. */
-.nurse-sees::after {
-  content: "";
-  position: absolute;
-  left: 100%;
-  top: 50%;
-  width: 12vw;
-  border-top: 4px dashed #8d84ff;
-}
 .nurse-sees span {
   color: var(--mint);
 }
@@ -4235,12 +4070,6 @@ main {
 .nurse-sees.is-recovered b {
   color: #ffd56b;
 }
-.opening-touch {
-  background: #fffdf4;
-}
-.opening-touch::after {
-  border-top-color: #fffdf4;
-}
 @media (max-width: 1100px) {
   .nurse-sees {
     grid-area: 4 / 1 / 5 / 3;
@@ -4255,9 +4084,6 @@ main {
     gap: 0.6rem;
     align-items: baseline;
     z-index: 1;
-  }
-  .nurse-sees::after {
-    display: none;
   }
   .nurse-sees b {
     font-size: 1.05rem;
@@ -4296,10 +4122,6 @@ main {
     padding: 0.6rem 1rem;
     min-height: 6.7rem; /* four lines, so a longer one doesn't push the scene */
   }
-  .opening-doll {
-    width: 7.6rem;
-    margin-top: 1.9rem;
-  }
 }
 @media (prefers-reduced-motion: reduce) {
   .nurse-sees b {
@@ -4337,10 +4159,6 @@ main {
   }
   .desk-verdict {
     min-height: 3.5em;
-  }
-  .opening-street {
-    bottom: auto;
-    height: 40rem;
   }
 }
 
@@ -4418,4 +4236,204 @@ main {
 }
 .crowd-rows + .measure {
   margin-top: 1.2rem;
+}
+
+/* The first screen is a doll's house, tonight. The answer is what happens in it. */
+.opening {
+  --alma: clamp(8rem, 13vw, 13rem);
+  background: #132636;
+  grid-template-columns: minmax(0, 0.6fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto auto;
+}
+.opening h1 {
+  font-size: clamp(2.2rem, min(3.8vw, 7svh), 4rem);
+  text-shadow: none;
+}
+.opening .lead {
+  text-shadow: none;
+}
+.tonight {
+  grid-area: 1 / 2 / 4 / 3;
+  align-self: end;
+  justify-self: end;
+  position: relative;
+  width: min(100%, 112svh);
+  margin-top: 4.6rem;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  border-radius: 22px 0 0;
+  background: #14283a;
+}
+.tonight img,
+.tonight video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tonight video {
+  opacity: 0;
+}
+.tonight video.on {
+  opacity: 1;
+}
+.opening-alma {
+  grid-area: 3 / 1;
+  align-self: end;
+  width: var(--alma);
+  margin: 0 0 -0.4rem clamp(0.6rem, 2.5vw, 2rem);
+}
+.opening-says {
+  grid-area: 3 / 1;
+  align-self: end;
+  justify-self: start;
+  max-width: none;
+  margin: 0 1.6rem 2.6rem calc(var(--alma) + clamp(1.6rem, 4vw, 3.4rem));
+}
+.opening-says::after {
+  right: 100%;
+  top: auto;
+  bottom: 1.5rem;
+  border-color: transparent #fffdf4 transparent transparent;
+}
+.nurse-sees {
+  grid-area: 3 / 2;
+  justify-self: start;
+  width: auto;
+  min-width: 13rem;
+  margin: 0 1.1rem 1.1rem;
+}
+.opening-how {
+  grid-area: 3 / 2;
+  align-self: end;
+  justify-self: end;
+  z-index: 2;
+  max-width: 15.5rem;
+  margin: 0 1.1rem 1.1rem;
+  padding: 0.7rem 1rem 0.8rem;
+  border-radius: 14px;
+  background: #fffdf4;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1.35;
+  box-shadow: 0 8px 20px #04110e80;
+  animation: say 0.35s 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) backwards;
+}
+.opening-how b {
+  display: block;
+  color: #1f6b5c;
+  font-weight: 800;
+}
+.desk {
+  z-index: 2;
+}
+@media (max-width: 1100px) {
+  .opening {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(4, auto);
+  }
+  .opening h1 {
+    max-width: none;
+  }
+  .opening .lead {
+    max-width: 46ch;
+  }
+  .tonight {
+    grid-area: 3 / 1;
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+  .opening-alma {
+    grid-area: 2 / 1;
+    margin-top: 1rem;
+  }
+  .opening-says {
+    grid-area: 2 / 1;
+    align-self: center;
+    margin-block: 1.2rem;
+  }
+  .nurse-sees {
+    grid-area: 3 / 1;
+    padding: 0.6rem 0.9rem;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    border-radius: 12px;
+    outline: 1px dashed #7fb5a4;
+    margin: 0 0 0.8rem 0.8rem;
+  }
+  .opening-how {
+    grid-area: 3 / 1;
+  }
+  .desk {
+    grid-area: 4 / 1;
+  }
+}
+@media (max-width: 760px) {
+  .opening {
+    --alma: 5.6rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(6, auto);
+    align-content: start;
+  }
+  .tonight {
+    grid-area: 3 / 1;
+    width: 100%;
+    margin: 0;
+    border-radius: 0;
+  }
+  .opening-alma {
+    grid-area: 2 / 1;
+    margin: 0 0 0 0.6rem;
+  }
+  .opening-says {
+    grid-area: 2 / 1;
+    align-self: center;
+    justify-self: stretch;
+    margin: 0.7rem 1rem 0.7rem calc(var(--alma) + 1.6rem);
+    font-size: 1rem;
+    display: grid;
+    align-items: center;
+    min-height: 6rem;
+  }
+  .opening-says::after {
+    right: 100%;
+    top: auto;
+    bottom: 1.6rem;
+    border-color: transparent #fffdf4 transparent transparent;
+  }
+  /* Under the house, so it never covers her face or her arm. */
+  .nurse-sees {
+    grid-area: 4 / 1;
+    justify-self: stretch;
+    grid-template-columns: auto 1fr;
+    gap: 0.6rem;
+    align-items: baseline;
+    margin: 0;
+    padding: 0.55rem 1rem;
+    border-radius: 0;
+    outline: 0;
+    box-shadow: none;
+  }
+  .opening-how {
+    grid-area: 5 / 1;
+    justify-self: stretch;
+    max-width: none;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    animation: none;
+  }
+  .desk {
+    grid-area: 6 / 1;
+    padding-top: 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .opening-how {
+    animation: none;
+  }
 }
