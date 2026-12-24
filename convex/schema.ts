@@ -209,7 +209,12 @@ export default defineSchema({
   }),
 
   // Alma's written lines, spoken once and kept.
-  voiceLines: defineTable({ key: v.string(), storageId: v.id("_storage") }).index("by_key", ["key"]),
+  voiceLines: defineTable({
+    key: v.string(),
+    storageId: v.id("_storage"),
+    // How many steps of 1.5 dB we raised it (voice/louder.ts). Missing in the first ones we made.
+    raised: v.optional(v.number()),
+  }).index("by_key", ["key"]),
 
   // What the public medical library answered. Holds the words someone searched for, so it lasts one day.
   library: defineTable({

@@ -267,3 +267,11 @@ both languages (`src/lips/README.md`). Captions start with their sentence. Nothi
 ### 2026-12-23 - the local version works again
 `npm run preview:local` stopped at the first answer since the afternoon's rate limiter change. The live site was fine. Fixed,
 and every change now starts it and answers Alma once.
+
+### 2026-12-23 - sound, and real home mistakes
+Alma's lips now use the text and the sound together: the words say which mouth, the model says when. Right 80% to 88% of the
+time, from 62% to 75% (`src/lips/README.md`). Each caption word appears when she says it. Her voice was quiet, so each file is
+raised 4.5 to 7.5 decibels without decoding it (`convex/voice/louder.ts`). New lines took about 0.7 seconds to be made while the
+patient waited, so she now learns all 1,324 ahead of time, slowly, for about one dollar of free credit, once.
+Then 173 answers with real home mistakes, like egg white on a burn, marked by an AI assistant before the code read them. On the
+closed set 1 of 50 dangerous ones got through (`eval/MYTHS.md`). No clinician has checked the marks.

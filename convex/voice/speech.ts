@@ -8,6 +8,7 @@
  */
 import { v } from "convex/values";
 import { internal } from "../_generated/api";
+import type { Id } from "../_generated/dataModel";
 import {
   action,
   internalAction,
@@ -23,11 +24,15 @@ import { SHEET } from "../crew/sheet";
 import { fail, limitEach, limitPerDay, limitPerMinute, sessionByToken } from "../lib";
 import { lang } from "../schema";
 import { FOLLOW_UPS, LINES, OPEN_QUESTIONS } from "./lines";
+import { louder } from "./louder";
 
 const TOKEN_URL = "https://token.assemblyai.com/v1/token";
 const SOCKET_URL = "wss://streaming.assemblyai.com/v3/ws";
 const VOICE_URL = "https://tts.us.assemblyai.com/v1/speech";
 const VOICES = { en: ["aai-darla", "English"], es: ["aai-malvina", "Spanish"] } as const;
+/** Measured on 31 lines: the English voice peaks at 0.38 of full volume, the Spanish one at 0.59. */
+const STEPS: Record<string, number> = { "aai-darla": 5 };
+const stepsFor = (voice: string) => STEPS[voice] ?? 3;
 
 /**
  * Words the transcriber should expect. Every right word is listed with its
@@ -191,16 +196,22 @@ export const spoken = internalQuery({
 });
 
 export const keep = internalMutation({
-  args: { key: v.string(), storageId: v.id("_storage") },
+  args: { key: v.string(), storageId: v.id("_storage"), raised: v.number() },
   handler: async (ctx, a) => {
     const twin = await ctx.db
       .query("voiceLines")
       .withIndex("by_key", (q) => q.eq("key", a.key))
       .first();
     // Two phones asked for the same new line at once. One copy is enough.
-    if (twin) await ctx.storage.delete(a.storageId);
-    else await ctx.db.insert("voiceLines", a);
-    return twin?.storageId ?? a.storageId;
+    if (twin?.raised === a.raised) {
+      await ctx.storage.delete(a.storageId);
+      return twin.storageId;
+    }
+    if (twin) {
+      await ctx.storage.delete(twin.storageId);
+      await ctx.db.patch(twin._id, a);
+    } else await ctx.db.insert("voiceLines", a);
+    return a.storageId;
   },
 });
 
@@ -238,19 +249,25 @@ async function record(ctx: ActionCtx, key: string, voice_id: string, language: s
     console.warn("AssemblyAI voice:", res?.status ?? "no answer");
     return null;
   }
-  const storageId = await ctx.storage.store(await res.blob());
-  return await ctx.runMutation(internal.voice.speech.keep, {
-    key: `${voice_id}|${language}|${text}`,
-    storageId,
-  });
+  return await raise(ctx, `${voice_id}|${language}|${text}`, await res.blob());
+}
+
+async function raise(ctx: ActionCtx, key: string, sound: Blob) {
+  const raised = stepsFor(key.split("|")[0]);
+  const loud = louder(new Uint8Array(await sound.arrayBuffer()), raised);
+  const storageId = await ctx.storage.store(new Blob([loud as BlobPart], { type: "audio/mpeg" }));
+  return await ctx.runMutation(internal.voice.speech.keep, { key, storageId, raised });
 }
 
 /**
  * Alma learns her lines before anyone arrives, so nobody waits for her first word. All of them, in both
- * languages, are about 70,000 letters: one dollar, once. It stops at the first sign of trouble and tries
- * again the next day.
+ * languages, are about 70,000 letters: one dollar, once. It goes slowly, so patients keep their share
+ * of the service, and rests when the service says no.
  */
-const AT_ONCE = 12;
+const AT_ONCE = 4;
+const BETWEEN_MS = 30_000;
+const REST_MS = 5 * 60_000;
+const MOST_RESTS = 6;
 export const REHEARSALS_A_DAY = 1500;
 export const unsaid = internalQuery({
   args: { from: v.number() },
@@ -259,7 +276,7 @@ export const unsaid = internalQuery({
       const [alma, language] = VOICES[l];
       return [...APPROVED[l]].map((text) => ({ voice: lentVoice()?.id ?? alma, language, text }));
     });
-    const next: (typeof lines)[number][] = [];
+    const next: ((typeof lines)[number] & { quiet: Id<"_storage"> | null })[] = [];
     let at = a.from;
     // A hundred looks at a time, so checking a finished list stays cheap.
     for (const end = Math.min(lines.length, at + 100); at < end && next.length < AT_ONCE; at++) {
@@ -268,7 +285,7 @@ export const unsaid = internalQuery({
         .query("voiceLines")
         .withIndex("by_key", (q) => q.eq("key", `${line.voice}|${line.language}|${line.text}`))
         .first();
-      if (!have) next.push(line);
+      if (have?.raised !== stepsFor(line.voice)) next.push({ ...line, quiet: have?.storageId ?? null });
     }
     return { next, at: at < lines.length ? at : null };
   },
@@ -278,15 +295,29 @@ export const allowRehearsal = internalMutation({
   handler: async (ctx) => await limitPerDay(ctx, "voice rehearsal", REHEARSALS_A_DAY),
 });
 export const rehearse = internalAction({
-  args: { from: v.optional(v.number()) },
+  args: { from: v.optional(v.number()), rests: v.optional(v.number()) },
   handler: async (ctx, a): Promise<void> => {
     const key = process.env.ASSEMBLYAI_API_KEY;
     if (!key) return;
-    const { next, at } = await ctx.runQuery(internal.voice.speech.unsaid, { from: a.from ?? 0 });
+    const from = a.from ?? 0;
+    const { next, at } = await ctx.runQuery(internal.voice.speech.unsaid, { from });
+    let paid = false;
     for (const line of next) {
+      // A line from before we raised the volume only needs that.
+      const quiet = line.quiet && (await ctx.storage.get(line.quiet));
+      if (quiet) {
+        await raise(ctx, `${line.voice}|${line.language}|${line.text}`, quiet);
+        continue;
+      }
       await ctx.runMutation(internal.voice.speech.allowRehearsal, {});
-      if (!(await record(ctx, key, line.voice, line.language, line.text))) return;
+      paid = true;
+      if (await record(ctx, key, line.voice, line.language, line.text)) continue;
+      const rests = (a.rests ?? 0) + 1;
+      if (rests <= MOST_RESTS)
+        await ctx.scheduler.runAfter(REST_MS, internal.voice.speech.rehearse, { from, rests });
+      return;
     }
-    if (at !== null) await ctx.scheduler.runAfter(5_000, internal.voice.speech.rehearse, { from: at });
+    if (at !== null)
+      await ctx.scheduler.runAfter(paid ? BETWEEN_MS : 1_000, internal.voice.speech.rehearse, { from: at });
   },
 });
