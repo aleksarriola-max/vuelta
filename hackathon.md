@@ -275,3 +275,10 @@ raised 4.5 to 7.5 decibels without decoding it (`convex/voice/louder.ts`). New l
 patient waited, so she now learns all 1,324 ahead of time, slowly, for about one dollar of free credit, once.
 Then 173 answers with real home mistakes, like egg white on a burn, marked by an AI assistant before the code read them. On the
 closed set 1 of 50 dangerous ones got through (`eval/MYTHS.md`). No clinician has checked the marks.
+
+### 2026-12-23 - the first screen is tonight, at home
+The owner said the first picture didn't explain itself: a cross means "wrong" to most people, and here it meant "right". Now the
+first screen is the patient's house, open like a doll's house (`blender/tonight.py`, 63 frames, all by code). What you answer is
+what she does: she showers and the thread comes out, or she goes to bed with the lamp on. The same rules as before decide. The
+thread coming out is a picture of the risk, not what water does to real stitches, and Alma's approved words say the real advice.
+Testing it by typing found a fault that was already there: touching the box while the page showed itself took the box away. Fixed.

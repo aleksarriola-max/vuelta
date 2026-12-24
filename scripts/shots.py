@@ -87,9 +87,6 @@ with sync_playwright() as pw:
     with tempfile.TemporaryDirectory() as d:
         p.goto(SITE)
         p.wait_for_timeout(1500)
-        cross = p.locator(".opening .doll button")
-        print("crosses:", cross.count())
-        cross.nth(2).click()
         n = 0
         for i in range(165):
             if i == 25:
