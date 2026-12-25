@@ -27,8 +27,8 @@ const round = {
  * shower, or she goes to bed with the lamp on. The decision is the real one,
  * made by the same code the patient's phone uses.
  */
-type Words = { lang: Lang; title: string; lead: string; short: string };
-export function Stage({ lang, title, lead, short }: Words) {
+type Words = { lang: Lang; title: string; lead: string; short: string; who: string };
+export function Stage({ lang, title, lead, short, who }: Words) {
   const t = SITE[lang].home.try;
   const still = useStill();
   const [attempt, setAttempt] = useState<1 | 2>(1);
@@ -147,6 +147,7 @@ export function Stage({ lang, title, lead, short }: Words) {
         <h1>{title}</h1>
         <p className="lead">{lead}</p>
         <p className="lead short">{short}</p>
+        <p className="opening-who">{who}</p>
       </div>
       <p className="opening-says" key={asked}>
         {asked}

@@ -981,7 +981,7 @@ code {
   color: var(--good);
 }
 .patient h2.miss {
-  color: var(--alert);
+  color: inherit; /* asking again isn't a mark against them */
 }
 .picked {
   border-radius: 12px;
@@ -991,7 +991,7 @@ code {
   background: #dff0e9;
 }
 .picked.miss {
-  background: var(--alert-soft);
+  background: #f1edf7;
 }
 /* The sheet they take home: paper, folded once, stitched down the side */
 .home-sheet {
@@ -4531,4 +4531,41 @@ main {
   color: #fff;
   font-size: clamp(2.2rem, 5vw, 4rem);
   letter-spacing: -0.04em;
+}
+
+.opening-who {
+  margin: 0.25rem 0 0;
+  color: #b9d3cb;
+  font-size: 0.95rem;
+}
+.receipt {
+  margin: 0.4rem 0 1rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border: 2px solid #2c7a68;
+  border-radius: 14px;
+  background: #eef7f2;
+}
+.receipt h3 {
+  margin: 0 0 0.5rem;
+}
+.receipt dl,
+.receipt dd,
+.receipt .fine {
+  margin: 0;
+}
+.receipt dt {
+  font-weight: 800;
+}
+.receipt dd {
+  margin-bottom: 0.55rem;
+}
+.help-now {
+  margin: 0.2rem 0 0.6rem;
+  font-weight: 700;
+}
+@media (max-width: 480px) {
+  .tonight {
+    min-height: 13rem;
+    height: 54vw;
+  }
 }

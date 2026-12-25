@@ -308,3 +308,11 @@ button, to the judges' path. What Alma does, the days after and the guardrails m
 All of them still showed the doll and the cuts. The film is 86 seconds, filmed in the real app with a simulated microphone: home, the
 mistake, how to do it, out loud with a nurse watching, a whole evening, and the numbers. The cover, the picture for links, the README's
 pictures and the judge's guide follow it. Filming it at other sizes found the nurse's sign covering the advice. Fixed.
+
+### 2026-12-25 - clear isn't cleared
+A simulated review by another AI, not by real people, pointed at something true: the last screen said "You're ready to go home", as if
+the app could discharge someone. It now says the answers were clear, that this isn't a discharge, and that the nurse decides. The end
+is a receipt with the server's own time, whether a call is pending or done, what comes next and what happens to the patient's words
+(`src/Receipt.tsx`). The first screen says who sends Alma, that it isn't a test and that her voice is AI. Asking again is no longer
+red, and the question for the nurse and the line about calling the clinic or 911 stay on every screen of the patient's phone. No
+listening rule changed. The test with real people is still to do (`docs/PRUEBA.md`).

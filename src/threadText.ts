@@ -94,7 +94,7 @@ const en = {
   ran: "What just ran",
   ranTrip: (s: string) => `Your answers went to the server and reached the nurse's board in ${s} seconds.`,
   ranBoard: (n: number) => `${n} patients on one live board, on Convex.`,
-  ranJudge: "Plain code judged you. No AI model did.",
+  ranJudge: "Plain code checked your answers. No AI model did.",
   ranEar: "Alma's voice, and the ear that hears yours, are AssemblyAI.",
   ranNoEar: "Your voice becomes text in your own browser. AssemblyAI is written, but it isn't connected yet.",
   ranNoHedra: "Alma is our own felt puppet. A small free model moves her lips, here in your browser.",
@@ -224,7 +224,7 @@ const es: ThreadText = {
   ran: "Lo que acaba de pasar",
   ranTrip: (s) => `Tus respuestas fueron al servidor y llegaron al panel de la enfermera en ${s} segundos.`,
   ranBoard: (n) => `${n} pacientes en un mismo panel en vivo, en Convex.`,
-  ranJudge: "Te calificó un código fijo, no un modelo de IA.",
+  ranJudge: "Un código fijo revisó tus respuestas, no un modelo de IA.",
   ranEar: "La voz de Alma, y el oído que te escucha, son de AssemblyAI.",
   ranNoEar: "Tu navegador pasa tu voz a texto. AssemblyAI está programado, pero todavía no está conectado.",
   ranNoHedra:
