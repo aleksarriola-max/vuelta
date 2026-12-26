@@ -1,6 +1,7 @@
 import { useMutation, useQuery } from "convex/react";
 import { useEffect, useRef, useState } from "react";
 import { api } from "../convex/_generated/api";
+import { Receipt } from "./Receipt";
 import { AtHome } from "./AtHome";
 import { Clip } from "./Clip";
 import { errorText } from "./errorText";
@@ -47,8 +48,12 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
   const firstScreen = useRef(true);
   useEffect(() => {
     if (!data) return;
-    if (firstScreen.current) firstScreen.current = false;
-    else {
+    if (firstScreen.current) {
+      firstScreen.current = false;
+      // A judge on a phone: Alma is already talking, so bring her, her sound and her words into sight.
+      if (heading.current?.closest(".judged") && innerWidth <= 860)
+        heading.current.scrollIntoView({ block: "start" });
+    } else {
       heading.current?.focus({ preventScroll: true });
       heading.current?.scrollIntoView({ block: "nearest" });
     }
@@ -139,9 +144,19 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
     body = (
       <>
         <h2 ref={heading} tabIndex={-1}>
-          {home ? THREAD[data.lang].atHome : call ? t.doneCall : t.doneAll}
+          {home
+            ? THREAD[data.lang].atHome
+            : call
+              ? t.doneCall
+              : data.step === null && data.calledAt
+                ? t.doneTalked
+                : t.doneAll}
         </h2>
         {call && <p className="lead">{t.doneCallBody}</p>}
+        {!home && !call && <p className="lead">{t.notDischarge}</p>}
+        {data.step === null && data.finishedAt && (
+          <Receipt at={data.finishedAt} calledAt={data.calledAt} call={call} home={!!home} lang={data.lang} />
+        )}
         {data.kind === "demo" ? (
           <AtHome token={token} plan={data.plan} flags={data.flags} lang={data.lang}>
             {sheet}
@@ -252,15 +267,14 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           {error}
         </p>
       )}
-      {step &&
-        !shown &&
-        (asking ? (
-          <AskNurse token={token} lang={data.lang} close={() => setAsking(false)} />
-        ) : (
-          <button className="ask-open" onClick={() => setAsking(true)}>
-            {t.talk.askOpen}
-          </button>
-        ))}
+      {asking ? (
+        <AskNurse token={token} lang={data.lang} close={() => setAsking(false)} />
+      ) : (
+        <button className="ask-open" onClick={() => setAsking(true)}>
+          {t.talk.askOpen}
+        </button>
+      )}
+      <p className="help-now">{t.helpNow}</p>
       <footer className="fine">
         {t.disclaimer}{" "}
         <a href={data.sourceUrl} target="_blank" rel="noreferrer">

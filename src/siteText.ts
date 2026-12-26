@@ -69,8 +69,10 @@ const en = {
   },
   home: {
     title: "Understood, before the first night home.",
-    short: "You leave the hospital with a list. Alma checks that you understood it.",
-    lead: "You leave the hospital with a list. Alma checks that you understood it. If it still isn't clear, your nurse calls you.",
+    short:
+      "Your clinic sends you Alma. She explains, then asks what you\'ll do. If it isn\'t clear, your nurse calls.",
+    lead: "Your clinic sends you Alma. She explains your care and asks what you'll do. If it isn't clear, your nurse calls you.",
+    who: "It isn't a test. Alma speaks with an AI voice.",
     demo: "Try the demo",
     crew: "Watch the agents work",
     hint: "No account. About 90 seconds.",
@@ -114,7 +116,7 @@ const en = {
       rest: "Practice the other two parts with Alma",
       gold: "It took a second explanation. Your nurse sees that too.",
       verdict: {
-        understood: "That's right.",
+        understood: "That's clear.",
         misunderstood: "Not yet.",
         partial: "Halfway.",
         unsure: "That's fine.",
@@ -443,8 +445,10 @@ export const SITE: Record<"en" | "es", typeof en> = {
     },
     home: {
       title: "Entendido, antes de la primera noche en casa.",
-      short: "Sales del hospital con una lista. Alma revisa que la entendiste.",
-      lead: "Sales del hospital con una lista. Alma revisa que la entendiste. Si aún no queda claro, tu enfermera te llama.",
+      short:
+        "Tu clínica te manda a Alma. Te explica y te pregunta qué harás. Si no queda claro, te llama tu enfermera.",
+      lead: "Tu clínica te manda a Alma. Te explica tus cuidados y te pregunta qué harás. Si no queda claro, te llama tu enfermera.",
+      who: "No es un examen. Alma habla con voz de IA.",
       demo: "Probar la demo",
       crew: "Ver trabajar a los agentes",
       hint: "Sin cuenta. Unos 90 segundos.",
@@ -488,7 +492,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         rest: "Practicar las otras dos partes con Alma",
         gold: "Hizo falta otra explicación. Tu enfermera también lo ve.",
         verdict: {
-          understood: "Correcto.",
+          understood: "Quedó claro.",
           misunderstood: "Todavía no.",
           partial: "Vas a la mitad.",
           unsure: "Está bien.",

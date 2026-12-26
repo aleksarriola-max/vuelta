@@ -117,7 +117,7 @@ export function DemoPage({
           <p role="status">{slow ? t.slow : t.starting}</p>
         )}
         {(slow || error) && (
-          <video src="/vuelta-film.mp4?v=3" poster="/film.jpg?v=3" controls playsInline preload="none" />
+          <video src="/vuelta-film.mp4?v=4" poster="/film.jpg?v=4" controls playsInline preload="none" />
         )}
       </main>
     );
@@ -141,6 +141,14 @@ export function DemoPage({
           lang={lang}
           did={tour.with(2, !!me?.statuses.some((s) => s === "recovered" || s === "call"))}
           patients={live?.patients.length ?? 1}
+          toBoard={
+            tab === "phone"
+              ? () => {
+                  setTab("board");
+                  scrollTo(0, 0);
+                }
+              : undefined
+          }
         />
       ) : (
         <ol className="tour" aria-label={t.tourLabel}>
