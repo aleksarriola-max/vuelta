@@ -3969,8 +3969,36 @@ main {
 .judge a {
   text-decoration: none;
 }
-.judged h2 {
+.judged h2,
+.judged .talk {
   scroll-margin-top: 9rem;
+}
+/* Only where the board is behind a tab. */
+.judge .to-board {
+  display: none;
+}
+@media (max-width: 860px) {
+  .judged .phone .screen > button.primary {
+    position: sticky;
+    bottom: 0.8rem;
+    z-index: 3;
+    box-shadow: 0 0 0 0.6rem var(--paper);
+  }
+  .judged:has(.to-board) h2 {
+    scroll-margin-top: 13.5rem;
+  }
+  .judge .to-board {
+    display: block;
+    justify-self: start;
+    min-height: 44px;
+    margin: 0.3rem 0;
+    padding: 0 1rem;
+    border-radius: 10px;
+    font-weight: 700;
+    border: 0;
+    background: #1c1503;
+    color: #fff;
+  }
 }
 
 /* While a page's own code arrives */

@@ -72,7 +72,8 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   }, [typing]);
   useEffect(() => {
     if (options) {
-      heard.current?.focus();
+      heard.current?.focus({ preventScroll: true });
+      heard.current?.scrollIntoView({ block: "nearest" });
       void speak([pair ? LINES.which[lang] : LINES.readBack[lang]], lang, pair ? "" : options[0]);
     }
   }, [options]);
@@ -114,7 +115,9 @@ export function Talk({ token, lang, step, demo, onSending, onSettled, onChoices 
   const ready =
     CARE_SAMPLES[step.topicId]?.[step.attempt - 1]?.[lang] ?? SAMPLES[lang][step.topicId]?.[step.attempt - 1];
   const samples = Object.entries(ready ?? {}) as [keyof typeof t.sample, string][];
-  const line = ear.state === "denied" ? t.denied : ear.state === "offline" ? t.offline : nurse.text;
+  // Why the microphone is off, until Alma has something to ask. Then her question matters more.
+  const off = ear.state === "denied" ? t.denied : ear.state === "offline" ? t.offline : null;
+  const line = off && nurse.text === LINES.hello[lang] ? off : nurse.text;
   if (ear.state === "listening" || (ear.state === "quiet" && ear.live)) {
     return (
       <div className="talk">

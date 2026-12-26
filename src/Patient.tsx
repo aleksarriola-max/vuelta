@@ -48,8 +48,12 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
   const firstScreen = useRef(true);
   useEffect(() => {
     if (!data) return;
-    if (firstScreen.current) firstScreen.current = false;
-    else {
+    if (firstScreen.current) {
+      firstScreen.current = false;
+      // A judge on a phone: Alma is already talking, so bring her, her sound and her words into sight.
+      if (heading.current?.closest(".judged") && innerWidth <= 860)
+        heading.current.scrollIntoView({ block: "start" });
+    } else {
       heading.current?.focus({ preventScroll: true });
       heading.current?.scrollIntoView({ block: "nearest" });
     }

@@ -7,11 +7,11 @@
 
 **You leave the hospital with a list. Vuelta checks that you understood it.** Alma, a wool nurse, explains your care and asks what you would do. You answer in your own words. If something isn't clear, she explains it another way. Miss it twice and your real nurse sees it live, and calls.
 
-**[Try it in 90 seconds](https://rare-lion-544.convex.site/#/judge)** · **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 86 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
+**[Try it in 90 seconds](https://rare-lion-544.convex.site/#/judge)** · **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 85 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
 
 ![Alma asks about showering tonight. After a wrong answer the patient showers and the thread comes out of her stitches. Alma explains it another way while the patient pats her arm dry. After a right answer she is in bed with the lamp on, and two days later she washes around the stitches.](docs/demo.gif)
 
-> **What isn't real yet:** Patients are invented. No clinician has reviewed the wording. Vuelta hasn't been tested with patients.
+> **What isn't real yet:** Patients are invented. No clinician has reviewed the wording. Vuelta hasn't been tested with patients, and we have no recorded test with anyone outside the team yet.
 
 Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://www.convex.dev). [AssemblyAI](https://www.assemblyai.com) is Alma's ear and voice.
 
@@ -113,7 +113,7 @@ Without AssemblyAI, nobody can answer Alma out loud on most phones, and she has 
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data: no account, no keys
-npm test                # 143 tests
+npm test                # 148 tests
 npm run eval            # every exam above
 ```
 
