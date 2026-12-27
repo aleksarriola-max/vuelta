@@ -439,6 +439,8 @@ label :is(input, select, textarea) {
     backdrop-filter: saturate(180%) blur(20px);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     box-shadow: 0 -1px 0 #00000014;
+    /* It waits before it comes back: pressing Send leaves the box, and the bar used to land under the finger. */
+    transition: visibility 0s 0.6s;
   }
   .top nav svg {
     display: block;
@@ -459,7 +461,12 @@ label :is(input, select, textarea) {
   }
   /* The keyboard needs the room. */
   body:has(:is(input, textarea):focus) .top nav {
-    display: none;
+    visibility: hidden;
+    transition: none;
+  }
+  /* Whatever is brought into sight stops above the bar. */
+  :root {
+    scroll-padding-bottom: 5.5rem;
   }
 }
 

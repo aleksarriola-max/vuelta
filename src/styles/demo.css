@@ -257,8 +257,20 @@
     box-shadow: 0 0 0 4px #4a3fdb40;
   }
 }
-.judged h2 {
+.judged h2,
+.judged .talk {
   scroll-margin-top: 10rem;
+}
+.judged:has(.to-board) h2 {
+  scroll-margin-top: 13rem;
+}
+/* The card floats over the page, so the last button can end up under it. This takes them there. */
+.judge .to-board {
+  grid-column: 2;
+  justify-self: start;
+  min-height: 44px;
+  background: #fff;
+  color: #1d1d1f;
 }
 
 .thread {

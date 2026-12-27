@@ -29,3 +29,10 @@ The current goal is VUELTA_GOAL.md. Work from its table, in order.
 - Before each commit: `npm run typecheck && npm test && npm run eval && npm run check:secrets`.
 - `convex/_generated` holds hand-written placeholders until `npx convex dev` runs. Commit the regenerated files.
 - After each phase, update `hackathon.md` with the buildbreak skill. The owner submits and posts, not you.
+
+## Before saying a screen works
+
+- Press every button it needs, with a real press held for 120 ms, on a phone (390 by 664) and on small laptops (1366 by 650, 1024 by 768). `python preview/phone.py en` and `es` do it, with `npm run preview:local` running.
+- Anything that floats (a bar, a card, a header) must not end up over the button the person needs next, and must not appear while they press.
+- If something looks like a button, it listens, even while the page loads.
+- Two people work here. Start from the newest `main`, on a branch, and look at open pull requests before redrawing a file.

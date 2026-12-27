@@ -53,7 +53,8 @@ export const get = query({
         const a = answers.find((x) => x.topicId === t.id && x.correct && x.said);
         return a ? { text: a.said!, attempt: a.attempt } : null;
       });
-      return { ...base, step: null, said };
+      // For their receipt: the server's own times, never the phone's.
+      return { ...base, step: null, said, finishedAt: s.finishedAt ?? null, calledAt: s.calledAt ?? null };
     }
 
     const topic = topics[s.topicIndex];

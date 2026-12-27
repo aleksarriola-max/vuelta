@@ -58,7 +58,7 @@ async function written() {
  * Keeps the written page only on the home page, and only in the reader's
  * language. Says the same as browserLang() in src/i18n.ts.
  */
-const CHOOSE = `(function(){var f=document.getElementById("first"),h=location.hash.replace(/^#\\/?/,"");if(h){f.remove();return}var l=/^es/i.test(navigator.language)?"es":"en";[].slice.call(f.children).forEach(function(c){if(c.lang!==l)c.remove()});[].slice.call(f.querySelectorAll("img")).forEach(function(i){var s=i.getAttribute("data-srcset");if(s)i.srcset=s;i.src=i.getAttribute("data-src")});document.documentElement.lang=l})()`;
+const CHOOSE = `(function(){var f=document.getElementById("first"),h=location.hash.replace(/^#\\/?/,"");if(h){f.remove();return}var l=/^es/i.test(navigator.language)?"es":"en";[].slice.call(f.children).forEach(function(c){if(c.lang!==l)c.remove()});[].slice.call(f.querySelectorAll("img")).forEach(function(i){var s=i.getAttribute("data-srcset");if(s)i.srcset=s;i.src=i.getAttribute("data-src")});[].slice.call(f.querySelectorAll("form")).forEach(function(x){x.inert=true});f.addEventListener("click",function(e){var b=e.target.closest("button");if(b)window.earlyPress=[].indexOf.call(f.querySelectorAll("button"),b)});document.documentElement.lang=l})()`;
 
 /**
  * The first screen depends on what comes after the #, which the server never
@@ -106,7 +106,7 @@ export function headStart(convex?: string): Plugin {
           )
           .replace(
             "<!--first-->",
-            () => `<div id="first" inert>${page.en}${page.es}</div><script>${CHOOSE}</script>`,
+            () => `<div id="first">${page.en}${page.es}</div><script>${CHOOSE}</script>`,
           );
       },
     },
