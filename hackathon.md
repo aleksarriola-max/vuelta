@@ -334,7 +334,7 @@ Pressed every control on the main pages and walked the whole thread in both lang
 the doctor. That found an empty search that did nothing, a plan cut off on phones, and the night picture turning black on a busy
 machine before its first frame. Fixed. The film is still the one from December 24, with the look before this one.
 
-### 2026-12-27 - working tree: presses that got lost
+### 2026-12-27 - d549087: presses that got lost
 Showing the app to a teammate, some buttons did nothing. Holding each press as long as a finger does found three ways to lose one:
 the home page is written ahead and looked ready before it listened (up to 1.6 seconds on a slow phone); on phones the bottom bar came
 back under the finger while pressing Send; and on smaller laptops the card with the step floated over "Fill the evening shift", which is

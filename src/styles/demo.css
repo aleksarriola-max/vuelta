@@ -272,6 +272,9 @@
   background: #fff;
   color: #1d1d1f;
 }
+.judge .to-board:hover:not(:disabled) {
+  background: #e4e4ea;
+}
 
 .thread {
   position: absolute;
