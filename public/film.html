@@ -34,7 +34,7 @@
     </style>
   </head>
   <body>
-    <video src="/vuelta-film.mp4?v=3" poster="/film.jpg?v=3" controls playsinline preload="metadata"></video>
+    <video src="/vuelta-film.mp4?v=4" poster="/film.jpg?v=4" controls playsinline preload="metadata"></video>
     <p>
       The real app, filmed with a simulated microphone.
       <a href="/">Try it yourself</a>
@@ -45,7 +45,7 @@
       video.addEventListener(
         "error",
         async () => {
-          const file = await fetch("/vuelta-film.mp4?v=3");
+          const file = await fetch("/vuelta-film.mp4?v=4");
           if (file.ok) video.src = URL.createObjectURL(await file.blob());
         },
         { once: true },

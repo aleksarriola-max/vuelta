@@ -12,7 +12,7 @@ export function Home({ lang }: { lang: Lang }) {
   const t = SITE[lang].home;
   return (
     <main className="home">
-      <Stage lang={lang} title={t.title} lead={t.lead} short={t.short}>
+      <Stage lang={lang} title={t.title} lead={t.lead} short={t.short} who={t.who}>
         <div className="go">
           <a className="primary big" href="#/judge">
             {t.demo}

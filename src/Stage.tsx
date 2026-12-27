@@ -27,8 +27,8 @@ const round = {
  * shower, or she goes to bed with the lamp on. The decision is the real one,
  * made by the same code the patient's phone uses.
  */
-type Words = { lang: Lang; title: string; lead: string; short: string; children: ReactNode };
-export function Stage({ lang, title, lead, short, children }: Words) {
+type Words = { lang: Lang; title: string; lead: string; short: string; who: string; children: ReactNode };
+export function Stage({ lang, title, lead, short, who, children }: Words) {
   const t = SITE[lang].home.try;
   const still = useStill();
   const [attempt, setAttempt] = useState<1 | 2>(1);
@@ -44,7 +44,14 @@ export function Stage({ lang, title, lead, short, children }: Words) {
   ][attempt - 1];
 
   // The page came with this screen already written. Now the real one is here.
-  useLayoutEffect(() => document.getElementById("first")?.remove(), []);
+  // A press made on the written page, before the code arrived, counts here (vite.config.ts).
+  useLayoutEffect(() => {
+    document.getElementById("first")?.remove();
+    const early = window as { earlyPress?: number };
+    const n = early.earlyPress;
+    delete early.earlyPress;
+    if (n !== undefined) setTimeout(() => document.querySelectorAll<HTMLElement>("#root button")[n]?.click());
+  }, []);
   useEffect(() => {
     setAuto(true);
     setAttempt(1);
@@ -145,6 +152,7 @@ export function Stage({ lang, title, lead, short, children }: Words) {
         <h1>{title}</h1>
         <p className="lead">{lead}</p>
         <p className="lead short">{short}</p>
+        <p className="fine">{who}</p>
       </div>
       {children}
       <div className="scene">

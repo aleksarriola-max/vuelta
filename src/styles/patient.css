@@ -54,8 +54,9 @@
 .patient h2.good {
   color: var(--good);
 }
+/* Asking again is not a mark against them. */
 .patient h2.miss {
-  color: var(--alert);
+  color: inherit;
 }
 .patient .lead {
   font-size: 1.125rem;
@@ -226,7 +227,8 @@
 }
 @media (max-width: 760px) {
   /* The button the step asks for is always in sight, above the bar. */
-  .judged .to-question {
+  .judged .to-question,
+  .judged .screen > button.primary {
     position: sticky;
     bottom: calc(4.9rem + env(safe-area-inset-bottom, 0px));
     z-index: 3;
@@ -445,7 +447,24 @@
   background: var(--good-tint);
 }
 .picked.miss {
-  background: var(--alert-tint);
+  background: var(--thread-tint);
+}
+.receipt {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 1.2rem 1.1rem;
+  border-radius: var(--r-m);
+  background: var(--good-tint);
+}
+.receipt dl {
+  display: grid;
+  gap: 0.5rem;
+}
+.receipt dt {
+  font-weight: 650;
+}
+.help-now {
+  font-weight: 600;
 }
 .samples {
   display: grid;
