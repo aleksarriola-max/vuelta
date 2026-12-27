@@ -259,10 +259,7 @@ export function Presenter({
             className="set doll-set"
             style={{ backgroundImage: `url(${art("doll.webp")})`, ...closeUp(topicId) }}
           >
-            <svg viewBox="0 0 40 40">
-              <path d="M9 9 31 31" />
-              <path d="M31 9 9 31" />
-            </svg>
+            <b />
           </i>
         )}
         <i className="puppet" style={puppet(mouth, still ? 0 : pose(at))} />

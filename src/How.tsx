@@ -13,7 +13,7 @@ export function HowPage({ lang }: { lang: Lang }) {
     <main className="how-page">
       <h1 className="how-title">{t.more}</h1>
       <Loop t={t} />
-      <section className="home-care on-dark">
+      <section className="home-care">
         <div className="home-days">
           <h3>{ANKLE.name[lang]}</h3>
           <ol className="plan-days">

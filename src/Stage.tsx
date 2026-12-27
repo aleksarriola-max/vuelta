@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { SCRIPTS } from "../convex/content";
 import { echoes } from "../convex/voice/echo";
 import { OPEN_QUESTIONS } from "../convex/voice/lines";
@@ -27,8 +27,8 @@ const round = {
  * shower, or she goes to bed with the lamp on. The decision is the real one,
  * made by the same code the patient's phone uses.
  */
-type Words = { lang: Lang; title: string; lead: string; short: string };
-export function Stage({ lang, title, lead, short }: Words) {
+type Words = { lang: Lang; title: string; lead: string; short: string; children: ReactNode };
+export function Stage({ lang, title, lead, short, children }: Words) {
   const t = SITE[lang].home.try;
   const still = useStill();
   const [attempt, setAttempt] = useState<1 | 2>(1);
@@ -141,29 +141,34 @@ export function Stage({ lang, title, lead, short }: Words) {
   }, [good]);
   return (
     <section className="opening" aria-label={t.label}>
-      <Tonight now={night} alt={t.night[night]} onEnd={() => night === "dry" && setLater(true)} />
-      <How night={night} lang={lang} />
       <div className="opening-words">
         <h1>{title}</h1>
         <p className="lead">{lead}</p>
         <p className="lead short">{short}</p>
       </div>
-      <p className="opening-says" key={asked}>
-        {asked}
-      </p>
-      <Alma text={asked} mood={!said ? "warm" : !done ? "listen" : good ? "proud" : "care"} />
-      <p className={`nurse-sees is-${status}`} aria-live={auto ? undefined : "polite"}>
-        <span>{t.nurse}</span>
-        <b key={status}>
-          {!missed && !good && outcome && outcome !== "partial"
-            ? t.asksAgain
-            : status === "pending"
-              ? t.waiting
-              : UI[lang].status[status]}
-        </b>
-      </p>
-      <div className="desk on-dark">
-        <div>
+      {children}
+      <div className="scene">
+        <Tonight now={night} alt={t.night[night]} onEnd={() => night === "dry" && setLater(true)} />
+        <p className={`nurse-sees is-${status}`} aria-live={auto ? undefined : "polite"}>
+          <span>{t.nurse}</span>
+          <b key={status}>
+            {!missed && !good && outcome && outcome !== "partial"
+              ? t.asksAgain
+              : status === "pending"
+                ? t.waiting
+                : UI[lang].status[status]}
+          </b>
+        </p>
+        <How night={night} lang={lang} />
+      </div>
+      <div className="desk">
+        <div className="desk-alma">
+          <Alma text={asked} mood={!said ? "warm" : !done ? "listen" : good ? "proud" : "care"} />
+          <p className="opening-says" key={asked}>
+            {asked}
+          </p>
+        </div>
+        <div className="desk-heard">
           <p className="desk-said">
             {!said ? (
               <span className="waiting">{explaining ? t.explaining : t.waiting}</span>

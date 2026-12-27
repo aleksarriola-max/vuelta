@@ -19,6 +19,7 @@ def page(b, w=1280, h=800, scale=1.25, motion="reduce"):
 def go(p, where):
     p.goto(SITE + where)
     p.reload()
+    p.add_style_tag(content=".top{position:static!important}")  # or it lands in the middle of a tall picture
     p.wait_for_timeout(2500)
 
 
@@ -33,6 +34,9 @@ with sync_playwright() as pw:
     p.locator(".web").scroll_into_view_if_needed()
     p.wait_for_timeout(1200)
     p.locator(".web").screenshot(path=out("thread.png"))
+    p.locator(".homes-pick button").nth(1).click()
+    p.wait_for_timeout(1500)
+    p.locator(".homes").screenshot(path=out("homes.png"))
 
     # One patient: three right answers and the sheet
     p = page(b, 1280, 900)

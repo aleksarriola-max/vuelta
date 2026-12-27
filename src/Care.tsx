@@ -47,16 +47,26 @@ export function CarePage({ lang, plan }: { lang: Lang; plan?: string }) {
       open(g.id);
     }
   };
+  const shown = look ? null : (guide?.id ?? null);
+  const pick = (id: string) => {
+    setAsked("");
+    sewn(false);
+    open(id);
+    // On a phone the card sits above the doll.
+    if (innerWidth <= 860)
+      setTimeout(() => card.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
+  };
   return (
     <main className="care">
-      <section className="care-top on-dark">
+      <section className="care-top">
         <div className="care-words">
           <h1>{t.title}</h1>
           <p className="lead">{t.lead}</p>
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              find(text);
+              if (text.trim()) find(text);
+              else document.getElementById("what")?.focus();
             }}
           >
             <label htmlFor="what">{t.ask}</label>
@@ -114,19 +124,15 @@ export function CarePage({ lang, plan }: { lang: Lang; plan?: string }) {
             )
           )}
         </div>
-        <Doll
-          picked={look ? null : (guide?.id ?? null)}
-          label={t.doll}
-          lang={lang}
-          onPick={(id) => {
-            setAsked("");
-            sewn(false);
-            open(id);
-            // On a phone the card sits above the doll.
-            if (innerWidth <= 860)
-              setTimeout(() => card.current?.scrollIntoView({ block: "center", behavior: "smooth" }), 60);
-          }}
-        />
+        <Doll picked={shown} label={t.doll} lang={lang} onPick={pick} />
+        {/* The same twelve, in words: nobody has to guess what a dot means. */}
+        <div className="care-all" role="group" aria-label={t.ask}>
+          {GUIDES.map((g) => (
+            <button key={g.id} type="button" aria-pressed={g.id === shown} onClick={() => pick(g.id)}>
+              {g.name[lang]}
+            </button>
+          ))}
+        </div>
       </section>
       {guide && !look && <Plan key={guide.id} guide={guide} lang={lang} t={t} />}
       <CareHistory lang={lang} />

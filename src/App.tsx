@@ -171,7 +171,7 @@ function Join({ board, lang, setLang }: { board: string; lang: Lang; setLang: (l
   return (
     <main className="solo">
       <div className="patient">
-        <div className="langs" role="group" aria-label="Language / Idioma">
+        <div className="langs seg" role="group" aria-label="Language / Idioma">
           <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>
             English
           </button>

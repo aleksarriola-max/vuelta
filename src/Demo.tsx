@@ -12,7 +12,7 @@ import { boardChanged, forgetTrips } from "./crossing";
 import { JudgeCard } from "./Judge";
 import { Thread } from "./Thread";
 import { THREAD } from "./threadText";
-import { art, askFor } from "./felt";
+import { askFor } from "./felt";
 
 type Demo = { boardToken: string; patientToken: string; want: string };
 /** The demo goes on when they come back from the shift or the doctor's page. */
@@ -44,7 +44,7 @@ export function DemoPage({
   const [slow, setSlow] = useState(false);
   const wanted = useRef<string | null>(demo?.want ?? null);
   const room = useRef<HTMLElement>(null);
-  useEffect(() => askFor("room-home.webp", "dry", "nurse", "windows.webp"), []);
+  useEffect(() => askFor("dry", "nurse", "windows.webp"), []);
   const live = useQuery(api.boards.get, demo ? { boardToken: demo.boardToken } : "skip");
   const news = live?.patients.map((p) => p.statuses.join() + (p.home?.news.join() ?? "")).join("|") ?? "";
   useEffect(() => {
@@ -123,10 +123,6 @@ export function DemoPage({
     );
   return (
     <main className={`demo ${judge ? "judged" : ""}`} ref={room}>
-      <div className="walls" aria-hidden="true">
-        <i style={{ backgroundImage: `url(${art("room-ward.webp")})` }} />
-        <i style={{ backgroundImage: `url(${art("room-home.webp")})` }} />
-      </div>
       <Thread
         within={room}
         pulse={
@@ -151,7 +147,7 @@ export function DemoPage({
           ))}
         </ol>
       )}
-      <div className="tabs">
+      <div className="tabs seg">
         <button aria-pressed={tab === "phone"} onClick={() => setTab("phone")}>
           {t.phoneTab}
         </button>
@@ -186,7 +182,7 @@ export function DemoPage({
           <PhoneCode key={demo.patientToken} token={demo.patientToken} t={t} />
         </div>
         {family && (
-          <div className="phone-who" role="group" aria-label={t.phoneTab}>
+          <div className="phone-who seg" role="group" aria-label={t.phoneTab}>
             <button aria-pressed={!helping} onClick={() => setHelping(false)}>
               {THREAD[lang].who[0]}
             </button>

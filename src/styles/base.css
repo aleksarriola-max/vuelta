@@ -1,0 +1,603 @@
+/*
+ * One system for every page: a light ground, white cards, one typeface, one
+ * accent (the violet of Alma's thread) and the felt pictures as the only
+ * decoration. Night is kept for what happens at night.
+ */
+:root {
+  --ground: #f5f5f7;
+  --card: #fff;
+  --ink: #1d1d1f;
+  --soft: #66666c;
+  --rule: #e3e3e8;
+  --fill: #ececf0;
+  --thread: #4a3fdb;
+  --thread-deep: #392fb8;
+  --thread-tint: #efedff;
+  --good: #14694a;
+  --good-tint: #e4f5ec;
+  --alert: #b8300b;
+  --alert-tint: #fff0ea;
+  --lamp: #ffc861;
+  --lamp-tint: #fff5dd;
+  --r-s: 14px;
+  --r-m: 20px;
+  --r-l: 30px;
+  --lift: 0 1px 2px #0000000a, 0 12px 32px -12px #0000001f;
+  --float: 0 2px 6px #00000014, 0 24px 60px -16px #00000040;
+  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --pad: clamp(1.1rem, 4vw, 2.5rem);
+  --wide: 77rem;
+  --edge: max(var(--pad), (100vw - var(--wide)) / 2);
+  --bar: 3.25rem;
+  color-scheme: light;
+  color: var(--ink);
+  background: var(--ground);
+  font:
+    400 1.0625rem/1.5 "Inter Variable",
+    -apple-system,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.011em;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  -webkit-tap-highlight-color: transparent;
+  scroll-padding-top: 5rem;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+/* Full-width bands are measured with 100vw, which counts the scrollbar too. */
+#root,
+#first {
+  overflow-x: clip;
+}
+/* While the written page shows, the app gets ready underneath without moving anything. */
+#first ~ #root {
+  display: none;
+}
+h1,
+h2,
+h3,
+h4,
+p,
+ul,
+ol,
+dl,
+dd,
+figure,
+blockquote {
+  margin: 0;
+}
+h1,
+h2,
+h3,
+h4 {
+  line-height: 1.12;
+  letter-spacing: -0.022em;
+  font-weight: 650;
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+a {
+  color: inherit;
+  text-underline-offset: 0.2em;
+  text-decoration-thickness: 1px;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+:focus-visible {
+  outline: 3px solid var(--thread);
+  outline-offset: 3px;
+}
+[tabindex="-1"]:focus {
+  outline: none;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.fine {
+  font-size: 0.875rem;
+  line-height: 1.45;
+  letter-spacing: -0.005em;
+  color: var(--soft);
+}
+.lead {
+  font-size: clamp(1.15rem, 1.6vw, 1.375rem);
+  line-height: 1.42;
+  letter-spacing: -0.017em;
+  color: var(--soft);
+}
+.measure {
+  max-width: 44rem;
+}
+.notice {
+  padding: 3rem var(--pad);
+}
+.error {
+  color: var(--alert);
+  font-weight: 600;
+}
+.error:empty {
+  display: none;
+}
+.coming {
+  min-height: 100svh;
+}
+
+/* Buttons: a pill that gives a little when it is pressed. */
+.primary,
+.ghost,
+.danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.65rem 1.35rem;
+  border: 0;
+  border-radius: 99px;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    background 0.25s,
+    color 0.25s,
+    box-shadow 0.25s,
+    transform 0.35s var(--spring);
+}
+.primary {
+  background: var(--thread);
+  color: #fff;
+}
+.primary:hover:not(:disabled) {
+  background: var(--thread-deep);
+}
+.ghost {
+  background: var(--fill);
+}
+.ghost:hover:not(:disabled) {
+  background: #dfdfe5;
+}
+.danger {
+  background: var(--alert);
+  color: #fff;
+}
+.big {
+  font-size: 1.1875rem;
+  min-height: 56px;
+  padding: 0.9rem 1.9rem;
+}
+.small {
+  font-size: 0.9375rem;
+  min-height: 44px;
+  padding: 0.5rem 1.05rem;
+}
+:is(.primary, .ghost, .danger, .mic, .options button, .heard-option):active:not(:disabled) {
+  transform: scale(0.965);
+}
+.link,
+.ask-open,
+.care-other {
+  background: none;
+  border: 0;
+  padding: 0.6rem 0;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--thread);
+}
+.link:hover,
+.ask-open:hover,
+.care-other:hover {
+  text-decoration: underline;
+}
+/* Inside a sentence it is only a word. */
+.fine .link {
+  min-height: 0;
+  padding: 0.2rem 0;
+}
+.row-actions,
+.top-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem;
+}
+.row-actions:empty {
+  display: none;
+}
+
+/* Two choices, one sliding thumb. */
+.seg {
+  position: relative;
+  isolation: isolate;
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--fill);
+}
+.seg::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 3px calc(50%) 3px 3px;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow:
+    0 1px 2px #0002,
+    0 3px 10px #0000001f;
+  transition: transform 0.45s var(--spring);
+}
+.seg:has(> :nth-child(2)[aria-pressed="true"])::before {
+  transform: translateX(100%);
+}
+.seg button {
+  border: 0;
+  background: none;
+  border-radius: 99px;
+  min-height: 44px;
+  padding: 0.35rem 1rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--soft);
+  transition: color 0.3s;
+}
+.seg [aria-pressed="true"] {
+  color: var(--ink);
+}
+
+/* Fields */
+input,
+select,
+textarea {
+  max-width: 100%;
+  min-height: 48px;
+  padding: 0.65rem 1rem;
+  border: 1px solid #8c8c94;
+  border-radius: var(--r-s);
+  background: var(--card);
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+}
+textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+}
+select {
+  appearance: none;
+  padding-right: 2.6rem;
+  text-overflow: ellipsis;
+  background: var(--card)
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231d1d1f' stroke-width='2.200' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 9.500l4-4 4 4M8 14.500l4 4 4-4'/%3E%3C/svg%3E")
+    right 0.8rem center / 1.2rem no-repeat;
+}
+:is(input, select, textarea):focus-visible {
+  outline: 0;
+  border-color: var(--thread);
+  box-shadow: 0 0 0 4px #4a3fdb33;
+}
+::placeholder {
+  color: #707077;
+  opacity: 1;
+}
+label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.4rem;
+  min-width: 0;
+  font-weight: 600;
+}
+label :is(input, select, textarea) {
+  font-weight: 400;
+}
+
+/* The bar at the top: glass over whatever passes under it. */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: var(--bar);
+  padding: 0 var(--edge);
+  background: #f5f5f7d9;
+  backdrop-filter: saturate(180%) blur(20px);
+  -webkit-backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 1px 0 #00000012;
+}
+.brand {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  font-size: 1.1875rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  text-decoration: none;
+}
+.brand svg,
+.top nav svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.brand svg {
+  stroke: var(--thread);
+  stroke-width: 2.6;
+  width: 1.3rem;
+  transition: rotate 0.8s var(--spring);
+}
+.brand:hover svg {
+  rotate: 360deg;
+}
+.top nav {
+  display: flex;
+  gap: 0.25rem;
+}
+.top nav svg {
+  display: none;
+}
+.top nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 1rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  text-decoration: none;
+  color: #48484d;
+  transition: color 0.2s;
+}
+.top nav a:hover {
+  color: var(--ink);
+}
+.top nav [aria-current] {
+  color: var(--thread);
+  font-weight: 600;
+}
+.top-tools {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.sound {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  transition: background 0.2s;
+}
+.sound:hover {
+  background: var(--fill);
+}
+.top .langs button {
+  min-height: 38px;
+  min-width: 44px;
+  padding: 0 0.7rem;
+  font-size: 0.8125rem;
+}
+.site-foot {
+  padding: 2rem var(--edge) 2.5rem;
+  font-size: 0.875rem;
+  color: var(--soft);
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 760px) {
+  body:has(.top) {
+    padding-bottom: calc(4.6rem + env(safe-area-inset-bottom, 0px));
+  }
+  .top {
+    grid-template-columns: 1fr auto;
+    /* A blurred parent would hold the bar below inside itself. */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: var(--ground);
+  }
+  .top nav {
+    position: fixed;
+    z-index: 21;
+    inset: auto 0 0;
+    justify-content: space-around;
+    gap: 0;
+    padding: 0.3rem 0.5rem calc(0.3rem + env(safe-area-inset-bottom, 0px));
+    background: #fbfbfde0;
+    backdrop-filter: saturate(180%) blur(20px);
+    -webkit-backdrop-filter: saturate(180%) blur(20px);
+    box-shadow: 0 -1px 0 #00000014;
+  }
+  .top nav svg {
+    display: block;
+  }
+  .top nav a {
+    flex: 1;
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.1rem;
+    min-height: 52px;
+    padding: 0;
+    font-size: 0.75rem;
+    letter-spacing: 0;
+    color: var(--soft);
+  }
+  .top nav [aria-current] {
+    color: var(--thread);
+  }
+  /* The keyboard needs the room. */
+  body:has(:is(input, textarea):focus) .top nav {
+    display: none;
+  }
+}
+
+.offline p {
+  position: fixed;
+  inset: auto 1rem 5.5rem;
+  z-index: 50;
+  margin: 0 auto;
+  width: fit-content;
+  max-width: calc(100% - 2rem);
+  padding: 0.8rem 1.3rem;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  box-shadow: var(--float);
+}
+
+/* The patient's house, a window for each part, rendered in Blender */
+.windows {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 3;
+  filter: drop-shadow(0 6px 8px #0000001f);
+}
+.windows i {
+  flex: 1;
+}
+/* Three pictures side by side leave a hairline on screens with in-between pixels. */
+.windows i + i {
+  margin-left: -1px;
+}
+.face {
+  position: relative;
+  flex: none;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #d5ebe2;
+}
+.face i {
+  position: absolute;
+  inset: 0;
+}
+.face.big {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 0;
+  background: none;
+}
+
+/* A line under the words that counted: one the first time, two after a second explanation, wavy for a danger. */
+.sewn mark {
+  background: none;
+  color: inherit;
+  font-weight: 650;
+  padding: 0 0 0.3em;
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  background-size: 0.62em 0.4em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  animation: stitch 0.5s ease-out both;
+}
+.sewn mark.good {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 5h15' stroke='%231f8a5f' stroke-width='3'/%3E%3C/svg%3E");
+}
+.sewn mark.bad {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 6q3.750-5 7.500 0t7.500 0' fill='none' stroke='%23e2541f' stroke-width='2.4'/%3E%3C/svg%3E");
+}
+.sewn.second mark.good {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 10'%3E%3Cpath d='M0 3h15M0 7.500h15' stroke='%23c98a00' stroke-width='2'/%3E%3C/svg%3E");
+}
+@keyframes stitch {
+  /* Only the line moves. A clip here hides whole words when the phrase wraps onto a second line. */
+  from {
+    background-position: 0 calc(100% + 0.5em);
+  }
+}
+mark {
+  background: #ffd9ca;
+  color: #6d1d05;
+  padding: 0.05em 0.25em;
+  border-radius: 5px;
+}
+
+/* Motion. Things arrive once, from below, and settle. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+/* The same without fading, for what must never be caught half there. */
+@keyframes settle {
+  from {
+    transform: translateY(18px);
+  }
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+main:not(.home) {
+  animation: rise 0.6s var(--spring) backwards;
+}
+/* As the page moves, not on a timer. A browser that can't do it shows everything in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .homes > *,
+    .web > :not(.web-back),
+    .web-people li,
+    .how-page section > *,
+    .page > section,
+    .page > .evidence > section,
+    .care-history {
+      animation: arrive linear backwards;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
+}
+@keyframes arrive {
+  /* Never by fading: a capture of the whole page has to show all of it. */
+  from {
+    transform: translateY(56px) scale(0.97);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

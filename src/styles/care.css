@@ -1,0 +1,523 @@
+/* Care: the doll, twelve plans, the public library and a person's own history. */
+.care {
+  padding: 0 var(--edge) 4rem;
+}
+.care-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+  align-items: center;
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  padding: clamp(1.5rem, 4svh, 3rem) 0 3rem;
+}
+.care-words h1 {
+  font-size: clamp(2.7rem, 6vw, 5.2rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+.care-words .lead {
+  margin: 1.2rem 0 1.8rem;
+  max-width: 32rem;
+}
+.care-ask,
+.plan-ask form {
+  display: flex;
+  gap: 0.55rem;
+  margin-top: 0.5rem;
+}
+.care-ask input,
+.plan-ask input {
+  flex: 1;
+  min-width: 0;
+  padding-inline: 1.3rem;
+  border-radius: 99px;
+}
+.care-ask :is(input, button) {
+  min-height: 56px;
+  font-size: 1.125rem;
+}
+.care-tries {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.9rem;
+}
+.care-tries button,
+.care-all button {
+  min-height: 44px;
+  padding: 0.4rem 1.05rem;
+  border: 0;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: 0 0 0 1px var(--rule);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    box-shadow 0.2s,
+    transform 0.35s var(--spring);
+}
+:is(.care-tries, .care-all) button:hover {
+  background: var(--thread-tint);
+  box-shadow: 0 0 0 1.5px var(--thread);
+}
+:is(.care-tries, .care-all) button:active {
+  transform: scale(0.96);
+}
+.care-all {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.55rem;
+}
+.care-all [aria-pressed="true"],
+.care-all [aria-pressed="true"]:hover {
+  background: var(--thread);
+  box-shadow: none;
+  color: #fff;
+}
+.care-found {
+  margin-top: 1.4rem;
+  padding: 1.4rem 1.5rem 1.5rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+  box-shadow: var(--float);
+  scroll-margin: 6rem;
+  animation: pop 0.5s var(--spring);
+}
+.care-found h2 {
+  margin-bottom: 0.4rem;
+  font-size: 1.625rem;
+}
+.care-go {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 1.1rem;
+}
+.care .alarm {
+  margin-top: 1rem;
+}
+
+.doll {
+  position: relative;
+  width: min(100%, 30rem, calc((100svh - 11rem) * 0.75));
+  margin-inline: auto;
+}
+.doll::before {
+  content: "";
+  position: absolute;
+  inset: 4% -6% 2%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #dcd8ff, #dcd8ff00);
+}
+.doll img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 24px 24px #0000002e);
+}
+.doll button {
+  position: absolute;
+  width: 44px;
+  height: 44px;
+  padding: 7px;
+  translate: -50% -50%;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+.doll button svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: #fffffff2;
+  box-shadow:
+    0 0 0 5px #ffffff59,
+    0 4px 12px #0000004d;
+  fill: none;
+  stroke: var(--thread);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transition:
+    transform 0.45s var(--spring),
+    background 0.25s,
+    stroke 0.25s;
+}
+.doll button:is(:hover, :focus-visible) svg {
+  transform: scale(1.18);
+}
+.doll button[aria-pressed="true"] svg {
+  background: var(--thread);
+  stroke: #fff;
+  transform: scale(1.25) rotate(135deg);
+}
+.doll-tag {
+  position: absolute;
+  z-index: 2;
+  transform: translate(1.9rem, -50%);
+  padding: 0.4rem 0.95rem;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 8px 20px #0003;
+}
+.doll-tag.left {
+  transform: translate(calc(-100% - 1.9rem), -50%);
+}
+
+/* One plan */
+.plan {
+  scroll-margin-top: 4.5rem;
+  padding-top: 2rem;
+}
+.plan > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 1.5rem;
+}
+.plan h2,
+.care-history h2 {
+  font-size: clamp(2rem, 4.4vw, 3.25rem);
+  letter-spacing: -0.042em;
+}
+.plan h3 {
+  font-size: 1.3125rem;
+  margin-bottom: 0.8rem;
+}
+.plan-flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin: 1.2rem 0 0;
+  padding: 0;
+  border: 0;
+}
+.plan-flags legend {
+  margin-bottom: 0.6rem;
+  font-weight: 600;
+}
+.plan-flags [aria-pressed="true"],
+.one-feel [aria-pressed="true"],
+.attacks [aria-pressed="true"],
+.crowd-sizes [aria-pressed="true"] {
+  background: var(--thread) !important;
+  color: #fff;
+}
+.plan-own {
+  flex-basis: 100%;
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--r-s);
+  background: var(--thread-tint);
+}
+.plan-lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+  margin: 1.6rem 0;
+}
+.plan-lines > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+.plan-lines > div > div {
+  padding: clamp(1.2rem, 2.4vw, 1.8rem);
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+.plan-lines ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.75rem;
+}
+.plan-lines li {
+  position: relative;
+}
+.plan-lines ul li {
+  padding-left: 2rem;
+}
+.plan-lines ul li::before {
+  position: absolute;
+  left: 0;
+  top: 0.15em;
+  display: grid;
+  place-items: center;
+  width: 1.3rem;
+  height: 1.3rem;
+  border-radius: 50%;
+  font-size: 0.8rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #fff;
+}
+.plan-do ul li::before {
+  content: "✓";
+  background: var(--good);
+}
+.plan-dont ul li::before {
+  content: "✕";
+  background: var(--ink);
+}
+:is(.plan-call, .plan-now) ul li::before {
+  content: "!";
+  background: var(--alert);
+}
+.plan-lines > div > :is(.plan-call, .plan-now) {
+  background: var(--alert-tint);
+}
+:is(.plan-call, .plan-now) h3 {
+  color: var(--alert);
+}
+.plan-days {
+  list-style: none;
+  padding: 0;
+}
+.plan-days li {
+  position: relative;
+  padding: 0 0 1.3rem 2rem;
+}
+.plan-days li:last-child {
+  padding-bottom: 0;
+}
+.plan-days li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.35rem;
+  width: 0.9rem;
+  height: 0.9rem;
+  border-radius: 50%;
+  background: var(--thread);
+}
+.plan-days li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  left: calc(0.45rem - 1px);
+  top: 1.6rem;
+  bottom: 0;
+  width: 2px;
+  background: #cbc7f7;
+}
+.plan-days b {
+  display: block;
+}
+.plan-days span {
+  color: var(--soft);
+}
+.plan-ask form + div {
+  margin-top: 0.8rem;
+}
+.plan-ask blockquote {
+  margin-top: 0.5rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: var(--r-s);
+  background: var(--thread-tint);
+  font-weight: 500;
+}
+.library {
+  display: grid;
+  gap: 1.1rem;
+}
+.library h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.125rem;
+}
+.library a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  color: var(--thread);
+}
+.plan .care-go {
+  margin-bottom: 1rem;
+}
+
+/* Everything that has happened to this person */
+.care-history {
+  margin-top: 3rem;
+  padding: clamp(1.4rem, 3vw, 2.4rem);
+  border-radius: var(--r-l);
+  background: var(--fill);
+}
+.care-history h2 {
+  margin-bottom: 0.5rem;
+  font-size: clamp(1.6rem, 3vw, 2.2rem);
+}
+.care-history > ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 23rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+.care-history > ul:not(:empty) {
+  margin-top: 1.3rem;
+}
+.care-history > ul > li {
+  display: grid;
+  gap: 0.9rem;
+  padding: 1.4rem;
+  border-radius: var(--r-m);
+  background: var(--card);
+}
+.care-empty {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  margin-top: 1.2rem;
+}
+.care-empty img {
+  width: 4.4rem;
+  height: auto;
+}
+.one-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+}
+.one-head h3 {
+  font-size: 1.25rem;
+}
+.one-head h3 a {
+  text-decoration: none;
+}
+.one-day {
+  padding: 0.25rem 0.8rem;
+  border-radius: 99px;
+  background: var(--thread-tint);
+  font-size: 0.875rem;
+  font-weight: 650;
+  color: var(--thread-deep);
+}
+.one-now {
+  font-size: 1.1875rem;
+  font-weight: 600;
+  line-height: 1.38;
+}
+.one-feel {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.45rem;
+}
+.one-feel span {
+  grid-column: 1 / -1;
+  font-weight: 600;
+}
+.one-feel button {
+  padding-inline: 0.4rem;
+}
+.one-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.one-marks i {
+  width: 1.4rem;
+  height: 0.5rem;
+  border-radius: 99px;
+  background: #a5a5ad;
+}
+.one-marks .better {
+  background: #1f9d68;
+}
+.one-marks .worse {
+  background: #dd4a1c;
+}
+.one-worse {
+  padding: 1rem 1.2rem;
+  border-radius: var(--r-s);
+  background: var(--alert-tint);
+}
+.one-worse p {
+  margin-bottom: 0.4rem;
+  font-weight: 600;
+}
+.one-worse .fine {
+  margin: 0.5rem 0 0;
+  font-weight: 400;
+}
+:is(.one-worse, .one-again) ul {
+  padding-left: 1.2rem;
+  display: grid;
+  gap: 0.4rem;
+}
+.one-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.9375rem;
+}
+.one-again {
+  display: grid;
+  gap: 0.8rem;
+  justify-items: start;
+  padding: 1.1rem 1.2rem;
+  border-radius: var(--r-s);
+  background: var(--thread-tint);
+}
+.one-again > p {
+  font-weight: 600;
+}
+.one-again form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  width: 100%;
+}
+.one-again input {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.one-again .ghost {
+  background: var(--card);
+}
+.one-again [role="status"] {
+  display: grid;
+  gap: 0.5rem;
+}
+.one-again [role="status"]:empty {
+  display: none;
+}
+.one-stop {
+  color: var(--alert);
+  font-weight: 700;
+}
+@media (max-width: 860px) {
+  .care-top {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 1.2rem;
+  }
+  .care-words .lead {
+    margin: 0.8rem 0 1.2rem;
+  }
+  .doll {
+    width: min(86%, 22rem);
+  }
+  .doll-tag {
+    display: none;
+  }
+}
+@media (max-width: 480px) {
+  .care-go > * {
+    flex: 1 1 100%;
+  }
+}

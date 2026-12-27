@@ -1,8 +1,10 @@
-import "@fontsource-variable/bricolage-grotesque";
-import "@fontsource/atkinson-hyperlegible-next/400.css";
-import "@fontsource/atkinson-hyperlegible-next/600.css";
-import "@fontsource/atkinson-hyperlegible-next/800.css";
-import "./styles.css";
+import "@fontsource-variable/inter/opsz.css";
+import "./styles/base.css";
+import "./styles/home.css";
+import "./styles/demo.css";
+import "./styles/patient.css";
+import "./styles/care.css";
+import "./styles/pages.css";
 import { ConvexProvider, ConvexReactClient } from "convex/react";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

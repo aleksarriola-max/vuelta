@@ -13,7 +13,7 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime-agent (ear), assemblyai-tts-1-1 (voice). No model judges a patient.
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-23T14:10:00Z
+- **Last updated:** 2026-12-27T04:30:00Z
 
 ## Partner evidence
 
@@ -308,3 +308,13 @@ button, to the judges' path. What Alma does, the days after and the guardrails m
 All of them still showed the doll and the cuts. The film is 86 seconds, filmed in the real app with a simulated microphone: home, the
 mistake, how to do it, out loud with a nurse watching, a whole evening, and the numbers. The cover, the picture for links, the README's
 pictures and the judge's guide follow it. Filming it at other sizes found the nurse's sign covering the advice. Fixed.
+
+### 2026-12-27 - working tree
+Redrew the whole interface as one system (`src/styles/`, in place of a 4,500-line file patched over itself): light ground, white
+cards, one typeface, one violet, and the felt pictures as the only decoration. Phones get a tab bar at the bottom. Sections move in as
+you scroll, never fade, and stay still for anyone who asks for less motion. The judges' path shows one step in a black pill and one
+button to press. The care page lists its twelve reasons in words as well as on the doll. No sentence for patients, medical line or
+listening rule changed.
+Pressed every control on the main pages and walked the whole thread in both languages, from the first question to the family and
+the doctor. That found an empty search that did nothing, a plan cut off on phones, and the night picture turning black on a busy
+machine before its first frame. Fixed. The film is still the one from December 24, with the look before this one.

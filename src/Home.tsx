@@ -11,18 +11,21 @@ import { Web } from "./Web";
 export function Home({ lang }: { lang: Lang }) {
   const t = SITE[lang].home;
   return (
-    <main>
-      <Stage lang={lang} title={t.title} lead={t.lead} short={t.short} />
-      <section className="go">
-        <a className="primary big" href="#/judge">
-          {t.demo}
-        </a>
-        <p>{t.hint}</p>
-      </section>
+    <main className="home">
+      <Stage lang={lang} title={t.title} lead={t.lead} short={t.short}>
+        <div className="go">
+          <a className="primary big" href="#/judge">
+            {t.demo}
+          </a>
+          <p>{t.hint}</p>
+        </div>
+      </Stage>
       <Homes lang={lang} />
       <Web lang={lang} />
       <p className="home-more">
-        <a href="#/how">{t.more}</a>
+        <a className="ghost big" href="#/how">
+          {t.more}
+        </a>
       </p>
     </main>
   );

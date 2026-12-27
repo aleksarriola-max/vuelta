@@ -1,0 +1,568 @@
+/* The first screen: the promise, tonight at home, and your answer. All of it in one look. */
+.opening {
+  min-height: min(calc(100svh - var(--bar)), 60rem);
+  padding: clamp(1.2rem, 3.4svh, 2.6rem) var(--edge) clamp(1.2rem, 3svh, 2.4rem);
+  display: grid;
+  grid-template-columns: minmax(0, 0.78fr) minmax(0, 1.22fr);
+  grid-template-rows: 1fr auto auto;
+  gap: 0 clamp(1.5rem, 3.4vw, 3.4rem);
+  align-content: center;
+}
+.opening-words {
+  align-self: end;
+}
+.opening h1 {
+  font-size: clamp(2.7rem, min(5.3vw, 8.6svh), 4.7rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+  line-height: 0.98;
+}
+.opening .lead {
+  margin-top: 1.3rem;
+  max-width: 27rem;
+}
+.opening .lead.short {
+  display: none;
+}
+.go {
+  align-self: start;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.7rem 1.1rem;
+  margin-top: 1.6rem;
+  padding-bottom: 1rem;
+}
+.go p {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+.scene {
+  grid-area: 1 / 2 / 3;
+  align-self: center;
+  justify-self: end;
+  position: relative;
+  width: min(100%, 92svh);
+  border-radius: var(--r-l);
+  overflow: hidden;
+  background: #14283a;
+  box-shadow: var(--float);
+}
+.tonight {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background: #14283a;
+}
+.tonight img,
+.tonight video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tonight video {
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.tonight video.on {
+  opacity: 1;
+}
+.nurse-sees,
+.opening-how {
+  position: absolute;
+  bottom: 1rem;
+  border-radius: 18px;
+  background: #fffffff0;
+  box-shadow: 0 10px 30px -8px #0008;
+}
+/* What lands on the nurse's screen, like a notification. */
+.nurse-sees {
+  left: 1rem;
+  display: grid;
+  max-width: calc(100% - 20rem);
+  padding: 0.65rem 1.1rem 0.7rem 2.3rem;
+  line-height: 1.3;
+}
+.nurse-sees::before {
+  content: "";
+  position: absolute;
+  left: 1rem;
+  top: 1.1rem;
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: #9a9aa2;
+  transition: background 0.3s;
+}
+.nurse-sees span {
+  font-size: 0.8125rem;
+  color: var(--soft);
+}
+.nurse-sees b {
+  font-weight: 650;
+  animation: pop 0.45s var(--spring) backwards;
+}
+.nurse-sees.is-reteaching::before {
+  background: #e08a00;
+}
+.nurse-sees.is-understood::before,
+.nurse-sees.is-recovered::before {
+  background: #1f9d68;
+}
+.nurse-sees.is-call {
+  background: var(--alert);
+  color: #fff;
+}
+.nurse-sees.is-call span {
+  color: #fff;
+}
+.nurse-sees.is-call::before {
+  background: #fff;
+}
+.opening-how {
+  right: 1rem;
+  max-width: 17rem;
+  padding: 0.75rem 1.1rem 0.85rem;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  animation: pop 0.5s 0.4s var(--spring) backwards;
+}
+.opening-how b {
+  display: block;
+  color: var(--good);
+}
+
+/* The conversation: she asks, you answer, and the words that counted are underlined. */
+.desk {
+  grid-column: 1 / -1;
+  margin-top: clamp(1rem, 2.6svh, 1.8rem);
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: 1rem clamp(1.2rem, 2.4vw, 2.2rem);
+  padding: 1.1rem 1.6rem 1.1rem 1.1rem;
+  min-height: 11.5rem;
+  border-radius: var(--r-l);
+  background: var(--card);
+  box-shadow: var(--lift);
+}
+.desk-alma {
+  display: grid;
+  grid-template-columns: 6.6rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.9rem;
+}
+.opening-alma {
+  align-self: end;
+  aspect-ratio: 1;
+  border-radius: 24px;
+  overflow: hidden;
+  background: linear-gradient(#dff1e9, #c6e4d8);
+}
+.opening-says {
+  font-weight: 600;
+  line-height: 1.35;
+  animation: rise 0.5s var(--spring) backwards;
+}
+.desk-heard {
+  align-self: stretch;
+  display: grid;
+  align-content: center;
+  padding-inline: clamp(1rem, 2vw, 2rem);
+  border-inline: 1px solid var(--rule);
+}
+.desk-said {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  overflow-wrap: anywhere;
+}
+.desk-said .waiting {
+  color: var(--soft);
+}
+.desk-verdict {
+  padding-top: 0.4rem;
+  min-height: 3.4em;
+  font-size: 0.9375rem;
+  line-height: 1.4;
+  color: var(--soft);
+}
+.desk-verdict b {
+  color: var(--ink);
+}
+.desk form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.desk form div {
+  display: flex;
+  gap: 0.5rem;
+}
+.desk input {
+  flex: 1;
+  min-width: 0;
+  border-radius: 99px;
+  padding-inline: 1.2rem;
+}
+.desk form p {
+  font-size: 0.9375rem;
+  color: var(--soft);
+}
+.desk form .primary {
+  background: var(--ink);
+}
+.desk form .primary:hover {
+  background: #3a3a3e;
+}
+.desk .link {
+  padding: 0.2rem 0;
+  margin-right: 0.7rem;
+  text-decoration: none;
+}
+.desk .link:hover {
+  text-decoration: underline;
+}
+.desk-next {
+  justify-self: center;
+}
+/* It settles in once, on the page that was written ahead. */
+#first .scene {
+  animation: rise 0.9s var(--spring) backwards;
+}
+@media (max-width: 1080px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .desk-heard {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    padding: 0.9rem 0 0;
+    border: 0;
+    border-top: 1px solid var(--rule);
+  }
+}
+@media (max-width: 900px) {
+  .opening {
+    min-height: 0;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    padding-top: 0.9rem;
+  }
+  .opening h1 {
+    font-size: clamp(2.1rem, 10.4vw, 4.4rem);
+  }
+  .opening .lead {
+    display: none;
+  }
+  .opening .lead.short {
+    display: block;
+    margin-top: 0.6rem;
+    font-size: 1.0625rem;
+  }
+  .scene {
+    grid-area: auto;
+    width: 100%;
+    margin-top: 1rem;
+    border-radius: 24px;
+  }
+  /* Under the picture, so it never covers her face or her arm. */
+  .nurse-sees,
+  .opening-how {
+    position: relative;
+    inset: auto;
+    max-width: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: var(--card);
+  }
+  .nurse-sees {
+    display: flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding-block: 0.6rem;
+  }
+  .nurse-sees::before {
+    top: 1.05rem;
+  }
+  .opening-how {
+    border-top: 1px solid var(--rule);
+    animation: none;
+  }
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1rem;
+    border-radius: 24px;
+    margin-top: 1.1rem;
+    order: 2;
+  }
+  .desk-alma {
+    grid-template-columns: 4.6rem minmax(0, 1fr);
+    min-height: 5.4rem;
+  }
+  .opening-alma {
+    align-self: center;
+    border-radius: 18px;
+  }
+  .desk-heard {
+    grid-row: auto;
+  }
+  .desk-said {
+    min-height: 2.8em; /* words come and go here, and the page stays still */
+    font-size: 1.125rem;
+  }
+  .go {
+    order: 1;
+    flex-direction: column;
+    margin-top: 0.9rem;
+    padding-bottom: 0;
+    justify-content: center;
+    text-align: center;
+  }
+  .go .big {
+    width: min(100%, 26rem);
+  }
+}
+
+/* A hundred homes. Dark means part of it wasn't clear. */
+.homes {
+  margin-top: clamp(1rem, 3vw, 2.5rem);
+  padding: clamp(4.5rem, 10vw, 9rem) var(--edge);
+  background: #000;
+  color: #f5f5f7;
+  text-align: center;
+}
+.homes h2,
+.web h2 {
+  font-size: clamp(2.3rem, 5.6vw, 4.5rem);
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+}
+.homes-words {
+  display: grid;
+  justify-items: center;
+  gap: 1.4rem;
+}
+.homes h2 {
+  max-width: 16ch;
+}
+.homes-count {
+  font-size: clamp(1.15rem, 1.8vw, 1.5rem);
+  line-height: 1.35;
+  color: #c7c7cd;
+  max-width: 30ch;
+}
+.homes-count b {
+  display: block;
+  font-size: clamp(8rem, 21vw, 17rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.065em;
+  color: var(--lamp);
+  font-variant-numeric: tabular-nums;
+  animation: pop 0.7s var(--spring);
+}
+.homes-pick {
+  background: #2c2c2e;
+}
+.homes-pick::before {
+  background: #636366;
+}
+.homes-pick button {
+  min-height: 48px;
+  padding-inline: 1.4rem;
+  color: #d5d5da;
+}
+.homes-pick [aria-pressed="true"] {
+  color: #fff;
+}
+.homes :focus-visible {
+  outline-color: #fff;
+}
+.homes-street {
+  display: grid;
+  grid-template-columns: repeat(20, 1fr);
+  gap: 0.7rem clamp(0.2rem, 0.8vw, 0.8rem);
+  margin: clamp(2.5rem, 5vw, 4rem) 0;
+}
+.homes-street i {
+  position: relative;
+  aspect-ratio: 1;
+  background: var(--homes) 0 0 / 400% 100%;
+}
+.homes-street i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--homes) 33.33% 0 / 400% 100%;
+  opacity: 0;
+  transition: opacity 0.5s;
+  transition-delay: inherit;
+}
+.homes-street i:nth-child(3n)::after {
+  background-position-x: 66.67%;
+}
+.homes-street i:nth-child(4n)::after {
+  background-position-x: 100%;
+}
+.homes-street .on::after {
+  opacity: 1;
+}
+.homes-later {
+  margin-inline: auto;
+  max-width: 34ch;
+  font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.025em;
+}
+.homes .fine {
+  margin: 1.6rem auto 0;
+  max-width: 44rem;
+  color: #a1a1a8;
+}
+@media (max-width: 700px) {
+  .homes-pick {
+    width: 100%;
+  }
+  .homes-pick button {
+    padding-inline: 0.5rem;
+    font-size: 0.9375rem;
+  }
+  .homes-street {
+    grid-template-columns: repeat(10, 1fr);
+  }
+}
+
+/* One thread, four people */
+.web {
+  padding: clamp(4.5rem, 10vw, 9rem) var(--edge) clamp(2rem, 4vw, 3.5rem);
+  background: var(--card);
+}
+.web-words {
+  text-align: center;
+}
+.web-words .lead {
+  margin-top: 1rem;
+}
+.web-stage {
+  position: relative;
+  max-width: 68rem;
+  margin: clamp(1.5rem, 4vw, 3rem) auto 0;
+}
+.web-stage svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.web-stage svg:last-child {
+  position: absolute;
+  inset: 0;
+}
+.web-stage path {
+  fill: none;
+  stroke-linecap: round;
+}
+.web-stage .shade {
+  stroke: #00000014;
+  stroke-width: 10;
+}
+.yarn {
+  stroke: #5247e8;
+  stroke-width: 8;
+}
+.twist {
+  stroke: #a9a2ff;
+  stroke-width: 3;
+  stroke-dasharray: 1 9;
+}
+.web-stage .needle path {
+  fill: #fff;
+  stroke: #7b7b84;
+  stroke-width: 1.4;
+}
+.web-stage img {
+  position: absolute;
+  top: 8%;
+  width: 22%;
+  height: auto;
+  translate: -50% 0;
+  transition: transform 0.6s var(--spring);
+}
+.web-stage img.now {
+  transform: translateY(-4%) scale(1.03);
+}
+.web-people {
+  list-style: none;
+  padding: 0;
+  margin-top: clamp(1.5rem, 3vw, 2.5rem);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+}
+.web-people li {
+  padding: 1.5rem 1.4rem 1.7rem;
+  border-radius: var(--r-m);
+  background: var(--ground);
+  transition:
+    background 0.5s,
+    box-shadow 0.5s;
+}
+.web-people li.now {
+  background: var(--card);
+  box-shadow:
+    0 0 0 2px var(--thread),
+    var(--float);
+}
+.web-people p:first-child {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--thread);
+}
+.web-people h3 {
+  margin: 0.25rem 0 0.6rem;
+  font-size: 1.375rem;
+}
+.web-people p:last-child {
+  color: var(--soft);
+  line-height: 1.45;
+}
+.web-back {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.4rem 1.2rem;
+  margin-top: 2.6rem;
+  font-size: 1.1875rem;
+}
+.web-back a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--thread);
+  font-weight: 600;
+  text-decoration: none;
+}
+.web-back a:hover {
+  text-decoration: underline;
+}
+.home-more {
+  display: flex;
+  justify-content: center;
+  padding: 0 var(--edge) clamp(3.5rem, 7vw, 6rem);
+  background: var(--card);
+}
+@media (max-width: 1000px) {
+  .web-people {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 560px) {
+  .web-people {
+    grid-template-columns: 1fr;
+  }
+}

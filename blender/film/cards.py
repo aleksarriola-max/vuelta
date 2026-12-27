@@ -3,7 +3,7 @@ F="./node_modules/@fontsource-variable/"
 import glob,base64,json
 def font(pat):
     f=[x for x in glob.glob("./node_modules/@fontsource*/**/*.woff2",recursive=True) if pat in x]; return base64.b64encode(open(sorted(f,key=len)[0],"rb").read()).decode()
-B=font("bricolage-grotesque-latin-wght-normal"); A=font("atkinson-hyperlegible-next-latin-600-normal"); A4=font("atkinson-hyperlegible-next-latin-400-normal")
+B=A=A4=font("inter-latin-opsz-normal")
 CSS=f"""@font-face{{font-family:B;src:url(data:font/woff2;base64,{B});font-weight:200 800}}@font-face{{font-family:A;src:url(data:font/woff2;base64,{A});font-weight:600}}@font-face{{font-family:A;src:url(data:font/woff2;base64,{A4});font-weight:400}}*{{margin:0;box-sizing:border-box}}body{{width:1920px;height:1080px;font-family:A;color:#fff}}"""
 caps={"b":"She comes home with stitches. Alma asks about tonight.","c":"Say the wrong thing, and it happens.","d":"Alma explains it another way, and shows how.","r":"A right answer, and tonight goes well.","e":"With a patient, it happens out loud.","f":"Her nurse sees the words arrive.","g":"Not safe yet. The nurse sees why.","h":"Another way. Another question. Two languages at once.","j":"A light comes on. The plant means it took two tries.","l":"A whole evening. Everyone goes home for a different reason.","n":"A red window: two misses, and a person calls."}
 with sync_playwright() as p:

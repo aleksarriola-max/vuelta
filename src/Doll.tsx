@@ -3,23 +3,21 @@ import { GUIDES } from "../convex/care/guides";
 import { art } from "./felt";
 import type { Lang } from "./i18n";
 
-const Cross = () => (
+const Dot = () => (
   <svg viewBox="0 0 40 40" aria-hidden="true">
-    <path d="M9 9 31 31" />
-    <path d="M31 9 9 31" />
+    <path d="M20 12v16" />
+    <path d="M12 20h16" />
   </svg>
 );
 
-/** The felt doll. Each cross is a reason for going home. The chosen one is sewn in `thread`. */
+/** The felt doll. Each dot is a reason for going home. */
 export function Doll({
   picked,
-  thread = "violet",
   label,
   lang,
   onPick,
 }: {
   picked: string | null;
-  thread?: "violet" | "gold" | "open";
   label: string;
   lang: Lang;
   onPick: (plan: string) => void;
@@ -27,7 +25,7 @@ export function Doll({
   const [near, setNear] = useState<string | null>(null);
   const shown = GUIDES.find((g) => g.id === (near ?? picked));
   return (
-    <div className={`doll sews-${thread}`} role="group" aria-label={label}>
+    <div className="doll" role="group" aria-label={label}>
       <img
         src={art("doll.webp")}
         srcSet={`${art("doll-small.webp")} 600w, ${art("doll.webp")} 1080w`}
@@ -49,7 +47,7 @@ export function Doll({
           onFocus={() => setNear(g.id)}
           onBlur={() => setNear(null)}
         >
-          <Cross />
+          <Dot />
         </button>
       ))}
       {shown && (

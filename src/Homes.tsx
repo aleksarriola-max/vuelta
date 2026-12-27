@@ -35,13 +35,13 @@ export function Homes({ lang }: { lang: Lang }) {
   }, []);
   const dark = asked ? DARK.asked : DARK.told;
   return (
-    <section className="homes on-dark">
+    <section className="homes">
       <div className="homes-words">
         <h2>{t.title}</h2>
         <p className="homes-count" aria-live="polite">
-          <b>{dark}</b> {asked ? t.asked : t.told}
+          <b key={dark}>{dark}</b> {asked ? t.asked : t.told}
         </p>
-        <div className="homes-pick" role="group" aria-label={t.title}>
+        <div className="homes-pick seg" role="group" aria-label={t.title}>
           {[false, true].map((on) => (
             <button
               key={String(on)}

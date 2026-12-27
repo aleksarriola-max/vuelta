@@ -93,7 +93,7 @@ export function headStart(convex?: string): Plugin {
         const inline = `(function(){var p=location.hash.replace(/^#\\/?/,"").split("/")[0];function ask(o){document.head.appendChild(Object.assign(document.createElement("link"),o))}if(!p)ask({rel:"preload",as:"image",href:${JSON.stringify(page.big)},fetchPriority:"high"});(${JSON.stringify(pages)}[p]||[]).forEach(function(f){ask({rel:"modulepreload",href:"/"+f})})})()`;
         const fonts = files
           .map((f) => f.fileName)
-          .filter((f) => /(bricolage-grotesque-latin-wght|next-latin-400)-normal-[^/]*\.woff2$/.test(f));
+          .filter((f) => /inter-latin-opsz-normal-[^/]*\.woff2$/.test(f));
         const preload = fonts
           .map((f) => `<link rel="preload" as="font" type="font/woff2" href="/${f}" crossorigin>`)
           .join("");

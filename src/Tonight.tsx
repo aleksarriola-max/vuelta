@@ -71,7 +71,12 @@ export function Tonight({
             loop={c === "home" || (loop && c === now)}
             preload={now === "home" && (c === "pat" || c === "wash") ? "none" : "auto"}
             tabIndex={-1}
-            onPlaying={() => setPlaying(c)}
+            onPlaying={(e) => {
+              // "Playing" can come before the first picture. A slow phone would show a black box.
+              const v = e.currentTarget;
+              if (!v.requestVideoFrameCallback) return setPlaying(c);
+              v.requestVideoFrameCallback(() => setPlaying(c));
+            }}
             onEnded={() => c === now && end.current?.()}
             onError={() => setStuck(true)}
           />
