@@ -384,7 +384,7 @@ site had been failing since then for the same reason. Now whoever hears the clip
 again with the new look, 83 seconds. The README's pictures too: one still showed the study's numbers the wrong way round. The
 judges' page said no Hedra clip was in the demo, and there is one. No listening rule and no medical sentence changed.
 
-### 2026-12-28 - working tree: clips download only when someone presses play
+### 2026-12-28 - df9d7f7: clips download only when someone presses play
 The free Convex plan includes 1 GB of outgoing data a month and we passed it: 1.23 GB, of which 868 MB was serving files. The home
 page asked for all four Hedra clips as soon as it opened. Now every clip, the one in the demo too, shows a small picture and a play
 button, and no byte of video leaves Convex before the press (`src/ClipVideo.tsx`).
