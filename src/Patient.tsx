@@ -10,6 +10,7 @@ import { HomeSheet } from "./HomeSheet";
 import { Face } from "./Puppet";
 import { Sewn } from "./Sewn";
 import { cutOpens, sewn } from "./sound";
+import { setVoice, voiceOn } from "./voice";
 import { Windows } from "./Windows";
 import { THREAD } from "./threadText";
 import { Told } from "./Told";
@@ -183,7 +184,14 @@ export function Patient({ token, fallbackLang }: { token: string; fallbackLang: 
           t={t}
           onEnded={() => void go("ask")}
         />
-        <button className="primary to-question" onClick={() => void go("ask")}>
+        <button
+          className="primary to-question"
+          onClick={() => {
+            // Phones only let her talk later if this tap makes a sound, and the clip's own button doesn't count.
+            if (voiceOn()) setVoice(true);
+            void go("ask");
+          }}
+        >
           {t.ready}
         </button>
       </>

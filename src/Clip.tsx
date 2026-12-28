@@ -3,6 +3,7 @@ import { api } from "../convex/_generated/api";
 import { useMemo, useState } from "react";
 import type { Lang, Strings } from "./i18n";
 import { Presenter } from "./Presenter";
+import { setVoice } from "./voice";
 
 /** Short phrases, each shown for a share of the clip that matches its length. */
 function phrases(script: string) {
@@ -62,6 +63,9 @@ export function Clip({
         autoPlay
         playsInline
         onTimeUpdate={(e) => setAt(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
+        // This clip has its own sound button. Whoever hears it also hears Alma's questions after it.
+        onPlay={(e) => setVoice(!e.currentTarget.muted)}
+        onVolumeChange={(e) => setVoice(!e.currentTarget.muted)}
         onEnded={onEnded}
         onError={() => setBroken(true)}
       />

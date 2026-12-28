@@ -99,7 +99,7 @@ const en = {
   ranNoEar: "Your voice becomes text in your own browser. AssemblyAI is written, but it isn't connected yet.",
   ranNoHedra: "Alma is our own felt puppet. A small free model moves her lips, here in your browser.",
   ranHedra: (n: number) =>
-    `Alma here is our own felt puppet, and a small free model moves her lips in your browser. The ${n} clips on the home page are different: Hedra generated that Alma talking, in English only, and a person approved each clip.`,
+    `The Alma who listens is our own felt puppet, and a small free model moves her lips in your browser. In English, her first explanation and the ${n} clips on the home page are Hedra videos. A person approved each one.`,
   ranNext: "Then skip two days",
   ranProof: "Check our numbers",
   // the home page
@@ -232,7 +232,7 @@ const es: ThreadText = {
   ranNoHedra:
     "Alma es nuestra muñeca de fieltro. Un modelo chico y gratis le mueve la boca, aquí en tu navegador.",
   ranHedra: (n) =>
-    `La Alma de aquí es nuestra muñeca de fieltro, y un modelo chico y gratis le mueve la boca en tu navegador. Los ${n} videos de la portada son otra Alma: la generó Hedra hablando, solo en inglés, y una persona aprobó cada video.`,
+    `La Alma que te escucha es nuestra muñeca de fieltro, y un modelo chico y gratis le mueve la boca en tu navegador. En inglés, su primera explicación y los ${n} videos de la portada son de Hedra. Una persona aprobó cada uno.`,
   ranNext: "Ahora salta dos días",
   ranProof: "Revisa nuestras cifras",
   webTitle: "Un hilo. Cuatro personas.",

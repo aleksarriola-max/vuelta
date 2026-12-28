@@ -1,11 +1,11 @@
 # Video: guion histórico, superado el 27 de diciembre
 
-> **Superado: no grabar de cero siguiendo esto.** Ya hay un video de 1:12
-> con los 4 clips Hedra preparado, todavía sin subir (ver
+> **Superado: no grabar de cero siguiendo esto.** La película nueva
+> (`public/vuelta-film.mp4`, 83 segundos) ya enseña la app de hoy (ver
 > `docs/SUBMISSION.md`). Este guion queda como registro de la filmación
 > anterior.
 
-**Plan seguro:** `public/vuelta-film.mp4` ya sirve. Dura 86 segundos, está filmado en la app y no tiene voz humana. Si mañana no alcanza el tiempo, sube ese.
+**Plan seguro:** `public/vuelta-film.mp4` ya sirve. Dura 83 segundos, está filmado en la app y no tiene voz humana. Si mañana no alcanza el tiempo, sube ese.
 
 **Plan mejor:** esta grabación, con tu voz y tu micrófono. Un paciente, una pregunta, una casa. No recorras las páginas.
 

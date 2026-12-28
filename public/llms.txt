@@ -13,7 +13,7 @@
 - Convex runs all of it: the live board, the words arriving on it, scheduled pretend patients, limits, deletion of patients' words after a day, file storage and hosting.
 - AssemblyAI is Alma's ear and voice (convex/voice/speech.ts). Sound goes from the browser to AssemblyAI, never to us.
 - Agents may propose clip scripts. Nine code guardrails and a person decide (convex/crew/).
-- Hedra generated five real clips of Alma on December 27, 2026 ($3.873 total): four 720p showcase clips of 16.8 to 18.4 seconds on the home page ("Alma explica Vuelta", English only) and one 540p patient clip in the demo. Each was copied into Convex storage and approved by a person before appearing. Generation is switched off now.
+- Hedra generated five real clips of Alma on December 27, 2026 ($3.873 total): four 720p showcase clips of 16.8 to 18.4 seconds on the home page ("Alma explains Vuelta", English only) and one 540p clip, her first explanation in the English demo. Each was copied into Convex storage and approved by a person before appearing. Generation is switched off now.
 
 ## What isn't real yet
 

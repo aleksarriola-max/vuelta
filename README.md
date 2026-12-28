@@ -7,13 +7,13 @@
 
 **You leave the hospital with a list. Vuelta checks that you understood it.** Alma, a wool nurse, explains your care and asks what you would do. You answer in your own words. If something isn't clear, she explains it another way. Miss it twice and your real nurse sees it live, and calls.
 
-**[Try it in 90 seconds](https://rare-lion-544.convex.site/#/judge)** · **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 86 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
+**[Try it in 90 seconds](https://rare-lion-544.convex.site/#/judge)** · **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 83 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
 
 ![Alma asks about showering tonight. After a wrong answer the patient showers and the thread comes out of her stitches. Alma explains it another way while the patient pats her arm dry. After a right answer she is in bed with the lamp on, and two days later she washes around the stitches.](docs/demo.gif)
 
 > **What isn't real yet:** Patients are invented. No clinician has reviewed the wording. Vuelta hasn't been tested with patients, and we have no recorded test with anyone outside the team yet. This is a demo: no clinic sees it and nobody will really call. If anything here differs from a patient's discharge sheet, the sheet wins.
 
-Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://www.convex.dev). [AssemblyAI](https://www.assemblyai.com) is Alma's ear and interactive voice. [Hedra](https://www.hedra.com) generated Alma's talking clips on the home page ("Alma explica Vuelta"), copied into Convex storage and approved before patients could see them.
+Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://www.convex.dev). [AssemblyAI](https://www.assemblyai.com) is Alma's ear and interactive voice. [Hedra](https://www.hedra.com) made five clips of Alma talking: four on the home page ("Alma explains Vuelta") and her first explanation in the English demo.
 
 ## Why say it back
 
@@ -109,9 +109,9 @@ Without AssemblyAI, nobody can answer Alma out loud on most phones, and she has 
 
 ## What Hedra does here
 
-Hedra generated five real clips of Alma on December 27, 2026, for $3.873 total: four 720p showcase clips of 16.8 to 18.4 seconds on the home page (who Vuelta is for, how you use it, what the clinic sees, and why it matters) and one 540p patient clip, "Keep it dry first". Each clip was copied into Convex storage as soon as it finished, so nothing is served from a Hedra URL, and each one was watched and approved with *Show to patients* before appearing in public. Generation is switched off now, so nothing else can spend the wallet. The integration is in `convex/pipeline.ts`, `convex/admin.ts` and `convex/jobs.ts`; the full record, with the cost of every clip, is in [`hackathon.md`](hackathon.md) and [`docs/HEDRA.md`](docs/HEDRA.md).
+Hedra generated five real clips of Alma on December 27, 2026, for $3.873 total: four 720p showcase clips of 16.8 to 18.4 seconds on the home page (who Vuelta is for, how you use it, what the clinic sees, and why it matters) and one 540p clip, "Keep it dry", which opens the English demo. Each clip was copied into Convex storage as soon as it finished, so nothing is served from a Hedra URL, and a person watched and approved each one before it appeared in public. Generation is switched off now, so nothing else can spend the wallet. The integration is in `convex/pipeline.ts`, `convex/admin.ts` and `convex/jobs.ts`; the full record, with the cost of every clip, is in [`hackathon.md`](hackathon.md) and [`docs/HEDRA.md`](docs/HEDRA.md).
 
-Without Hedra, Alma could not explain Vuelta face to face in a clip a patient can replay. The interactive teach-back itself still runs on AssemblyAI and plain code, so a Hedra outage never blocks a patient from answering.
+Without Hedra, those five clips are gone and our felt puppet gives that first explanation, as she already does in Spanish. Asking, listening and the nurse's board don't depend on it.
 
 ## Run it
 

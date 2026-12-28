@@ -117,7 +117,7 @@ export function DemoPage({
           <p role="status">{slow ? t.slow : t.starting}</p>
         )}
         {(slow || error) && (
-          <video src="/vuelta-film.mp4?v=4" poster="/film.jpg?v=4" controls playsInline preload="none" />
+          <video src="/vuelta-film.mp4?v=5" poster="/film.jpg?v=5" controls playsInline preload="none" />
         )}
       </main>
     );

@@ -12,7 +12,7 @@ def app(name,a,b,cap,speed=1,crop=""):
         while i+1<len(T) and T[i+1]<=at: i+=1
         out.append(fr[i][1])
     lst=f"{D}/{name}.txt"; open(lst,"w").write("".join(f"file '{os.path.abspath(f)}'\nduration {1/30:.6f}\n" for f in out))
-    run(name,["-f","concat","-safe","0","-i",lst,"-i",f"{R}/cap_{cap}.png","-filter_complex",f"[0]fps=30,{crop}scale=1920:960:flags=lanczos,pad=1920:1080:0:0:0x0b2521[v];[1]format=rgba[c];[v][c]overlay=0:0"],n/30); return n/30
+    run(name,["-f","concat","-safe","0","-i",lst,"-i",f"{R}/cap_{cap}.png","-filter_complex",f"[0]fps=30,{crop}scale=1920:960:flags=lanczos,pad=1920:1080:0:0:0xf5f5f7[v];[1]format=rgba[c];[v][c]overlay=0:0"],n/30); return n/30
 H="./public/felt/tonight-home.mp4"; L=[]
 def add(n,d): L.append((n,d))
 # the house fills the screen, before the first word and after the right one
@@ -22,7 +22,8 @@ add("b",app("b",m["home"]+.1,m["wrong"]-.1,"b"))
 add("c",app("c",m["wrong"]-.1,m["again"]-.2,"c",1.1))
 add("d",app("d",m["again"]-.2,m["ask"]+.6,"d",1.1))
 add("r",app("r",m["right"]-.3,m["lit"],"r",1.45))
-add("e",app("e",m["explain"]+.9,m["speak1"]-.2,"e",1.6))
+# Her first explanation is a Hedra clip on the live site and the puppet here, so the film starts at the question.
+add("e",app("e",m["q1"]+.5,m["speak1"]-.2,"e",.9))
 add("f",app("f",m["speak1"]-.2,m["open"]-.1,"f",1.15))
 add("g",app("g",m["open"]-.1,m["other"]-.95,"g",1.1))
 add("h",app("h",m["other"],m["sew"]-.1,"h",1.8))

@@ -429,7 +429,7 @@ const en = {
       "The listener understands the ideas it was taught, not everything a person can say. When in doubt it asks again.",
       "Someone who tries can still fool it. When we wrote new trick answers about who to call, half or more got through the first time. That's why the nurse sees the exact words.",
       "It hasn't been tested yet with many real voices, accents or noisy rooms.",
-      "Only the Alma in the home-page clips is a Hedra AI avatar, and the page says so. The Alma who listens is our felt puppet with an AssemblyAI voice.",
+      "The Alma in the home-page clips, and in her first explanation in English, is a Hedra AI avatar, and the page says so. The Alma who listens is our felt puppet with an AssemblyAI voice.",
     ],
   },
 };
@@ -838,7 +838,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         "El oído entiende las ideas que le enseñamos, no todo lo que alguien puede decir. Si duda, vuelve a preguntar.",
         "Quien se lo proponga todavía lo puede engañar. Cuando escribimos respuestas tramposas nuevas sobre a quién llamar, la mitad o más pasó a la primera. Por eso la enfermera ve las palabras exactas.",
         "Todavía no se ha probado con muchas voces, acentos ni lugares ruidosos reales.",
-        "Solo la Alma de los videos de la portada es un avatar de IA de Hedra, y la página lo avisa. La Alma que escucha es nuestra muñeca de fieltro con voz de AssemblyAI.",
+        "La Alma de los videos de la portada, y de su primera explicación en inglés, es un avatar de IA de Hedra, y la página lo avisa. La Alma que escucha es nuestra muñeca de fieltro con voz de AssemblyAI.",
       ],
     },
   },

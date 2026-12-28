@@ -11,9 +11,9 @@
 - **Partner stack:** convex, assemblyai, hedra
 - **Convex features:** schema, indexes, queries, mutations, actions, HTTP actions, crons, scheduled functions, file storage, realtime queries
 - **Auth:** none
-- **AI models:** assemblyai-stt-3-7-realtime-agent (ear), assemblyai-tts-1-1 (voice), Hedra avatar video for Alma. No model judges a patient.
+- **AI models:** assemblyai-stt-3-7-realtime-agent (ear), assemblyai-tts-1-1 (voice), hedra-avatar with elevenlabs-v3 (five recorded clips of Alma). No model judges a patient.
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-28T01:56:00Z
+- **Last updated:** 2026-12-28T03:00:00Z
 
 ## Partner evidence
 
@@ -21,10 +21,10 @@
 - **AssemblyAI:** live ear with a short pass and Alma's interactive voice (`convex/voice/speech.ts`), 171 answers said out loud (`ear/README.md`). The code can speak with a nurse's lent voice (`NURSE_VOICE`), but nobody has lent one yet, so no lent voice is in use.
 - **Hedra:** real avatar videos of Alma, generated through the Hedra API from the team's
   studio, copied into Convex storage as each job finished (never served from a Hedra
-  URL, which expires), watched and approved by a person before patients could see
+  URL, which expires), watched and approved by a person before anyone could see
   them: four showcase clips playing on the public home page in the
-  "Alma explica Vuelta" section (English only) and one patient clip,
-  "Keep it dry first", in the demo
+  "Alma explains Vuelta" section (English only) and "Keep it dry", her first
+  explanation in the English demo
   (`convex/pipeline.ts`, `convex/admin.ts`, `convex/jobs.ts`, `docs/HEDRA.md`).
   Five clips finished, none failed, $0 left reserved:
   - Patient clip "Keep it dry first" (English, 540p): $0.278
@@ -360,7 +360,7 @@ the last step. Early presses now count, the bar waits, and the card takes you to
 `src/styles/base.css`, `src/Judge.tsx`). `preview/phone.py` presses them on a phone and three laptop sizes. The page weighs the same as before the
 redesign, about 2 MB, so weight alone doesn't explain it.
 
-### 2026-12-27 - Hedra is real
+### 2026-12-27 - e7dc0c9: Hedra is real
 
 Earlier entries said Hedra had never run; that stopped being true tonight. We
 funded the Hedra API wallet ourselves (the minimum top-up is $20 and no
@@ -371,7 +371,15 @@ of 16.84 to 18.36 seconds each, where Alma explains who Vuelta is for, how a pat
 uses it, what the clinic sees in Convex, and why it matters ($3.595). Total
 Hedra spend: $3.873, with $0 reserved and no failed jobs. Each finished clip was
 copied into Convex storage, watched in full, approved with "Show to patients",
-and now plays on the public home page without an account. Hedra gives Alma her
+and now plays without an account: four on the home page, one in the English demo. Hedra gives Alma her
 face and voice; Convex stores the approved clips and updates the nurse's live
-receipt. Removing either one breaks the product. Generation was switched off
+board. Without Hedra our felt puppet explains instead; without Convex nothing works. Generation was switched off
 right after (`HEDRA_GENERATION` deleted); $16.127 is left in the wallet.
+
+### 2026-12-27 - working tree: everything says the same thing
+Ten checks of the film, the clips, the pictures, the numbers, the partners, this log and the form against the live app
+(`docs/COHERENCIA.md`). The worst find was in the app: in English, Alma's first explanation had become a Hedra clip, the sound
+button went away with the old one, and her real voice stayed off for the first question. The test that answers out loud on the live
+site had been failing since then for the same reason. Now whoever hears the clip hears her questions (`src/Clip.tsx`). The film was made
+again with the new look, 83 seconds. The README's pictures too: one still showed the study's numbers the wrong way round. The
+judges' page said no Hedra clip was in the demo, and there is one. No listening rule and no medical sentence changed.

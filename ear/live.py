@@ -63,10 +63,21 @@ with sync_playwright() as p:
         errors, heard_by, played = [], [], []
         g.on("console", lambda m: m.type == "error" and errors.append(m.text[:200]))
         g.on("websocket", lambda w: "assemblyai" in w.url and heard_by.append("AssemblyAI"))
-        g.on("response", lambda r: "/api/storage/" in r.url and played.append(r.status))
+        # Her own voice, not the video: only files of sound count.
+        g.on(
+            "response",
+            lambda r: "/api/storage/" in r.url
+            and "audio" in r.headers.get("content-type", "")
+            and played.append(r.status),
+        )
         g.goto(f"{SITE}/#/judge")
         g.wait_for_selector(".to-question", timeout=30000)
-        g.get_by_role("button", name="Turn on sound").click()
+        # In English her first explanation is a video with its own controls. In any other case she has a sound button.
+        clip = g.locator(".phone video[controls]")
+        if clip.count():
+            clip.first.evaluate("v => v.play()")
+        else:
+            g.get_by_role("button", name="Turn on sound").click()
         g.wait_for_timeout(4000)
         g.click(".to-question")
         g.wait_for_selector(".mic")

@@ -9,11 +9,11 @@ encenderla ni generar nada sin que Aleks lo diga.
 
 | Clip | Dónde se ve | Formato | Duración | Costo |
 |---|---|---|---|---|
-| "Keep it dry first" (paciente) | Demo, instrucción al paciente | 540p | — | $0.278 |
-| "Who it is for" | Portada, "Alma explica Vuelta" | 720p | 17.08 s | $0.879 |
-| "How you use it" | Portada, "Alma explica Vuelta" | 720p | 16.84 s | $0.866 |
-| "What the clinic sees" | Portada, "Alma explica Vuelta" | 720p | 17.56 s | $0.903 |
-| "Why it matters" | Portada, "Alma explica Vuelta" | 720p | 18.36 s | $0.947 |
+| "Keep it dry" | Demo en inglés, primera explicación | 540p | 10.44 s | $0.278 |
+| "Who it is for" | Portada, "Alma explains Vuelta" | 720p | 17.08 s | $0.879 |
+| "How you use it" | Portada, "Alma explains Vuelta" | 720p | 16.84 s | $0.866 |
+| "What the clinic sees" | Portada, "Alma explains Vuelta" | 720p | 17.56 s | $0.903 |
+| "Why it matters" | Portada, "Alma explains Vuelta" | 720p | 18.36 s | $0.947 |
 
 **Gasto total: $3.873.** Saldo restante en la billetera: **$16.127**
 ($20 − $3.873). Ningún job falló y quedó $0 reservado, dentro del límite de
