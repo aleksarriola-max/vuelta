@@ -1,5 +1,11 @@
 # Frases cambiadas el 23 de diciembre
 
+> **Histórico: lista superada, no es el texto vigente.** Queda como registro
+> de la revisión del 23 de diciembre. Las frases que la app dice hoy viven
+> en el código (`convex/voice/lines.ts`, `convex/care/`); si algo de aquí
+> difiere del código o de la hoja de alta del paciente, gana eso, no esta
+> lista.
+
 Lista completa para que Aleks la revise. Ningún profesional de salud las ha visto. Los cambios médicos parten frases largas o usan palabras más comunes; además, "provider" ahora dice "doctor" en todas.
 
 ## Páginas de cuidado

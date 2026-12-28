@@ -81,6 +81,7 @@ export function Family({ token, fallbackLang }: { token: string; fallbackLang: L
           </ul>
         </section>
       )}
+      <p className="help-now">{UI[lang].helpNow}</p>
       <footer className="fine">{t.familyDemo}</footer>
     </div>
   );

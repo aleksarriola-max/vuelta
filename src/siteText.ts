@@ -126,7 +126,7 @@ const en = {
         distress: "Stop here.",
       } as Record<string, string>,
       why: {
-        understood: "The line is under the words that show you understood.",
+        understood: "The line is under the words that matched the sheet.",
         misunderstood: "Alma explains it another way, then asks something new.",
         partial: "Alma asks for the rest.",
         unsure: "Alma explains it another way, then asks something new.",
@@ -144,7 +144,7 @@ const en = {
       askedLabel: "They said it back",
       picture: (n: number) => `A hundred homes at night. ${n} of them are dark.`,
       later:
-        "Days later, some of it had faded: 34 of 100, against 53. That's why Alma sends you home with a sheet and asks again.",
+        "Days later, some of it had faded: 53 of 100 who were only told had part of it unclear, against 34 of 100 who had said it back. That's why Alma sends you home with a sheet and asks again.",
       limits:
         "One hospital in the Netherlands, 483 people. Staff asked the questions, not Alma. The groups weren't chosen at random, and people who didn't speak Dutch were left out. Vuelta hasn't been tested with patients.",
       source: "Read the study",
@@ -206,10 +206,10 @@ const en = {
     noIdeas: "none",
     not: "not",
     outcomes: {
-      understood: "Understood",
+      understood: "Matched the sheet",
       echo: "The clip word for word, ask for their own words",
       partial: "Half an answer, ask for the rest",
-      misunderstood: "Misunderstood, explain again",
+      misunderstood: "Didn't match the sheet, explain again",
       unsure: "Doesn't know, explain again kindly",
       unclear: "Not heard, ask again at no cost",
       urgent: "Emergency, stop and alert the nurse",
@@ -429,7 +429,7 @@ const en = {
       "The listener understands the ideas it was taught, not everything a person can say. When in doubt it asks again.",
       "Someone who tries can still fool it. When we wrote new trick answers about who to call, half or more got through the first time. That's why the nurse sees the exact words.",
       "It hasn't been tested yet with many real voices, accents or noisy rooms.",
-      "The presenter is an AI avatar, and says so.",
+      "Only the Alma in the home-page clips is a Hedra AI avatar, and the page says so. The Alma who listens is our felt puppet with an AssemblyAI voice.",
     ],
   },
 };
@@ -502,7 +502,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
           distress: "Detente aquí.",
         } as Record<string, string>,
         why: {
-          understood: "La línea está en las palabras que demuestran que entendiste.",
+          understood: "La línea está en las palabras que coinciden con la hoja.",
           misunderstood: "Alma lo explica de otra forma y luego pregunta algo nuevo.",
           partial: "Alma te pide lo que falta.",
           unsure: "Alma lo explica de otra forma y luego pregunta algo nuevo.",
@@ -520,7 +520,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         askedLabel: "Lo contaron",
         picture: (n: number) => `Cien casas de noche. ${n} están a oscuras.`,
         later:
-          "Días después, una parte se olvidó: 34 de cada 100, contra 53. Por eso Alma te manda a casa con una hoja y te vuelve a preguntar.",
+          "Días después, una parte se olvidó: 53 de cada 100 a quienes solo se les dijo tenían algo sin aclarar, contra 34 de cada 100 que lo habían contado de vuelta. Por eso Alma te manda a casa con una hoja y te vuelve a preguntar.",
         limits:
           "Un hospital de Países Bajos, 483 personas. Preguntó el personal, no Alma. Los grupos no se eligieron al azar y quedó fuera quien no hablaba neerlandés. Vuelta no se ha probado con pacientes.",
         source: "Leer el estudio",
@@ -591,10 +591,10 @@ export const SITE: Record<"en" | "es", typeof en> = {
       noIdeas: "ninguna",
       not: "no",
       outcomes: {
-        understood: "Entendió",
+        understood: "Coincidió con la hoja",
         echo: "El video palabra por palabra, pide sus propias palabras",
         partial: "Media respuesta, pide el resto",
-        misunderstood: "Entendió mal, vuelve a explicar",
+        misunderstood: "No coincidió con la hoja, vuelve a explicar",
         unsure: "No sabe, vuelve a explicar con calma",
         unclear: "No se oyó, pregunta otra vez sin costo",
         urgent: "Emergencia, se detiene y avisa a la enfermera",
@@ -838,7 +838,7 @@ export const SITE: Record<"en" | "es", typeof en> = {
         "El oído entiende las ideas que le enseñamos, no todo lo que alguien puede decir. Si duda, vuelve a preguntar.",
         "Quien se lo proponga todavía lo puede engañar. Cuando escribimos respuestas tramposas nuevas sobre a quién llamar, la mitad o más pasó a la primera. Por eso la enfermera ve las palabras exactas.",
         "Todavía no se ha probado con muchas voces, acentos ni lugares ruidosos reales.",
-        "La presentadora es un avatar de IA, y se avisa.",
+        "Solo la Alma de los videos de la portada es un avatar de IA de Hedra, y la página lo avisa. La Alma que escucha es nuestra muñeca de fieltro con voz de AssemblyAI.",
       ],
     },
   },

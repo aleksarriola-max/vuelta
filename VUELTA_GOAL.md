@@ -1,5 +1,10 @@
 # Vuelta: meta de la IA que escucha
 
+> **Histórico (diciembre de 2026): no ejecutar como plan vigente.** Es la
+> meta original del equipo. El estado actual está en `README.md`,
+> `hackathon.md` y `docs/HEDRA.md` (5 clips Hedra el 27 de diciembre,
+> generación apagada).
+
 **Meta:** que un paciente nervioso, con acento, que habla muy rápido o mezcla idiomas pueda explicar su cuidado con sus palabras, y que Vuelta lo entienda, lo corrija o llame a una persona, sin inventar nada y sin culparlo de un mal micrófono.
 
 Cierre: domingo 27 de diciembre de 2026, 11:59 p. m. PT. El 24 y 25 no se trabaja.

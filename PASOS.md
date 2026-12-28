@@ -1,5 +1,10 @@
 # Pasos para ponerlo en línea
 
+> **Histórico (27 de diciembre de 2026): no ejecutar.** Estos pasos ya se
+> hicieron: Hedra generó 5 clips por $3.873 y la generación quedó apagada.
+> No cargues dinero, no crees llaves y no generes clips siguiendo esta
+> página. El registro vigente está en `docs/HEDRA.md`.
+
 ## 1. Probarlo ya, sin cuentas
 
 ```bash
@@ -29,7 +34,7 @@ npx convex env set --prod HEDRA_GENERATION
 
 ## 4. Precios, antes de cargar dinero
 
-En `/#/admin`, pulsa **Get prices and voices**. No cuesta nada. Si el total cabe, carga $10 y deja **apagada** la recarga automática.
+En `/#/admin`, pulsa **Get prices and voices**. No cuesta nada. Si el total cabe, carga el mínimo de $20 (así fue el 27 de diciembre) y deja **apagada** la recarga automática.
 
 ## 5. Generar, en este orden
 

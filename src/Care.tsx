@@ -15,7 +15,7 @@ import { understand } from "../convex/voice/understand";
 import { CARE, type CareText } from "./careText";
 import { addCare, CareHistory, inHistory } from "./CareHistory";
 import { Doll } from "./Doll";
-import type { Lang } from "./i18n";
+import { UI, type Lang } from "./i18n";
 import { Library } from "./Library";
 import { sewn } from "./sound";
 
@@ -231,6 +231,7 @@ function Plan({ guide, lang, t }: { guide: Guide; lang: Lang; t: CareText }) {
           {t.practice}
         </a>
       </div>
+      <p className="help-now">{UI[lang].helpNow}</p>
       <p className="fine">
         <a href={guide.source.url} target="_blank" rel="noreferrer">
           {t.source(reviewed)}

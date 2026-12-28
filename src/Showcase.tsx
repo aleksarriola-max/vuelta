@@ -11,8 +11,8 @@ export function Showcase({ lang }: { lang: Lang }) {
       <h2 id="showcase-title">{lang === "es" ? "Alma explica Vuelta" : "Alma explains Vuelta"}</h2>
       <p className="fine">
         {lang === "es"
-          ? "Videos en inglés hechos con Hedra, con voz de IA."
-          : "Videos made with Hedra, with an AI voice."}
+          ? "Esta es otra Alma: videos solo en inglés, hechos con Hedra y voz de IA. La Alma que te escucha y te responde habla inglés y español."
+          : "This is a second Alma: English-only clips made with Hedra, with an AI voice. The Alma who listens and answers you speaks English and Spanish."}
       </p>
       <ul lang="en">
         {clips.map((c) => (

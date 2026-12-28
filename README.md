@@ -7,11 +7,11 @@
 
 **You leave the hospital with a list. Vuelta checks that you understood it.** Alma, a wool nurse, explains your care and asks what you would do. You answer in your own words. If something isn't clear, she explains it another way. Miss it twice and your real nurse sees it live, and calls.
 
-**[Try it in 90 seconds](https://rare-lion-544.convex.site/#/judge)** · **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 85 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
+**[Try it in 90 seconds](https://rare-lion-544.convex.site/#/judge)** · **[Open Vuelta](https://rare-lion-544.convex.site)** · **[Watch 86 seconds](https://rare-lion-544.convex.site/film.html)** · **[Judge's guide, 4 minutes](JUDGE.md)**
 
 ![Alma asks about showering tonight. After a wrong answer the patient showers and the thread comes out of her stitches. Alma explains it another way while the patient pats her arm dry. After a right answer she is in bed with the lamp on, and two days later she washes around the stitches.](docs/demo.gif)
 
-> **What isn't real yet:** Patients are invented. No clinician has reviewed the wording. Vuelta hasn't been tested with patients, and we have no recorded test with anyone outside the team yet.
+> **What isn't real yet:** Patients are invented. No clinician has reviewed the wording. Vuelta hasn't been tested with patients, and we have no recorded test with anyone outside the team yet. This is a demo: no clinic sees it and nobody will really call. If anything here differs from a patient's discharge sheet, the sheet wins.
 
 Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://www.convex.dev). [AssemblyAI](https://www.assemblyai.com) is Alma's ear and interactive voice. [Hedra](https://www.hedra.com) generated Alma's talking clips on the home page ("Alma explica Vuelta"), copied into Convex storage and approved before patients could see them.
 
@@ -21,7 +21,7 @@ Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://ww
 
 - **Being told isn't enough.** In one emergency room, 49 of 100 people left with part of their instructions unclear. When staff asked them to say it back, it was 12 of 100. ([EM-TeBa, 483 people, not randomized](https://pmc.ncbi.nlm.nih.gov/articles/PMC7513274/))
 - **"Did you understand?" doesn't work.** People who hadn't understood noticed it only 20% of the time. ([Engel et al., 140 people](https://researchconnect.stonybrook.edu/en/publications/patient-comprehension-of-emergency-department-care-and-instructio/))
-- **It fades.** A few days later it was 34 of 100, against 53. So from day 2, Alma asks again.
+- **It fades.** A few days later, 53 of 100 who were only told had part of it unclear, against 34 of 100 who had said it back. So from day 2, Alma asks again.
 
 Those studies are about people asking, not about Vuelta. Others have built teach-back too: [who, and what's different](docs/MERCADO.md) (in Spanish).
 
@@ -45,7 +45,7 @@ Nothing from home reaches the nurse until the patient says yes. Only results tra
 - **A miss gets a different explanation and a new question.** Never the same thing twice.
 - **Not hearing you is never your mistake.** Nerves, accents, fast speech and two languages at once are repaired in plain code, and nothing is judged until you say "yes, that's it".
 - **Repeating the video isn't enough.** Of the 24 ways to recite a clip, none passes now.
-- **Twelve reasons for going home**, from stitches to a C-section, each with what to do every day and when to call. Anything else is searched live in the public library, [MedlinePlus](https://medlineplus.gov). Questions about medicines always wait for a person.
+- **Twelve reasons for going home**, from stitches to a C-section, each with what to do every day and when to call. Anything else is searched live in the public library, [MedlinePlus](https://medlineplus.gov). Questions about medicines are never answered by Alma: in a real clinic they would wait for a person, and in this demo nobody is watching, so ask your own clinic or pharmacist.
 
 | Eight people going home at once | What to do each day |
 |---|---|
@@ -109,7 +109,7 @@ Without AssemblyAI, nobody can answer Alma out loud on most phones, and she has 
 
 ## What Hedra does here
 
-Hedra generated five real clips of Alma on December 27, 2026, for $3.873 total: four 720p showcase clips of 17 to 18 seconds on the home page (who Vuelta is for, how you use it, what the clinic sees, and why it matters) and one 540p patient clip, "Keep it dry first". Each clip was copied into Convex storage as soon as it finished, so nothing is served from a Hedra URL, and each one was watched and approved with *Show to patients* before appearing in public. Generation is switched off now, so nothing else can spend the wallet. The integration is in `convex/pipeline.ts`, `convex/admin.ts` and `convex/jobs.ts`; the full record, with the cost of every clip, is in [`hackathon.md`](hackathon.md) and [`docs/HEDRA.md`](docs/HEDRA.md).
+Hedra generated five real clips of Alma on December 27, 2026, for $3.873 total: four 720p showcase clips of 16.8 to 18.4 seconds on the home page (who Vuelta is for, how you use it, what the clinic sees, and why it matters) and one 540p patient clip, "Keep it dry first". Each clip was copied into Convex storage as soon as it finished, so nothing is served from a Hedra URL, and each one was watched and approved with *Show to patients* before appearing in public. Generation is switched off now, so nothing else can spend the wallet. The integration is in `convex/pipeline.ts`, `convex/admin.ts` and `convex/jobs.ts`; the full record, with the cost of every clip, is in [`hackathon.md`](hackathon.md) and [`docs/HEDRA.md`](docs/HEDRA.md).
 
 Without Hedra, Alma could not explain Vuelta face to face in a clip a patient can replay. The interactive teach-back itself still runs on AssemblyAI and plain code, so a Hedra outage never blocks a patient from answering.
 

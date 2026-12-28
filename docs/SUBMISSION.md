@@ -6,7 +6,7 @@ Formulario: https://buildbreak.sh/submit (semana 2). Actualizado el 27 de diciem
 
 ## Antes de enviar
 
-**El formulario pide "Convex y al menos un partner". Ya se cumple con dos partners:** AssemblyAI es el oído y la voz interactiva de Alma en el sitio real desde el 23 de diciembre, y Hedra **sí** se marca: el 27 de diciembre generó 5 clips reales de Alma (4 showcase 720p de 17 a 18 segundos en la portada, sección "Alma explica Vuelta", y 1 clip de paciente 540p), copiados a Convex storage y aprobados con *Show to patients*. Gasto total Hedra: $3.873. La generación ya está apagada (`HEDRA_GENERATION` borrada) para que nada más gaste.
+**El formulario pide "Convex y al menos un partner". Ya se cumple con dos partners:** AssemblyAI es el oído y la voz interactiva de Alma en el sitio real desde el 23 de diciembre, y Hedra **sí** se marca: el 27 de diciembre generó 5 clips reales de Alma (4 showcase 720p de 16.8 a 18.4 segundos en la portada, sección "Alma explica Vuelta", y 1 clip de paciente 540p), copiados a Convex storage y aprobados con *Show to patients*. Gasto total Hedra: $3.873. La generación ya está apagada (`HEDRA_GENERATION` borrada) para que nada más gaste.
 
 ## Campos
 
@@ -15,8 +15,8 @@ Formulario: https://buildbreak.sh/submit (semana 2). Actualizado el 27 de diciem
 | App name | Vuelta |
 | Live URL | https://rare-lion-544.convex.site |
 | Public GitHub repo | https://github.com/aleksarriola-max/vuelta |
-| App image | `docs/cover.png` (1600 × 900, 1.3 MB; el límite es 5 MB) |
-| Demo video link | Solo acepta YouTube, Vimeo, Loom o Google Drive, de 3 minutos o menos. Hay un video de 1:12 con los 4 clips Hedra ya preparado, todavía sin subir; subir ese (o `public/vuelta-film.mp4`, 85 segundos) y pegar el enlace. Es opcional, pero ayuda. |
+| App image | `docs/cover.png` (1600 × 900, 0.90 MB; el límite es 5 MB) |
+| Demo video link | Solo acepta YouTube, Vimeo, Loom o Google Drive, de 3 minutos o menos. Hay un video de 1:12 con los 4 clips Hedra ya preparado, todavía sin subir; subir ese (o `public/vuelta-film.mp4`, 86 segundos) y pegar el enlace. Es opcional, pero ayuda. |
 | Built with | Convex, AssemblyAI y Hedra |
 | X, LinkedIn | Opcionales. Los tuyos |
 | Teammate | Nombre completo, correo, X y LinkedIn de Héctor. Pídeselos; aquí no van porque el repositorio es público |
@@ -40,7 +40,7 @@ No hay campo para una descripción larga. Si alguien la pide:
 ## Lista del día
 
 - [x] Dos partners funcionan de verdad en el sitio (AssemblyAI desde el 23 de diciembre; Hedra con 5 clips reales el 27 de diciembre, $3.873, generación apagada)
-- [ ] Rama `entrega` revisada y publicada
+- [x] Rama de entrega (`main`) revisada y publicada: el sitio en vivo sirve esta versión
 - [ ] Abrir el sitio en un iPhone y un Android, y contestar en voz alta (`docs/PRUEBA.md`)
 - [ ] Cinco personas ajenas. Si fueron menos, decir cuántas
 - [ ] README y `hackathon.md`: poner lo que pasó con las personas

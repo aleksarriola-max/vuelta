@@ -13,16 +13,18 @@
 - **Auth:** none
 - **AI models:** assemblyai-stt-3-7-realtime-agent (ear), assemblyai-tts-1-1 (voice), Hedra avatar video for Alma. No model judges a patient.
 - **Started:** 2026-12-22T06:07:29Z
-- **Last updated:** 2026-12-28T01:49:00Z
+- **Last updated:** 2026-12-28T01:56:00Z
 
 ## Partner evidence
 
 - **Convex:** schema, realtime board, spend limit, file storage, signed webhook endpoint (`convex/schema.ts`, `convex/boards.ts`, `convex/jobs.ts`, `convex/http.ts`)
-- **AssemblyAI:** live ear with a short pass, voice, one lent nurse's voice (`convex/voice/speech.ts`), 171 answers said out loud (`ear/README.md`)
+- **AssemblyAI:** live ear with a short pass and Alma's interactive voice (`convex/voice/speech.ts`), 171 answers said out loud (`ear/README.md`). The code can speak with a nurse's lent voice (`NURSE_VOICE`), but nobody has lent one yet, so no lent voice is in use.
 - **Hedra:** real avatar videos of Alma, generated through the Hedra API from the team's
   studio, copied into Convex storage as each job finished (never served from a Hedra
   URL, which expires), watched and approved by a person before patients could see
-  them, and playing on the public home page in the "Alma explica Vuelta" section
+  them: four showcase clips playing on the public home page in the
+  "Alma explica Vuelta" section (English only) and one patient clip,
+  "Keep it dry first", in the demo
   (`convex/pipeline.ts`, `convex/admin.ts`, `convex/jobs.ts`, `docs/HEDRA.md`).
   Five clips finished, none failed, $0 left reserved:
   - Patient clip "Keep it dry first" (English, 540p): $0.278
@@ -32,7 +34,9 @@
   - Showcase "Why it matters" (720p, 18.36 s): $0.947
   - **Total Hedra spend: $3.873** (showcase clips $3.595), inside the app's $8
     reserved-spend limit. The Hedra API wallet required a $20 minimum top-up;
-    no participant credits were provided.
+    no participant credits were provided. Wallet balance left: $16.127.
+    Generation is switched off now (`HEDRA_GENERATION` deleted), so nothing
+    else can spend it.
 
 ## Log
 
@@ -363,10 +367,11 @@ funded the Hedra API wallet ourselves (the minimum top-up is $20 and no
 participant credits existed), set the key only in Convex production environment
 variables, and generated clips one at a time from the team's studio. First a
 540p patient clip, "Keep it dry first" ($0.278), then four 720p showcase clips
-of 17 to 18 seconds each, where Alma explains who Vuelta is for, how a patient
+of 16.84 to 18.36 seconds each, where Alma explains who Vuelta is for, how a patient
 uses it, what the clinic sees in Convex, and why it matters ($3.595). Total
 Hedra spend: $3.873, with $0 reserved and no failed jobs. Each finished clip was
 copied into Convex storage, watched in full, approved with "Show to patients",
 and now plays on the public home page without an account. Hedra gives Alma her
 face and voice; Convex stores the approved clips and updates the nurse's live
-receipt. Removing either one breaks the product.
+receipt. Removing either one breaks the product. Generation was switched off
+right after (`HEDRA_GENERATION` deleted); $16.127 is left in the wallet.

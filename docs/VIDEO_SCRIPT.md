@@ -1,6 +1,11 @@
-# Video: 85 segundos, listo para grabar
+# Video: guion histórico, superado el 27 de diciembre
 
-**Plan seguro:** `public/vuelta-film.mp4` ya sirve. Dura 85 segundos, está filmado en la app y no tiene voz humana. Si mañana no alcanza el tiempo, sube ese.
+> **Superado: no grabar de cero siguiendo esto.** Ya hay un video de 1:12
+> con los 4 clips Hedra preparado, todavía sin subir (ver
+> `docs/SUBMISSION.md`). Este guion queda como registro de la filmación
+> anterior.
+
+**Plan seguro:** `public/vuelta-film.mp4` ya sirve. Dura 86 segundos, está filmado en la app y no tiene voz humana. Si mañana no alcanza el tiempo, sube ese.
 
 **Plan mejor:** esta grabación, con tu voz y tu micrófono. Un paciente, una pregunta, una casa. No recorras las páginas.
 
@@ -28,7 +33,7 @@ Graba cada una por separado. Repite la que salga mal. **Negritas** = lo que dice
 | 7 | 58–62 | «That's clear». Se prende la ventana, con una planta | **Nada. Cuatro segundos de silencio** |
 | 8 | 62–70 | Tablero: **Fill the evening shift**. Espera una ventana roja (tarda cerca de 40 segundos; corta la espera) | **"Miss it twice, and a person calls. The red window is who she calls first."** |
 | 9 | 70–80 | `#/proof`, la tabla de 171 respuestas | **"No AI judges you. Plain code does. On 171 new answers, keywords let twenty dangerous ones through. Ours let two, and we fixed them."** |
-| 10 | 80–85 | Portada | **"Vuelta. Understood, before the first night home."** |
+| 10 | 80–86 | Portada | **"Vuelta. Understood, before the first night home."** |
 
 ## Letrero final, obligatorio
 
@@ -38,7 +43,7 @@ Graba cada una por separado. Repite la que salga mal. **Negritas** = lo que dice
 
 - Que lo usa un hospital, o que lo probaron pacientes, si no ha pasado.
 - Que una enfermera lo revisó, si no ha contestado `docs/ENFERMERA.md`.
-- Nada de Hedra. No hay ningún clip.
+- Que Hedra no existe: sí hay 5 clips reales desde el 27 de diciembre (ver `docs/HEDRA.md`). Si se regraba, decirlo.
 - «Vuelta entiende todo». Se equivoca, y el README dice en qué.
 
 ## Si algo falla

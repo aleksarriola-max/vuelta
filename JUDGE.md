@@ -1,8 +1,8 @@
 # Judge's guide
 
-**Only have 90 seconds? [Open this](https://rare-lion-544.convex.site/#/judge).** It gives you one step at a time, then shows what really ran. Or [watch 85 seconds](https://rare-lion-544.convex.site/film.html).
+**Only have 90 seconds? [Open this](https://rare-lion-544.convex.site/#/judge).** It gives you one step at a time, then shows what really ran. Or [watch 86 seconds](https://rare-lion-544.convex.site/film.html).
 
-Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-lion-544.convex.site)**. On the home page, **"Alma explica Vuelta"** is four Hedra-generated clips of Alma (17 to 18 seconds each, served from Convex storage): who it is for, how you use it, what the clinic sees, and why it matters. A fifth Hedra clip, "Keep it dry first", is the patient instruction in the demo. To run it on your machine instead, `npm install && npm run preview:local` and open http://localhost:5199.
+Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-lion-544.convex.site)**. On the home page, **"Alma explica Vuelta"** is four Hedra-generated clips of Alma (16.8 to 18.4 seconds each, served from Convex storage): who it is for, how you use it, what the clinic sees, and why it matters. A fifth Hedra clip, "Keep it dry first", is the patient instruction in the demo. To run it on your machine instead, `npm install && npm run preview:local` and open http://localhost:5199.
 
 **The four that matter**
 

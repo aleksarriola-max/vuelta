@@ -54,7 +54,8 @@ const en = {
   brokenHelp: "It's our mistake, not yours. If you need help with your health now, call your clinic or 911.",
   helpNow: "Need help with your health now? Call your clinic or 911.",
   reload: "Load it again",
-  disclaimer: "This is a demo with made-up patients. It isn't medical advice.",
+  disclaimer:
+    "This is a demo with made-up patients. It isn't medical advice, no clinic sees this and nobody will call. If anything here differs from your discharge sheet, your sheet wins.",
   source: "Written in our own words from MedlinePlus",
   boardTitle: "Going home today",
   addPatient: "Add a patient",
@@ -81,8 +82,8 @@ const en = {
   summary: (n: number, call: number, done: number) => `${n} patients, ${call} to call, ${done} finished`,
   feed: "As it happens",
   feedLine: {
-    understood: "understood",
-    recovered: "understood after a second explanation:",
+    understood: "matched the sheet",
+    recovered: "matched the sheet after a second explanation:",
     reteaching: "missed",
     call: "missed twice, needs a call:",
   },
@@ -137,7 +138,7 @@ const en = {
   said: "Answered",
   point: "Key point",
   boardChanged: "updated",
-  score: (a: number, b: number) => `Understood first time: ${a} of 3. Now: ${b} of 3.`,
+  score: (a: number, b: number) => `Matched the sheet first time: ${a} of 3. Now: ${b} of 3.`,
   receipt: {
     title: "Your receipt",
     got: "Received on your nurse's board",
@@ -159,9 +160,9 @@ const en = {
   },
   status: {
     pending: "Not yet",
-    understood: "Understood",
+    understood: "Matched the sheet",
     reteaching: "Explaining again",
-    recovered: "Understood after a second explanation",
+    recovered: "Matched the sheet after a second explanation",
     call: "Needs a call",
     helped: "Cleared up with a nurse",
   },
@@ -286,7 +287,8 @@ const es: typeof en = {
     "Es error nuestro, no tuyo. Si necesitas ayuda con tu salud ahora, llama a tu clínica o al 911.",
   helpNow: "¿Necesitas ayuda con tu salud ahora? Llama a tu clínica o al 911.",
   reload: "Cargar otra vez",
-  disclaimer: "Esto es una demo con pacientes inventados. No es consejo médico.",
+  disclaimer:
+    "Esto es una demo con pacientes inventados. No es consejo médico, ninguna clínica lo ve y nadie va a llamar. Si algo de aquí difiere de tu hoja de alta, gana tu hoja.",
   source: "Escrito con nuestras palabras a partir de MedlinePlus",
   boardTitle: "Altas de hoy",
   addPatient: "Añadir paciente",
@@ -313,8 +315,8 @@ const es: typeof en = {
   summary: (n, call, done) => `${n} pacientes, ${call} por llamar, ${done} terminaron`,
   feed: "En este momento",
   feedLine: {
-    understood: "entendió",
-    recovered: "entendió tras otra explicación:",
+    understood: "coincidió con la hoja",
+    recovered: "coincidió con la hoja tras otra explicación:",
     reteaching: "falló",
     call: "falló dos veces, necesita una llamada:",
   },
@@ -374,7 +376,7 @@ const es: typeof en = {
   said: "Respondió",
   point: "Idea clave",
   boardChanged: "actualizado",
-  score: (a, b) => `Entendió a la primera: ${a} de 3. Ahora: ${b} de 3.`,
+  score: (a, b) => `Coincidió con la hoja a la primera: ${a} de 3. Ahora: ${b} de 3.`,
   receipt: {
     title: "Tu recibo",
     got: "Recibido en el tablero de tu enfermera",
@@ -396,9 +398,9 @@ const es: typeof en = {
   },
   status: {
     pending: "Aún no",
-    understood: "Entendido",
+    understood: "Coincidió con la hoja",
     reteaching: "Explicando otra vez",
-    recovered: "Entendido tras otra explicación",
+    recovered: "Coincidió con la hoja tras otra explicación",
     call: "Necesita una llamada",
     helped: "Aclarado con una enfermera",
   },

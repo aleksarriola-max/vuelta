@@ -8,7 +8,7 @@
 >
 > Alma, a wool nurse, asks what you'd do tonight. You answer out loud, in English, Spanish or both. Miss twice and your nurse knows who to call.
 >
-> Built with @convex + @AssemblyAI for #BuildBreak
+> Built with @convex + @AssemblyAI + Hedra for #BuildBreak. Alma explains the whole thing herself in four Hedra clips on the home page.
 >
 > rare-lion-544.convex.site
 
@@ -30,7 +30,7 @@
 >
 > What it isn't: it's a demo with invented patients. No clinician has reviewed the wording yet, and no patient has used it. If you're a nurse and have 15 minutes, I'd love to know what we got wrong.
 >
-> Live board: Convex. Voice and hearing: AssemblyAI.
+> Live board: Convex. Voice and hearing: AssemblyAI. Alma's talking clips on the home page: Hedra (five clips, generated December 27, approved by a person before anyone could see them).
 >
 > Try it in 90 seconds: https://rare-lion-544.convex.site
 > [VIDEO]

@@ -20,6 +20,7 @@ export function JudgeCard({
   const t = THREAD[lang];
   const trips = useTrips();
   const ear = useQuery(api.voice.speech.ready, {});
+  const clips = useQuery(api.results.showcase, {});
   const at = did.slice(0, t.judge.length).indexOf(false);
   if (at >= 0)
     return (
@@ -43,7 +44,7 @@ export function JudgeCard({
         <li>{t.ranBoard(patients)}</li>
         <li>{t.ranJudge}</li>
         <li>{ear ? t.ranEar : t.ranNoEar}</li>
-        <li>{t.ranNoHedra}</li>
+        <li>{clips?.length ? t.ranHedra(clips.length) : t.ranNoHedra}</li>
       </ul>
       <div className="row-actions">
         <a className="primary small" href="#/demo">

@@ -2,7 +2,10 @@
 
 Vuelta is an entry for Build Break week 2 (closes Sunday, December 27, 11:59 p.m. PT), aiming at the Hedra prize. README.md explains the product. PASOS.md has the owners' setup steps.
 
-The current goal is VUELTA_GOAL.md. Work from its table, in order.
+VUELTA_GOAL.md and PASOS.md are historical plans from before the December 27
+Hedra run: do not work from their tables or execute their steps. Current
+state lives in README.md, hackathon.md and docs/HEDRA.md. Hedra generation
+is switched off; never turn it back on without the owner's explicit yes.
 
 ## Rules that don't bend
 

@@ -3,7 +3,9 @@ import { execSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 
 const rules = [
-  [/HEDRA_API_KEY\s*=\s*["']?[A-Za-z0-9_-]{8,}/, "Hedra key"],
+  [/HEDRA_API_KEY\s*=\s*["'][A-Za-z0-9_.:-]{24,}["']/, "Hedra key"],
+  [/HEDRA_API_KEY\s*=\s*[A-Za-z0-9_-]{12,}:[A-Za-z0-9_.-]{12,}/, "Hedra key"],
+  [/ASSEMBLYAI_API_KEY\s*=\s*["']?[A-Za-z0-9_.:-]{24,}/, "AssemblyAI key"],
   [/ADMIN_KEY\s*=\s*["']?[A-Za-z0-9]{16,}/, "admin key"],
   [/(prod|dev):[a-z]+-[a-z]+-\d+\|[A-Za-z0-9+/=]{20,}/, "Convex deploy key"],
   [/https:\/\/[^\s"']+[?&](X-Amz-Signature|Signature|sig)=/i, "signed file address"],
