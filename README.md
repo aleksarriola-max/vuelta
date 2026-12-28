@@ -13,7 +13,7 @@
 
 > **What isn't real yet:** Patients are invented. No clinician has reviewed the wording. Vuelta hasn't been tested with patients, and we have no recorded test with anyone outside the team yet.
 
-Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://www.convex.dev). [AssemblyAI](https://www.assemblyai.com) is Alma's ear and voice.
+Built for [Build Break](https://buildbreak.sh), week 2, with [Convex](https://www.convex.dev). [AssemblyAI](https://www.assemblyai.com) is Alma's ear and interactive voice. [Hedra](https://www.hedra.com) generated Alma's talking clips on the home page ("Alma explica Vuelta"), copied into Convex storage and approved before patients could see them.
 
 ## Why say it back
 
@@ -107,13 +107,19 @@ The live board and the words arriving on it, one patient's thread seen by four p
 
 Without AssemblyAI, nobody can answer Alma out loud on most phones, and she has no voice of her own.
 
+## What Hedra does here
+
+Hedra generated five real clips of Alma on December 27, 2026, for $3.873 total: four 720p showcase clips of 17 to 18 seconds on the home page (who Vuelta is for, how you use it, what the clinic sees, and why it matters) and one 540p patient clip, "Keep it dry first". Each clip was copied into Convex storage as soon as it finished, so nothing is served from a Hedra URL, and each one was watched and approved with *Show to patients* before appearing in public. Generation is switched off now, so nothing else can spend the wallet. The integration is in `convex/pipeline.ts`, `convex/admin.ts` and `convex/jobs.ts`; the full record, with the cost of every clip, is in [`hackathon.md`](hackathon.md) and [`docs/HEDRA.md`](docs/HEDRA.md).
+
+Without Hedra, Alma could not explain Vuelta face to face in a clip a patient can replay. The interactive teach-back itself still runs on AssemblyAI and plain code, so a Hedra outage never blocks a patient from answering.
+
 ## Run it
 
 ```bash
 git clone https://github.com/aleksarriola-max/vuelta.git
 cd vuelta && npm install
 npm run preview:local   # the whole site with in-memory data: no account, no keys
-npm test                # 148 tests
+npm test                # 150 tests
 npm run eval            # every exam above
 ```
 
@@ -125,5 +131,5 @@ For a real deployment, create a Convex project, then `npx convex dev` and `npm r
 - The code only recognises the ideas we taught it. It hasn't met many real voices, accents or noisy rooms.
 - Your voice goes from your browser straight to AssemblyAI. Vuelta never receives it. If AssemblyAI is busy, the browser's own ear takes over, and Chrome may use its own service.
 - On a free account AssemblyAI opens five new listening lines a minute. We hand them out in turn, and the phone records while it waits. After 40 seconds it uses the browser's own ear.
-- The code can also make avatar clips with Hedra. That part has never run, and nothing here depends on it.
+- Hedra generation is switched off after the five approved clips above. New clips need a person to turn it back on, watch each one, and approve it before patients see it.
 - The four guardrail mistakes we know about are [in the report](eval/REPORT.md). They are why a person always reads last.

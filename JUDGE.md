@@ -2,7 +2,7 @@
 
 **Only have 90 seconds? [Open this](https://rare-lion-544.convex.site/#/judge).** It gives you one step at a time, then shows what really ran. Or [watch 85 seconds](https://rare-lion-544.convex.site/film.html).
 
-Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-lion-544.convex.site)**. To run it on your machine instead, `npm install && npm run preview:local` and open http://localhost:5199.
+Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-lion-544.convex.site)**. On the home page, **"Alma explica Vuelta"** is four Hedra-generated clips of Alma (17 to 18 seconds each, served from Convex storage): who it is for, how you use it, what the clinic sees, and why it matters. A fifth Hedra clip, "Keep it dry first", is the patient instruction in the demo. To run it on your machine instead, `npm install && npm run preview:local` and open http://localhost:5199.
 
 **The four that matter**
 
@@ -22,7 +22,7 @@ Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-li
 
 ## Questions you might have
 
-**Is Alma's voice real?** It's AssemblyAI's, and she can only say sentences our team wrote. Alma herself is our own felt puppet, made in Blender. There is no AI video: a small free model hears the sound in your browser and moves her lips ([`src/lips`](src/lips/README.md)).
+**Is Alma's voice real?** In the interactive teach-back it's AssemblyAI's, and she can only say sentences our team wrote. Alma herself is our own felt puppet, made in Blender, and a small free model hears the sound in your browser and moves her lips ([`src/lips`](src/lips/README.md)). The clips on the home page are different: Hedra generated Alma talking from our own character and scripts on December 27, 2026 (five clips, $3.873 total), each copied into Convex storage and approved by a person before patients could see it.
 
 **Is the public crew run a language model?** No. It uses a built-in writer. The seat for a model is written, but no real run has been approved yet.
 
@@ -35,6 +35,8 @@ Four minutes, no account. Start at **[rare-lion-544.convex.site](https://rare-li
 **Does it hear well?** We said our 171 exam answers out loud, with computer voices. Vuelta decided the same as in writing 167 times, and 162 with four people talking behind. One dangerous answer got through and we fixed it ([how](ear/README.md)). Alma always shows what she heard before anything counts.
 
 **Can it be fooled?** Yes. Try "I won't pop it, I just drain it with a needle" on a burn: until December 23 Alma praised that, and 64 of 86 answers like it got through. Now she asks what exactly you would do ([`eval/INSTEAD.md`](eval/INSTEAD.md)). On new trick answers about who to call, half or more got through each time we wrote a new set ([`eval/PROMISES.md`](eval/PROMISES.md)). The nurse sees the exact words behind every yes.
+
+**What does Hedra do here?** It gives Alma a face and voice in replayable clips that explain Vuelta and one discharge instruction, inside the product, not as loose video files. Convex stores the approved clips and the live receipt, so removing Hedra removes Alma's explanations and removing Convex removes the clips and the nurse's board. Generation is switched off now; the record is in [`hackathon.md`](hackathon.md).
 
 **What does AssemblyAI do here that a browser can't?** It follows someone who mixes Spanish and English in one sentence, on any phone, and it can speak with the voice of a nurse who lends hers. The code is in [`convex/voice/speech.ts`](convex/voice/speech.ts).
 
