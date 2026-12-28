@@ -72,10 +72,10 @@ with sync_playwright() as p:
         )
         g.goto(f"{SITE}/#/judge")
         g.wait_for_selector(".to-question", timeout=30000)
-        # In English her first explanation is a video with its own controls. In any other case she has a sound button.
-        clip = g.locator(".phone video[controls]")
+        # In English her first explanation is a video with a play button. In any other case she has a sound button.
+        clip = g.locator(".phone .clip-play")
         if clip.count():
-            clip.first.evaluate("v => v.play()")
+            clip.first.click()
         else:
             g.get_by_role("button", name="Turn on sound").click()
         g.wait_for_timeout(4000)

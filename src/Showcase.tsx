@@ -1,5 +1,6 @@
 import { useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
+import { ClipVideo } from "./ClipVideo";
 import type { Lang } from "./i18n";
 
 /** Alma explains the whole project. Only clips a person approved; with none, nothing shows. */
@@ -17,7 +18,11 @@ export function Showcase({ lang }: { lang: Lang }) {
       <ul lang="en">
         {clips.map((c) => (
           <li key={c.id}>
-            <video src={c.url} controls playsInline preload="metadata" aria-label={c.title} />
+            <ClipVideo
+              src={c.url}
+              aria-label={c.title}
+              play={`${lang === "es" ? "Ver" : "Play"}: ${c.title}`}
+            />
             <h3>{c.title}</h3>
             <p>{c.script}</p>
           </li>

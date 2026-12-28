@@ -608,3 +608,31 @@ main:not(.home) {
     transition: none !important;
   }
 }
+
+/* A clip waits behind its picture: nothing downloads until this is pressed. */
+.clip-video {
+  position: relative;
+}
+.clip-video video {
+  display: block;
+}
+.clip-play {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: end center;
+  padding-bottom: 14px;
+  border: 0;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+.clip-play svg {
+  width: 72px;
+  padding: 18px;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.62);
+}
+.clip-play:hover svg {
+  background: rgb(0 0 0 / 0.8);
+}

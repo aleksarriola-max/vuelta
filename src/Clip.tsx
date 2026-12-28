@@ -2,6 +2,7 @@ import { useQuery } from "convex/react";
 import { api } from "../convex/_generated/api";
 import { useMemo, useState } from "react";
 import type { Lang, Strings } from "./i18n";
+import { ClipVideo } from "./ClipVideo";
 import { Presenter } from "./Presenter";
 import { setVoice } from "./voice";
 
@@ -57,11 +58,9 @@ export function Clip({
   const line = lines.find((l) => at < l.until) ?? lines[lines.length - 1];
   return (
     <figure className="clip">
-      <video
+      <ClipVideo
         src={videoUrl}
-        controls
-        autoPlay
-        playsInline
+        play={lang === "es" ? "Ver el video de Alma" : "Play Alma's video"}
         onTimeUpdate={(e) => setAt(e.currentTarget.currentTime / (e.currentTarget.duration || 1))}
         // This clip has its own sound button. Whoever hears it also hears Alma's questions after it.
         onPlay={(e) => setVoice(!e.currentTarget.muted)}
