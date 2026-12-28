@@ -19,6 +19,7 @@ import {
 // Types only, erased from the build: the compiler checks our requests against Hedra's SDK.
 import type { Hedra } from "@hedra/sdk";
 import { lang, nurse, resolution, variant } from "./schema";
+import { showcaseOf } from "./showcaseScripts";
 
 export type StartResult =
   | { outcome: "created" | "exists"; id: Id<"jobs"> }
@@ -198,7 +199,17 @@ export const startNurseVoice = internalAction({
 });
 
 const label = (s: Slot) =>
-  `${TOPICS.find((t) => t.id === s.topicId)?.name.en}, ${s.variant === "main" ? "first clip" : "second clip"}, ${s.lang === "en" ? "English" : "Spanish"}`;
+  showcaseOf(s.topicId)
+    ? `Showcase: ${showcaseOf(s.topicId)!.title}`
+    : `${TOPICS.find((t) => t.id === s.topicId)?.name.en}, ${s.variant === "main" ? "first clip" : "second clip"}, ${s.lang === "en" ? "English" : "Spanish"}`;
+
+/** Showcase clips exist once, in English. */
+const wordsFor = (s: Slot) =>
+  showcaseOf(s.topicId)
+    ? s.variant === "main" && s.lang === "en"
+      ? showcaseOf(s.topicId)!.script
+      : undefined
+    : scriptFor(s.topicId, s.variant, s.lang);
 
 /** Everything that changes the sound is in the key. */
 function audioInput(script: string, voiceId: string, language: Lang) {
@@ -218,10 +229,13 @@ export const startClip = internalAction({
   handler: async (ctx, a): Promise<StartResult> => {
     const blocked = blockedReason();
     if (blocked) return refused(blocked);
-    const script = scriptFor(a.topicId, a.variant, a.lang);
+    const script = wordsFor(a);
     if (!script) return refused("Unknown topic");
     // The same guardrails the crew uses, checked again right before money is spent.
-    const verdict = checkDraft({ topicId: a.topicId, variant: a.variant, lang: a.lang, script });
+    // Showcase words are fixed by the owner and tell no patient what to do.
+    const verdict = showcaseOf(a.topicId)
+      ? { ok: true as const, findings: [] }
+      : checkDraft({ topicId: a.topicId, variant: a.variant, lang: a.lang, script });
     if (!verdict.ok) return refused(`Guardrails stopped this script: ${verdict.findings[0].guard}`);
     const settings = await ctx.runQuery(internal.jobs.settings, {});
     const voiceId = a.lang === "en" ? settings?.voiceEn : settings?.voiceEs;
@@ -258,7 +272,7 @@ export const startVideo = internalAction({
   handler: async (ctx, a): Promise<StartResult> => {
     const blocked = blockedReason();
     if (blocked) return refused(blocked);
-    const script = scriptFor(a.topicId, a.variant, a.lang);
+    const script = wordsFor(a);
     const settings = await ctx.runQuery(internal.jobs.settings, {});
     const voiceId = a.lang === "en" ? settings?.voiceEn : settings?.voiceEs;
     if (!script || !voiceId || !settings?.portraitId) return refused("Script, voice or portrait is missing");

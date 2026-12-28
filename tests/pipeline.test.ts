@@ -5,6 +5,7 @@ import { api, internal } from "../convex/_generated/api";
 import schema from "../convex/schema";
 import { fakeHedra, signedWebhook } from "./fakeHedra";
 import { modules } from "./modules";
+import { SHOWCASE } from "../convex/showcaseScripts";
 
 const adminKey = "a-long-enough-admin-key";
 const slot = { topicId: "dry", variant: "main", lang: "en", resolution: "540p" } as const;
@@ -41,6 +42,37 @@ afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
+});
+
+describe("showcase clips", () => {
+  const make = (topicId: string) =>
+    t.action(api.admin.makeClip, { adminKey, topicId, variant: "main", lang: "en", resolution: "720p" });
+  const listed = () => t.query(api.results.showcase, {});
+
+  test("four clips with the exact words, public only after approval, patient clips untouched", async () => {
+    for (const s of SHOWCASE) {
+      await make(s.id);
+      await settle();
+    }
+    expect(hedra.submits.filter((s) => s.model === "elevenlabs-v3").map((s) => s.body.input.text)).toEqual(
+      SHOWCASE.map((s) => s.script),
+    );
+    expect(await listed()).toEqual([]);
+    await approveAll();
+    expect((await listed()).map((c) => [c.id, c.script, !!c.url])).toEqual(
+      SHOWCASE.map((s) => [s.id, s.script, true]),
+    );
+    expect(await shownVideo()).toBeNull();
+  });
+
+  test("they stop at $5 even when the general limit has room", async () => {
+    hedra.price = 3;
+    hedra.cost = 3;
+    expect(await make("showcase-1")).toMatchObject({ outcome: "created" });
+    await settle();
+    expect(await make("showcase-2")).toEqual({ outcome: "over_limit" });
+    expect(await budget()).toMatchObject({ spentMicros: 3_000_000, reservedMicros: 0 });
+  });
 });
 
 describe("making a clip", () => {

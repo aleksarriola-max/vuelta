@@ -566,3 +566,32 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Alma explains the project. Appears once a clip is approved. */
+.showcase {
+  padding: clamp(3rem, 6vw, 5rem) var(--edge);
+  text-align: center;
+}
+.showcase ul {
+  list-style: none;
+  padding: 0;
+  margin: 2rem auto 0;
+  max-width: 68rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1.5rem;
+  text-align: left;
+}
+.showcase video {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: var(--r-m);
+  background: #14283a;
+}
+.showcase h3 {
+  margin: 0.8rem 0 0.4rem;
+}
+.showcase li p {
+  color: var(--soft);
+  line-height: 1.45;
+}

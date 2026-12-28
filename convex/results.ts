@@ -1,5 +1,29 @@
 import { query } from "./_generated/server";
 import { TOPICS } from "./content";
+import { SHOWCASE } from "./showcaseScripts";
+
+/** The showcase clips a person watched and approved. Nothing else leaves here. */
+export const showcase = query({
+  args: {},
+  handler: async (ctx) => {
+    const shown = [];
+    for (const s of SHOWCASE) {
+      const jobs = await ctx.db
+        .query("jobs")
+        .withIndex("by_slot", (q) =>
+          q.eq("kind", "video").eq("topicId", s.id).eq("variant", "main").eq("lang", "en"),
+        )
+        .order("desc")
+        .take(20);
+      const job = jobs.find(
+        (j) => j.state === "ready" && j.approvedAt && !j.retiredAt && j.storageId && j.script === s.script,
+      );
+      const url = job && (await ctx.storage.getUrl(job.storageId!));
+      if (url) shown.push({ id: s.id, title: s.title, script: s.script, url });
+    }
+    return shown;
+  },
+});
 
 /** Real people only: demo visitors and simulated answers are never counted. */
 export const publicTest = query({

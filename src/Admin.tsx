@@ -120,7 +120,7 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
   const all = (lang: "en" | "es", resolution: Resolution) =>
     attempt(`${lang.toUpperCase()} at ${resolution}`, async () => {
       const field = resolution === "540p" ? "video540" : "video720";
-      for (const s of o.slots.filter((x) => x.lang === lang && x[field]?.state !== "ready")) {
+      for (const s of o.slots.filter((x) => !x.showcase && x.lang === lang && x[field]?.state !== "ready")) {
         const r = await makeClip({ adminKey, topicId: s.topicId, variant: s.variant, lang, resolution });
         if (r.outcome === "refused" || r.outcome === "over_limit") return r;
       }
@@ -289,6 +289,7 @@ function Panel({ adminKey, leave }: { adminKey: string; leave: () => void }) {
                         return await make();
                       });
                     };
+                    if (s.showcase && r === "540p" && !v) return <td key={r}>—</td>;
                     if (v?.state === "ready")
                       return (
                         <td key={r}>

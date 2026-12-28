@@ -1,6 +1,7 @@
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
+import { SHOWCASE, SHOWCASE_LIMIT_MICROS, showcaseOf } from "./showcaseScripts";
 import { jobKind, lang, nurse, resolution, variant } from "./schema";
 
 /** We stop here even though the wallet holds $10. */
@@ -77,6 +78,20 @@ export const reserve = internalMutation({
     const budget = await budgetRow(ctx);
     if (budget.reservedMicros + budget.spentMicros + args.estimateMicros > LIMIT_MICROS)
       return { outcome: "over_limit" as const };
+    if (showcaseOf(args.topicId)) {
+      // Retired and remade clips count too: their money is gone.
+      let used = args.estimateMicros;
+      for (const kind of ["audio", "video"] as const)
+        for (const s of SHOWCASE) {
+          const made = await ctx.db
+            .query("jobs")
+            .withIndex("by_slot", (q) => q.eq("kind", kind).eq("topicId", s.id))
+            .collect();
+          for (const j of made)
+            used += j.state === "ready" || j.state === "failed" ? (j.costMicros ?? 0) : j.estimateMicros;
+        }
+      if (used > SHOWCASE_LIMIT_MICROS) return { outcome: "over_limit" as const };
+    }
     await ctx.db.patch(budget._id, { reservedMicros: budget.reservedMicros + args.estimateMicros });
     const id = await ctx.db.insert("jobs", { ...args, state: "submitting", polls: 0 });
     return { outcome: "created" as const, id };

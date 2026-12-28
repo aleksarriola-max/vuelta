@@ -5,6 +5,7 @@ import { TOPICS, type Lang, type Variant } from "./content";
 import { hedra, VIDEO_MICROS_PER_SECOND, VOICE_MODEL, toMicros } from "./hedra";
 import { LIMIT_MICROS } from "./jobs";
 import { fail, requireAdmin } from "./lib";
+import { SHOWCASE } from "./showcaseScripts";
 import type { StartResult } from "./pipeline";
 import { lang, nurse, resolution, variant } from "./schema";
 
@@ -21,41 +22,52 @@ export const overview = query({
       ctx.db.query("settings").first(),
       ctx.db.query("jobs").order("desc").take(200),
     ]);
+    const slot = async (
+      topicId: string,
+      topic: string,
+      variant: Variant,
+      lang: Lang,
+      script: string,
+      showcase: boolean,
+    ) => {
+      const mine = jobs.filter(
+        (j) =>
+          j.topicId === topicId &&
+          j.variant === variant &&
+          j.lang === lang &&
+          j.script === script &&
+          !j.retiredAt,
+      );
+      const video = async (r: string) => {
+        const j = mine.find((x) => x.kind === "video" && x.resolution === r);
+        return j
+          ? {
+              id: j._id,
+              state: j.state,
+              approved: !!j.approvedAt,
+              url: j.storageId ? await ctx.storage.getUrl(j.storageId) : null,
+            }
+          : null;
+      };
+      return {
+        topicId,
+        topic,
+        variant,
+        lang,
+        script,
+        showcase,
+        audio: mine.find((j) => j.kind === "audio")?.state ?? null,
+        video540: await video("540p"),
+        video720: await video("720p"),
+      };
+    };
     const slots = [];
+    for (const s of SHOWCASE)
+      slots.push(await slot(s.id, `Showcase: ${s.title}`, "main", "en", s.script, true));
     for (const topic of TOPICS)
       for (const variant of VARIANTS)
-        for (const lang of LANGS) {
-          const script = topic.scripts[variant][lang];
-          const mine = jobs.filter(
-            (j) =>
-              j.topicId === topic.id &&
-              j.variant === variant &&
-              j.lang === lang &&
-              j.script === script &&
-              !j.retiredAt,
-          );
-          const video = async (r: string) => {
-            const j = mine.find((x) => x.kind === "video" && x.resolution === r);
-            return j
-              ? {
-                  id: j._id,
-                  state: j.state,
-                  approved: !!j.approvedAt,
-                  url: j.storageId ? await ctx.storage.getUrl(j.storageId) : null,
-                }
-              : null;
-          };
-          slots.push({
-            topicId: topic.id,
-            topic: topic.name.en,
-            variant,
-            lang,
-            script,
-            audio: mine.find((j) => j.kind === "audio")?.state ?? null,
-            video540: await video("540p"),
-            video720: await video("720p"),
-          });
-        }
+        for (const lang of LANGS)
+          slots.push(await slot(topic.id, topic.name.en, variant, lang, topic.scripts[variant][lang], false));
     return {
       generationOn: process.env.HEDRA_GENERATION === "on",
       limitMicros: LIMIT_MICROS,

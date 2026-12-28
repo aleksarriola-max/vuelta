@@ -1,5 +1,6 @@
 import { Homes } from "./Homes";
 import type { Lang } from "./i18n";
+import { Showcase } from "./Showcase";
 import { SITE } from "./siteText";
 import { Stage } from "./Stage";
 import { Web } from "./Web";
@@ -20,6 +21,7 @@ export function Home({ lang }: { lang: Lang }) {
           <p>{t.hint}</p>
         </div>
       </Stage>
+      <Showcase lang={lang} />
       <Homes lang={lang} />
       <Web lang={lang} />
       <p className="home-more">
