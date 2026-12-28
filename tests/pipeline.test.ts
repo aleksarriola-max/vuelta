@@ -58,7 +58,7 @@ describe("showcase clips", () => {
       SHOWCASE.map((s) => s.script),
     );
     expect(SHOWCASE[3].script).toContain(
-      "It is finished when the clinic knows what still needs a human call.",
+      "in real time. Discharge is not finished when paper is handed over. It is finished when the clinic knows what still needs a human call.",
     );
     expect(await listed()).toEqual([]);
     const bench = await t.query(api.results.showcaseBench, {});
