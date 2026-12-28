@@ -2,6 +2,39 @@ import { query } from "./_generated/server";
 import { TOPICS } from "./content";
 import { SHOWCASE } from "./showcaseScripts";
 
+/** How long each showcase clip came out and what it cost. Numbers only: no ids, no links. */
+export const showcaseBench = query({
+  args: {},
+  handler: async (ctx) => {
+    const clips = [];
+    for (const s of SHOWCASE) {
+      const of = async (kind: "audio" | "video") =>
+        await ctx.db
+          .query("jobs")
+          .withIndex("by_slot", (q) => q.eq("kind", kind).eq("topicId", s.id))
+          .collect();
+      const [voices, videos] = [await of("audio"), await of("video")];
+      const video = videos.filter((j) => !j.retiredAt && j.script === s.script).at(-1);
+      const paid = [...voices, ...videos].reduce((n, j) => n + (j.costMicros ?? 0), 0);
+      clips.push({
+        title: s.title,
+        state: video?.state ?? null,
+        resolution: video?.resolution ?? null,
+        durationMs: video?.durationMs ?? null,
+        videoMicros: video?.costMicros ?? null,
+        allMicros: paid,
+        approved: !!video?.approvedAt,
+      });
+    }
+    const budget = await ctx.db.query("budget").first();
+    return {
+      clips,
+      spentMicros: budget?.spentMicros ?? 0,
+      reservedMicros: budget?.reservedMicros ?? 0,
+    };
+  },
+});
+
 /** The showcase clips a person watched and approved. Nothing else leaves here. */
 export const showcase = query({
   args: {},

@@ -57,7 +57,16 @@ describe("showcase clips", () => {
     expect(hedra.submits.filter((s) => s.model === "elevenlabs-v3").map((s) => s.body.input.text)).toEqual(
       SHOWCASE.map((s) => s.script),
     );
+    expect(SHOWCASE[3].script).toContain(
+      "It is finished when the clinic knows what still needs a human call.",
+    );
     expect(await listed()).toEqual([]);
+    const bench = await t.query(api.results.showcaseBench, {});
+    expect(bench.clips.map((c) => [c.state, c.resolution, c.videoMicros, c.allMicros, c.approved])).toEqual(
+      SHOWCASE.map(() => ["ready", "720p", 200_000, 400_000, false]),
+    );
+    expect(bench).toMatchObject({ spentMicros: 1_600_000, reservedMicros: 0 });
+    expect(JSON.stringify(bench)).not.toMatch(/https?:/);
     await approveAll();
     expect((await listed()).map((c) => [c.id, c.script, !!c.url])).toEqual(
       SHOWCASE.map((s) => [s.id, s.script, true]),

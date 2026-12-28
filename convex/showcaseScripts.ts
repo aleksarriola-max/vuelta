@@ -26,7 +26,7 @@ export const SHOWCASE = [
     id: "showcase-4",
     title: "Why it matters",
     script:
-      "Hedra gives Alma a face and voice patients can follow, while Convex stores each approved clip and updates the receipt in real time. The goal is simple: discharge is not finished when paper is handed over. It is finished when understanding is proven.",
+      "Hedra gives Alma a face and voice patients can follow, while Convex stores each approved clip and updates the receipt in real time. The goal is simple: discharge is not finished when paper is handed over. It is finished when the clinic knows what still needs a human call.",
   },
 ] as const;
 
