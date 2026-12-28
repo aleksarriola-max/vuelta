@@ -376,7 +376,7 @@ face and voice; Convex stores the approved clips and updates the nurse's live
 board. Without Hedra our felt puppet explains instead; without Convex nothing works. Generation was switched off
 right after (`HEDRA_GENERATION` deleted); $16.127 is left in the wallet.
 
-### 2026-12-27 - working tree: everything says the same thing
+### 2026-12-27 - 3dee27b: everything says the same thing
 Ten checks of the film, the clips, the pictures, the numbers, the partners, this log and the form against the live app
 (`docs/COHERENCIA.md`). The worst find was in the app: in English, Alma's first explanation had become a Hedra clip, the sound
 button went away with the old one, and her real voice stayed off for the first question. The test that answers out loud on the live
