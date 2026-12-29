@@ -2,6 +2,7 @@
 
 - **Project:** Vuelta
 - **Event:** Build Break
+- **Team:** Aleks Arriola and Héctor (GitHub: hector1-crypto)
 - **What it does:** Explains discharge care for twelve reasons to go home, listens to the patient say it back in their own words, explains another way what was missed, and shows it live to the nurse. Days later, one link joins the patient, the family, the nurse and the doctor.
 - **Live app:** https://rare-lion-544.convex.site
 - **Repo:** https://github.com/aleksarriola-max/vuelta
